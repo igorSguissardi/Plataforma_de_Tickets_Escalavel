@@ -1,0 +1,2 @@
+# 2025-2A-T11-CC07-G02
+Repositório do grupo 2025-2A-T11-CC07-G02
