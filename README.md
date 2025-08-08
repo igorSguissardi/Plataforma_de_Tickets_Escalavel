@@ -1,12 +1,11 @@
 # Inteli - Instituto de Tecnologia e Liderança 
 
-<p align="center">
-<a href= "https://www.inteli.edu.br/"><img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" border="0"></a>
-</p>
-
-<p align="center">
-    <img src="assets/readme/logo_bcgx.png" alt="BCG X" width="300px">
-</p>
+<div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+    <a href="https://www.inteli.edu.br/">
+        <img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" height="80">
+    </a>
+    <img src="assets/readme/logo_bcgx.png" alt="BCG X" height="80">
+</div>
 
 # Plataforma de Alta Escalabilidade e Desempenho para Vendas de Ingressos
 
@@ -30,17 +29,18 @@
 ## Professores:
 ### Orientador 
 - <a href="https://www.linkedin.com/in/anacristinadossantos/">Ana Cristina dos Santos</a>
+
 ### Instrutores
-- <a href="https://www.linkedin.com/in/filipe-gon%C3%A7alves-08a55015b/">Filipe Gonçalves</a> 
-- <a href="https://www.linkedin.com/in/rodolfo-goya-6ab187/">Rodolfo Goya</a>
-- <a href="https://www.linkedin.com/in/andregodoichiovato/">André Godoi</a>
-- <a href="https://www.linkedin.com/in/tmsasaki/">Tomaz Sasaki</a>
-- <a href="https://www.linkedin.com/in/francisco-escobar/">Francisco Escobar</a>
-- <a href="https://www.linkedin.com/in/lisane-valdo/">Lisane Valdo</a>
+- [André Godoi](https://www.linkedin.com/in/andregodoichiovato/)
+- [Filipe Gonçalves](https://www.linkedin.com/in/filipe-gon%C3%A7alves-08a55015b/)
+- [Francisco Escobar](https://www.linkedin.com/in/francisco-escobar/)
+- [Lisane Valdo](https://www.linkedin.com/in/lisane-valdo/)
+- [Rodolfo Goya](https://www.linkedin.com/in/rodolfo-goya-6ab187/)
+- [Tomaz Sasaki](https://www.linkedin.com/in/tmsasaki/)
 
-## 📝 Descrição
+## 📝 Descrição do projeto
 
-&ensp; A PulseStage, empresa cliente do BCG X, enfrenta instabilidades durante picos de acesso na abertura de vendas de ingressos, resultando em quedas de sistema, lentidão e perdas de receita. O projeto tem como objetivo auxiliar o BCG X, entregando uma nova arquitetura baseada em microsserviços, containers (Docker), orquestrada com Kubernetes e hospedada em computação em nuvem, garantindo escalabilidade, segurança e uma experiência de compra estável e confiável para os usuários finais.
+&ensp; A PulseStage, empresa cliente do BCG X, enfrenta instabilidades no sistema de suas aplicações durante picos de acesso na abertura de vendas de ingressos, resultando em quedas de sistema e lentidão, o que causa perdas de receita. O projeto tem como objetivo, juntamente ao BCG X, entregar uma nova arquitetura baseada em microsserviços, containers (Docker), orquestrada com Kubernetes e hospedado em nuvem, garantindo escalabilidade, segurança e uma experiência de compra estável e confiável para os usuários finais.
 
 ## 📁 Estrutura de pastas
 
@@ -50,11 +50,11 @@ Dentre os arquivos presentes na raiz do projeto, definem-se:
 
 - <b>apps</b>: todas as aplicações do projeto, como os algoritmos utilizados e a aplicação Web;
 
-- <b>artefatos</b>: aqui estarão todos os documentos do projeto;
+- <b>artefatos</b>: documentos do projeto produzidos como entregas técnicas acadêmicas pelos alunos;
 
 - <b>slides</b>: apresentações feitas pelo grupo ao decorrer das sprints.
 
-- <b>Assets</b>: aqui estão os arquivos relacionados a parte gráfica do projeto, ou seja, as imagens e vídeos que os representam.
+- <b>Assets</b>: aqui estão os arquivos relacionados a parte gráfica do projeto, como, as imagens e vídeos que os representam.
 
 ## 💻 Execução dos Projetos
 
