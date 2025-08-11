@@ -1,0 +1,3 @@
+CREATE USER IF NOT EXISTS app_events WITH PASSWORD 'eventspassword';
+CREATE DATABASE IF NOT EXISTS events_db;
+GRANT ALL PRIVILEGES ON DATABASE events_db TO app_events;
