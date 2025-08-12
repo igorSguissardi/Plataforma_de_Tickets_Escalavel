@@ -19,3 +19,7 @@ func (uu *OrganizerUsecase) CreateOrganizer(organizer model.Organizer) uint {
 	new_organizer := uu.OrganizerRepository.CreateOrganizer(organizer)
 	return new_organizer.ID
 }
+
+func (ou *OrganizerUsecase) GetOrganizerById(id uint) model.Organizer {
+	return ou.OrganizerRepository.FindOrganizerById(id)
+}

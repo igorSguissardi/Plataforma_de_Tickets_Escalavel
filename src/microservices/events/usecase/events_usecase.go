@@ -37,3 +37,10 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) dto.EventRecover
 	event_recovery := dto.NewEventRecoveryDTO(created_event)
 	return event_recovery
 }
+
+func (eu *EventUsecase) GetEventById(id uint) model.Event {
+	event := eu.EventRepository.FindEventById(id)
+	event.Location = eu.LocationUsecase.GetLocationById(event.LocationID)
+	event.Organizer = eu.OrganizerUsecase.GetOrganizerById(event.OrganizerID)
+	return event
+}

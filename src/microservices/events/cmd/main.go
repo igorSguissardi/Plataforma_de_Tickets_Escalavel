@@ -25,7 +25,8 @@ func main() {
 	EventUsecase := usecase.NewEventUsecase(EventRepository, LocationUsecase, OrganizerUsecase)
 	EventController := controller.NewEventController(EventUsecase)
 
-	server.POST("/events", EventController.CreateEvent)
+	server.POST("/event", EventController.CreateEvent)
+	server.GET("/events/:id", EventController.FindEventById)
 	fmt.Println(dbConnection)
 	dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
 	server.Run(":8000")

@@ -20,3 +20,9 @@ func (ur *EventRepository) CreateEvent(event model.Event) model.Event {
 	ur.dbConnection.Create(&event)
 	return event
 }
+
+func (er *EventRepository) FindEventById(id uint) model.Event {
+	var event model.Event
+	er.dbConnection.First(&event, id)
+	return event
+}
