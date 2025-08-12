@@ -1,7 +1,11 @@
 package main
 
 import (
+	"events/controller"
 	dbconnection "events/db_connection"
+	"events/model"
+	"events/repository"
+	"events/usecase"
 	"fmt"
 
 	"github.com/gin-gonic/gin"
@@ -13,6 +17,16 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	EventRepository := repository.NewEventRepository(dbConnection)
+	LocationRepository := repository.NewLocationRepository(dbConnection)
+	OrganizerRepository := repository.NewOrganizerRepository(dbConnection)
+	LocationUsecase := usecase.NewLocationUsecase(LocationRepository)
+	OrganizerUsecase := usecase.NewOrganizerUsecase(OrganizerRepository)
+	EventUsecase := usecase.NewEventUsecase(EventRepository, LocationUsecase, OrganizerUsecase)
+	EventController := controller.NewEventController(EventUsecase)
+
+	server.POST("/events", EventController.CreateEvent)
 	fmt.Println(dbConnection)
+	dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
 	server.Run(":8000")
 }
