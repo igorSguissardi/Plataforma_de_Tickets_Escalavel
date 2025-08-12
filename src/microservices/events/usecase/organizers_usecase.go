@@ -1,0 +1,21 @@
+package usecase
+
+import (
+	"events/model"
+	"events/repository"
+)
+
+type OrganizerUsecase struct {
+	OrganizerRepository repository.OrganizerRepository
+}
+
+func NewOrganizerUsecase(OrganizerRepository repository.OrganizerRepository) OrganizerUsecase {
+	return OrganizerUsecase{
+		OrganizerRepository: OrganizerRepository,
+	}
+}
+
+func (uu *OrganizerUsecase) CreateOrganizer(organizer model.Organizer) uint {
+	new_organizer := uu.OrganizerRepository.CreateOrganizer(organizer)
+	return new_organizer.ID
+}
