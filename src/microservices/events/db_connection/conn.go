@@ -9,7 +9,7 @@ import (
 
 const (
 	host     = "localhost"
-	port     = 5437
+	port     = 5432
 	user     = "app_events"
 	password = "eventspassword"
 	dbname   = "events_db"

@@ -1,21 +1,8 @@
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_roles WHERE rolname = 'app_events'
-    ) THEN
-        CREATE ROLE app_events LOGIN PASSWORD 'eventspassword';
-    END IF;
-END
-$$;
+-- Cria o banco de dados se ele não existir
+CREATE DATABASE eventos_db_teste;
 
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_database WHERE datname = 'events_db'
-    ) THEN
-        CREATE DATABASE events_db;
-    END IF;
-END
-$$;
+-- Cria um novo usuário
+CREATE USER api_user WITH PASSWORD 'senha_segura';
 
-GRANT ALL PRIVILEGES ON DATABASE events_db TO app_events;
+-- Concede privilégios ao usuário no banco de dados
+GRANT ALL PRIVILEGES ON DATABASE eventos_db_teste TO api_user;
