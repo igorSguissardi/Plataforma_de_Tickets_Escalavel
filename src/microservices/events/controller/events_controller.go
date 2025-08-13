@@ -72,3 +72,12 @@ func (ec *EventController) FindEventById(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, event)
 
 }
+
+func (ec *EventController) ListAllEvent(ctx *gin.Context) {
+	events,err := ec.EventUsecase.GetAllEvent()
+	if err != nil {
+		ctx.JSON(500, gin.H{"error": "não há eventos"})
+		return
+	}
+	ctx.JSON(http.StatusOK, events)	 
+}
