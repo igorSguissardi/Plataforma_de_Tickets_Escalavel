@@ -2,6 +2,7 @@ package repository
 
 import (
 	"events/model"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -28,4 +29,14 @@ func (er *EventRepository) FindEventById(id uint) (model.Event, error) {
 		return model.Event{}, result.Error
 	}
 	return event, nil
+}
+
+func (er *EventRepository) FindEventByNameAndDate(name string, date time.Time) ([]model.Event, error) {
+	var users []model.Event
+	result := er.dbConnection.Where(&model.Event{Name: name, Event_Date: date}).Find(&users)
+	if result.Error != nil {
+		return []model.Event{}, result.Error
+	}
+	return users, nil
+
 }
