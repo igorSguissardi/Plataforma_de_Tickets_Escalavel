@@ -1,4 +1,3 @@
-
 services:
   database:
     container_name: database
@@ -8,10 +7,16 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_DB: postgres
     ports:
-      - "5437:5432"
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - project-network
 
 volumes:
   pgdata: {}
+
+networks:
+  project-network:
+    external: true
