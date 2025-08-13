@@ -21,8 +21,11 @@ func (ur *OrganizerRepository) CreateOrganizer(organizer model.Organizer) model.
 	return organizer
 }
 
-func (or *OrganizerRepository) FindOrganizerById(id uint) model.Organizer {
+func (or *OrganizerRepository) FindOrganizerById(id uint) (model.Organizer, error) {
 	var organizer model.Organizer
-	or.dbConnection.First(&organizer, id)
-	return organizer
+	result := or.dbConnection.First(&organizer, id)
+	if result.Error != nil {
+		return model.Organizer{}, result.Error
+	}
+	return organizer, nil
 }

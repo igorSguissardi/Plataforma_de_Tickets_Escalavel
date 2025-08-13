@@ -35,10 +35,14 @@ func (ec *EventController) FindEventById(ctx *gin.Context) {
 	id_str := ctx.Param("id")
 	id_num, err := strconv.Atoi(id_str)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "você deve inserir um id válido"})
 		return
 	}
-	event := ec.EventUsecase.GetEventById(uint(id_num))
+	event, err := ec.EventUsecase.GetEventById(uint(id_num))
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "evento não encontrado"})
+		return
+	}
 	ctx.JSON(http.StatusOK, event)
 
 }

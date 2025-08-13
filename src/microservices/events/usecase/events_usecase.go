@@ -38,9 +38,21 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) dto.EventRecover
 	return event_recovery
 }
 
-func (eu *EventUsecase) GetEventById(id uint) model.Event {
-	event := eu.EventRepository.FindEventById(id)
-	event.Location = eu.LocationUsecase.GetLocationById(event.LocationID)
-	event.Organizer = eu.OrganizerUsecase.GetOrganizerById(event.OrganizerID)
-	return event
+func (eu *EventUsecase) GetEventById(id uint) (model.Event, error) {
+	event, err := eu.EventRepository.FindEventById(id)
+	if err != nil {
+		return model.Event{}, err
+	}
+	location, err := eu.LocationUsecase.GetLocationById(event.LocationID)
+	if err != nil {
+		return model.Event{}, err
+	}
+	event.Location = location
+
+	organizer, err := eu.OrganizerUsecase.GetOrganizerById(event.OrganizerID)
+	if err != nil {
+		return model.Event{}, err
+	}
+	event.Organizer = organizer
+	return event, nil
 }

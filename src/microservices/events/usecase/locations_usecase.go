@@ -20,6 +20,10 @@ func (uu *LocationUsecase) CreateLocation(Location model.Location) uint {
 	return location.ID
 }
 
-func (lu *LocationUsecase) GetLocationById(id uint) model.Location {
-	return lu.LocationRepository.FindById(id)
+func (lu *LocationUsecase) GetLocationById(id uint) (model.Location, error) {
+	location, err := lu.LocationRepository.FindById(id)
+	if err != nil {
+		return model.Location{}, nil
+	}
+	return location, nil
 }
