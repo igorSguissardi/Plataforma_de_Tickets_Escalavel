@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"errors"
 	"events/dto"
 	"events/model"
 	"events/repository"
@@ -20,7 +21,13 @@ func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase
 	}
 }
 
-func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) dto.EventRecoveryDTO {
+func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRecoveryDTO, error) {
+
+	events, err := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
+	if err != nil || len(events) > 0 {
+		return dto.EventRecoveryDTO{}, errors.New("esse evento já existe")
+	}
+
 	location_id := eu.LocationUsecase.CreateLocation(event.Location)
 	organizer_id := eu.OrganizerUsecase.CreateOrganizer(event.Organizer)
 
@@ -35,7 +42,7 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) dto.EventRecover
 	}
 	created_event := eu.EventRepository.CreateEvent(new_event)
 	event_recovery := dto.NewEventRecoveryDTO(created_event)
-	return event_recovery
+	return event_recovery, nil
 }
 
 func (eu *EventUsecase) GetEventById(id uint) (model.Event, error) {
