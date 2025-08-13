@@ -11,6 +11,12 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - project-network
 
 volumes:
   pgdata: {}
+
+networks:
+  project-network:
+    external: true
