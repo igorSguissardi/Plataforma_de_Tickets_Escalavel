@@ -63,3 +63,8 @@ func (eu *EventUsecase) GetEventById(id uint) (model.Event, error) {
 	event.Organizer = organizer
 	return event, nil
 }
+
+func (eu *EventUsecase) GetAllEvent() ([]model.Event, error) {
+	events,err := eu.EventRepository.FindAllEvents()
+	return events,err
+}
