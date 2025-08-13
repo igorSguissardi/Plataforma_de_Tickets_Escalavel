@@ -41,22 +41,20 @@ Os requisitos não funcionais do projeto, em parte, já estavam claros após o *
     <sub>Tabela 2 - Requisitos Não Funcionais</sub>
 </p>
 
-| RNF## | Aspecto de Qualidade (conforme quadro de Software Product Quality) | Descrição |
-|-------|---------------------------------------------------------------------|-----------|
-| RNF01 | Reliability / Availability                                         | O sistema deve estar disponível ao menos 99% do tempo. |
-| RNF02 | Flexibility / Scalability                                           | O sistema não deve apresentar qualquer problema de desempenho até, pelo menos, 50.000 usuários simultâneos. |
-| RNF03 | Performance Efficiency / Time Behaviour                             | O sistema deve operar com uma latência menor ou igual a 300 ms. |
-| RNF04 | Interaction Capability / Operability                                | O usuário deve conseguir concluir uma compra em menos de 30 minutos, desde que tenha conseguido uma reserva. |
-| RNF05 | Functional Suitability / Functional Correctness                     | O sistema deve garantir, de forma absoluta e sem exceções, que a venda de ingressos não ultrapasse a capacidade disponível do local, utilizando mecanismos transacionais ou de controle concorrente que impeçam overbooking. |
-| RNF06 | Interaction Capability / Appropriateness Recognizability            | A interface deve ser intuitiva, com no máximo três cliques para o usuário acessar a página de compra de ingressos. |
-| RNF07 | Security / Confidentiality & Integrity                              | Todas as senhas de usuários devem ser armazenadas utilizando hash seguro (e.g., bcrypt, Argon2) com salt, garantindo confidencialidade e integridade. |
-| RNF08 | Reliability / Recoverability                                        | Em caso de falha no serviço, a recuperação deve ocorrer em até 5 minutos. |
-| RNF09 | Compatibility / Co-existence & Interoperability                     | O sistema deve ser compatível com os navegadores de sistema desktop Chrome, Firefox, Safari e Edge nas últimas duas versões. |
-| RNF10 | Maintainability / Modularity & Analysability                        | O código-fonte deve seguir um padrão de desenvolvimento documentado, facilitando a manutenção e evolução do sistema. |
-| RNF11 | Integrity / Concurrency Control | O sistema deve impedir a venda de ingressos além da capacidade do local por meio de controle transacional e locks, garantindo que nunca haja overselling (venda superior à capacidade). |
-| RNF12 | Flexibility / Adaptability                                           | O sistema deve manter a usabilidade e integridade visual em diferentes resoluções e sistemas operacionais de desktop (Windows, macOS e Linux), sem exigir ajustes manuais por parte do usuário. |
-| RNF13 | Safety | O sistema deve bloquear automaticamente tentativas de compra que ultrapassem limites definidos por CPF, evitando atividades suspeitas que possam comprometer a segurança do evento ou dos participantes. |
-
+| RNF## | Descrição | Aspecto de qualidade | Possível teste |
+|-------|-----------|----------------------|----------------|
+| RNF01 | O sistema deve estar disponível ao menos 99% do tempo. | Reliability / Availability | Configurar monitoramento de uptime por 30 dias (pings HTTP a cada 1 min) e gerar relatório mensal. Aceite: disponibilidade ≥ 99% (indisponibilidade mensal ≤ 7h12m). |
+| RNF02 | O sistema não deve apresentar qualquer problema de desempenho até, pelo menos, 50.000 usuários simultâneos. | Flexibility / Scalability | Executar teste de carga com 50.000 VUs. Aceite: erro ≤ 1%. |
+| RNF03 | O sistema deve operar com uma latência menor ou igual a 300 ms. | Performance Efficiency / Time Behaviour | Rodar teste sintético contínuo nos endpoints. Aceite: p95 ≤ 300 ms em carga nominal e p95 ≤ 300 ms no cenário do RNF02. |
+| RNF04 | O usuário deve conseguir concluir uma compra em menos de 30 minutos, desde que tenha conseguido uma reserva. | Interaction Capability / Operability | Teste de usabilidade com 5+ participantes. Aceite: ≥ 95% concluem em < 30 min. |
+| RNF05 | O sistema deve garantir, de forma absoluta e sem exceções, que a venda de ingressos não ultrapasse a capacidade disponível do local, utilizando mecanismos transacionais ou de controle concorrente que impeçam overbooking. | Functional Suitability / Functional Correctness | Simular N+K compras concorrentes para um evento com capacidade N. Aceite: total emitido = N; excedentes retornam erro consistente; verificação por contagem no banco e logs. |
+| RNF06 | A interface deve ser intuitiva, com no máximo três cliques para o usuário acessar a página de compra de ingressos. | Interaction Capability / Appropriateness Recognizability | Teste de usabilidade com 5+ participantes. Aceite: ≤ 3 cliques em todos os perfis de usuário. |
+| RNF07 | Todas as senhas de usuários devem ser armazenadas utilizando hash seguro (e.g., bcrypt, Argon2) com salt, garantindo confidencialidade e integridade. | Security / Confidentiality & Integrity | Inspecionar DB e logs. Aceite: 100% das senhas com hash+salt. |
+| RNF08 | O sistema deve ser compatível com os navegadores de sistema desktop Chrome, Firefox, Safari e Edge nas últimas duas versões. | Compatibility / Co-existence & Interoperability | Rodar a aplicação em cada um dos navegadores. Aceite: 0 defeitos críticos. |
+| RNF09 | O código-fonte deve seguir um padrão de desenvolvimento documentado, facilitando a manutenção e evolução do sistema. | Maintainability / Modularity & Analysability | Entregar o código para todos os colaboradores e verificar o entendimento de todos. Aceite: Nenhum questionamento por parte da equipe. |
+| RNF10 | O sistema deve impedir a venda de ingressos além da capacidade do local por meio de controle transacional e locks, garantindo que nunca haja overselling (venda superior à capacidade). | Integrity / Concurrency Control | Teste de concorrência no “último ingresso”: duas transações competindo. Aceite: exatamente uma confirma e a outra falha/é reprocessada. |
+| RNF11 | O sistema deve manter a usabilidade e integridade visual em diferentes resoluções e sistemas operacionais de desktop (Windows, macOS e Linux), sem exigir ajustes manuais por parte do usuário. | Flexibility / Adaptability | Rodar a aplicação em cada um dos sistemas operacionais. Aceite: 0 defeitos críticos. |
+| RNF12 | O sistema deve bloquear automaticamente tentativas de compra que ultrapassem limites definidos por CPF, evitando atividades suspeitas que possam comprometer a segurança do evento ou dos participantes. | Safety | Teste de regra antifraude: simular tentativas que excedam o limite por CPF em janelas definidas. Aceite: bloqueio imediato. |
 
 <p align="center">
     <sup>Fonte: Material produzido pelos autores (2025).</sup>
