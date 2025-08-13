@@ -40,3 +40,12 @@ func (er *EventRepository) FindEventByNameAndDate(name string, date time.Time) (
 	return users, nil
 
 }
+
+func (er *EventRepository) FindAllEvents()([]model.Event, error) {
+	var events []model.Event
+	result := er.dbConnection.Find(&events)
+	if result.Error != nil {
+		return []model.Event{}, result.Error
+	}
+	return events, nil
+}
