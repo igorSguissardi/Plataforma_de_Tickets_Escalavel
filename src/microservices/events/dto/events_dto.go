@@ -15,26 +15,13 @@ type EventCreationDTO struct {
 	Organizer   model.Organizer `validate:"required"`
 }
 
-type EventRecoveryDTO struct {
+type EventResponseDTO struct {
 	ID          uint
 	Name        string
 	Description string
 	Event_Date  time.Time
 	Image_URL   string
 	Genre       string
-	LocationID  uint
-	OrganizerID uint
-}
-
-func NewEventRecoveryDTO(event model.Event) EventRecoveryDTO {
-	return EventRecoveryDTO{
-		ID:          event.ID,
-		Name:        event.Name,
-		Description: event.Description,
-		Event_Date:  event.Event_Date,
-		Image_URL:   event.Image_URL,
-		Genre:       event.Genre,
-		LocationID:  event.LocationID,
-		OrganizerID: event.OrganizerID,
-	}
+	Location    model.Location
+	Organizer   model.Organizer
 }
