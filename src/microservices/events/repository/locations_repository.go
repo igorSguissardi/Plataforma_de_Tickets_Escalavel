@@ -21,8 +21,11 @@ func (ur *LocationRepository) CreateLocation(location model.Location) model.Loca
 	return location
 }
 
-func (ur *LocationRepository) FindById(id uint) model.Location {
+func (ur *LocationRepository) FindById(id uint) (model.Location, error) {
 	var location model.Location
-	ur.dbConnection.First(&location, id)
-	return location
+	result := ur.dbConnection.First(&location, id)
+	if result.Error != nil {
+		return model.Location{}, result.Error
+	}
+	return location, nil
 }

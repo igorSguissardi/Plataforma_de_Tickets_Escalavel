@@ -20,6 +20,10 @@ func (uu *OrganizerUsecase) CreateOrganizer(organizer model.Organizer) uint {
 	return new_organizer.ID
 }
 
-func (ou *OrganizerUsecase) GetOrganizerById(id uint) model.Organizer {
-	return ou.OrganizerRepository.FindOrganizerById(id)
+func (ou *OrganizerUsecase) GetOrganizerById(id uint) (model.Organizer, error) {
+	organizer, err := ou.OrganizerRepository.FindOrganizerById(id)
+	if err != nil {
+		return model.Organizer{}, err
+	}
+	return organizer, nil
 }
