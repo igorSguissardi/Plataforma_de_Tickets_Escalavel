@@ -5,7 +5,7 @@ import type { Event } from '@/api/events'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from 'react-router-dom'
-import { Search, MapPin, CalendarDays, Trophy, Music, Clapperboard, Smile, UtensilsCrossed, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MapPin, CalendarDays, Trophy, Music, Clapperboard, Smile, UtensilsCrossed, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, parseISO, isToday } from 'date-fns'
 import { ptBR } from 'date-fns/locale';
 
@@ -112,7 +112,7 @@ export function EventsPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Barra de busca fixa simples */}
-      <div className="sticky top-16 z-20 border-b border-border/50 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+      {/* <div className="sticky top-16 z-20 border-b border-border/50 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-2">
           <div className="relative w-full max-w-md mx-auto">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -123,9 +123,9 @@ export function EventsPage() {
               className="w-full h-11 rounded-full bg-card border border-border pl-11 pr-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary/60"
               aria-label="Buscar eventos"
             />
-          </div>
+          </div>  
         </div>
-      </div>
+      </div> */}
 
       <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-16 max-w-7xl mx-auto space-y-10">
         {/* Coleções */}

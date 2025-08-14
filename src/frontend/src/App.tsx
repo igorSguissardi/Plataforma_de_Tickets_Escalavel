@@ -5,13 +5,13 @@ import { Login } from './pages/LoginPage'
 import { Register } from './pages/RegisterPage'
 import { CreateEventPage } from './pages/CreateEventPage'
 import { EventsPage } from './pages/EventsPage'
-import { SiteHeader } from './components/shared/SiteHeader'
+// import { SiteHeader } from './components/shared/SiteHeader'
 
 // Layout com Navbar para páginas que não são de autenticação
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
-      <SiteHeader />
+      {/* <SiteHeader /> */}
       <main>
         {children}
       </main>
@@ -37,7 +37,7 @@ function App() {
         } />
         <Route path="/" element={
           <MainLayout>
-            <HomePage />
+            <Login />
           </MainLayout>
         } />
         <Route path="/cart" element={
