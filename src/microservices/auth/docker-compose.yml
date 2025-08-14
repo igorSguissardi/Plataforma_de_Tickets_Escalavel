@@ -1,0 +1,17 @@
+services:
+
+  auth:
+      build:
+          context: ./service
+          dockerfile: auth-dev.dockerfile
+      ports:
+          - "8084:8084"
+      env_file:
+          - ./service/.env
+      volumes:
+          - ./service:/app
+          - /service/venv
+      restart: unless-stopped
+
+volumes:
+  postgres_data:
