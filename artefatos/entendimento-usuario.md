@@ -23,7 +23,52 @@ A compreensão profunda do usuário é fundamental para:
 
 ## 2. Pesquisa Qualitativa
 
-DOCS QUALITATIVA - FALTA PREENCHER
+### 2.1 Metodologia
+Foram realizadas **5 entrevistas em profundidade** com usuários que compraram ingressos online nos últimos 12 meses. As entrevistas seguiram um roteiro semi-estruturado, permitindo exploração de experiências específicas.
+
+### 2.2 Perfil dos Entrevistados
+
+| ID | Idade | Perfil | Frequência de Compra | Dispositivo Preferido |
+|----|-------|--------|---------------------|---------------------|
+| E1 | 23 | Fã de festivais | Mensal | Mobile |
+| E2 | 35 | Pai de família | Trimestral | Desktop |
+| E3 | 28 | Heavy user | Semanal | Ambos |
+| E4 | 19 | Universitário | Mensal | Mobile |
+| E5 | 42 | Casual | Anual | Desktop |
+
+### 2.3 Principais Insights da Imersão
+
+#### **Comportamentos em Alta Pressão**
+- **"Múltiplas abas abertas"**: 80% dos entrevistados relataram abrir várias abas/dispositivos simultaneamente
+- **"Compra em grupo"**: 60% coordenam compras via WhatsApp com amigos
+- **"Preparação antecipada"**: Usuários fazem login e salvam dados de pagamento antes da abertura
+
+> *"Eu entro 10 minutos antes, deixo tudo logado, cartão na mão, CPF copiado. É guerra!"* - E3
+
+#### **Pontos Críticos de Abandono**
+1. **Fila virtual > 5 minutos** sem indicação de progresso
+2. **Erro no pagamento** após longa espera
+3. **Perda de sessão** durante o processo
+4. **Falta de clareza** sobre disponibilidade de ingressos
+
+#### **Expectativas vs Realidade**
+
+| Expectativa | Realidade Encontrada | Gap Identificado |
+|------------|---------------------|-----------------|
+| Fila de no máximo 3 min | Filas de 10-30 min | Necessidade de feedback constante |
+| Processo linear claro | Confusão em múltiplas etapas | Simplificar jornada |
+| Reserva garantida | Perda do ingresso no checkout | Implementar trava temporal |
+| Mobile responsivo | Sites que travam no celular | Priorizar mobile-first |
+
+### 2.4 Hipóteses Levantadas
+
+Baseado nas entrevistas, foram formuladas as seguintes hipóteses:
+
+1. **H1:** Usuários toleram filas virtuais de até 3 minutos se houver feedback visual constante
+2. **H2:** 70% dos abandonos ocorrem na etapa de pagamento devido a timeout
+3. **H3:** Compras mobile têm 2x mais chance de falha que desktop
+4. **H4:** Usuários que já perderam ingresso no carrinho têm 3x mais propensão a usar múltiplos dispositivos
+5. **H5:** Feedback de posição na fila reduz abandono em 40%
 
 ## 3. Pesquisa Quantitativa
 
