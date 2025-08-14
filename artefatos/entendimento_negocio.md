@@ -1,3 +1,15 @@
+# Entendimento de Negócio
+
+## 3. Canvas de Proposta de Valor
+
+<div align="center">
+  <sub>Figura x – Value Proposition Canvas</sub>
+
+  <img src="assets/entendimento_negocio/Value Proposition Canvas.png" alt="Value Proposition Canvas" border="0">
+
+  <sup>Fonte: Material produzido pelos autores (2025).</sup>
+</div>
+
 ## 5. Impactos do Projeto na perspectiva dos ODS
 
 Esta seção tem como objetivo analisar o impacto do projeto desenvolvido na perspectiva dos Objetivos de Desenvolvimento Sustentável (ODS). Os ODS são um conjunto de 17 objetivos formulados pela Organização das Nações Unidas (ONU) como parte da Agenda 2030 para orientar ações com o propósito de erradicar a pobreza, preservar o meio ambiente e trazer mais igualdade para a sociedade [[1]](#referências). Nesse sentido, analisa-se como projetos de computação em nuvem estão relacionado à esses objetivos, contribuindo ou se opondo a eles.
@@ -15,7 +27,6 @@ Por outro lado, alguns trabalhos sugerem que a migração para a nuvem pode redu
 Além dos impactos ambientais, data centers provocam consequências sociais decorrente das fortes alterações que trazem no contexto em que estão inseridos. Em geral, essas estruturas geram poucos empregos locais qualificados, mas consomem recursos públicos. Em lugares que o acesso à água ou energia são restritos, data centers competem diretamente por esses recursos com os moradores locais. Para além disso, [[4]](#referências) destaca os impactos à nível de indivíduo que são causados por data centers, como o aumento da poluição sonora, que pode resultar em transtornos como insônia, ansiedade e elevação na pressão arterial e níveis de cortisol (hormônio associado ao estresse). 
 
 Quando analisamos outros pontos do ciclo de vida dos data centers, não se pode ignorar o seu processo de conclusão, no qual, são necessários diversos materiais que, muitas vezes, são extraídos em "condições extenuantes", e a fabricação dos componentes que compõe esses centros, que grande parte das vezes ocorrem em regiões do sul global, como em Taiwan, onde a mão de obra é barata e a legislação trabalhista insuficiente para garantir proteções legais aos trabalhadores [[4]](#referências).
-
 
 ## 5.3. Cenário brasileiro
 
