@@ -36,36 +36,34 @@ export function SiteHeader() {
   const initials = user ? getInitials(user.first_name, user.last_name) : "US"
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-xl shadow-sm animate-fade-in">
+    <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md shadow-sm">
       <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 transition-opacity">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <Ticket className="h-4 w-4" />
           </span>
-          <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">luma</span>
+          <span className="text-foreground">Pulse Stage</span>
         </Link>
 
         <nav className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-card/50">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60">
             <Link to="/">Home</Link>
           </Button>
-          
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-card/50 hover:text-primary">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
             <Link to="/events">Eventos</Link>
           </Button>
-          
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-card/50 hover:text-primary">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
             <Link to="/create-event">Criar Evento</Link>
           </Button>
 
           {!user ? (
             <>
-              <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-card/50 hover:text-primary">
+              <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
                 <Link to="/auth/login">Entrar</Link>
               </Button>
               <Button
                 asChild
-                className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-primary-foreground rounded-lg shadow-md hover-lift"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-sm"
               >
                 <Link to="/auth/login">Criar conta</Link>
               </Button>
@@ -75,17 +73,17 @@ export function SiteHeader() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 bg-card/50 backdrop-blur-sm border-border/50 hover-lift"
+                  className="flex items-center gap-2 bg-card border-border/50 hover:bg-muted/60"
                 >
-                  <Avatar className="h-6 w-6 ring-2 ring-primary/20">
-                    <AvatarFallback className="text-xs bg-gradient-to-br from-primary to-accent text-primary-foreground">
+                  <Avatar className="h-6 w-6 ring-2 ring-primary/10">
+                    <AvatarFallback className="text-xs bg-primary text-primary-foreground">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <span className="hidden sm:inline-block max-w-[160px] truncate">{user.email}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-card/95 backdrop-blur-xl border-border/50 shadow-lg animate-slide-up">
+              <DropdownMenuContent align="end" className="bg-card border-border/50 shadow-md">
                 <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer">
                   <Link to="/events">Todos os Eventos</Link>
                 </DropdownMenuItem>
@@ -102,12 +100,12 @@ export function SiteHeader() {
             </DropdownMenu>
           )}
 
-          <Button asChild variant="ghost" className="hover:bg-card/50 relative group">
+          <Button asChild variant="ghost" className="hover:bg-muted/60 relative">
             <Link to="/cart" className="relative inline-flex items-center">
-              <ShoppingCart className="h-5 w-5 group-hover:text-primary transition-colors" />
+              <ShoppingCart className="h-5 w-5 hover:text-primary transition-colors" />
               <span className="sr-only">Abrir carrinho</span>
               {count > 0 && (
-                <Badge variant="gradient" size="sm" className="absolute -top-2 -right-2 shadow-sm animate-pulse-purple">
+                <Badge variant="secondary" size="sm" className="absolute -top-2 -right-2 shadow-sm">
                   {count}
                 </Badge>
               )}

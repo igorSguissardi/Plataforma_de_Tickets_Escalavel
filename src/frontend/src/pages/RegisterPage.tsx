@@ -39,214 +39,122 @@ export function Register() {
       setError("As senhas não conferem")
       return false
     }
-    
-    // Verifica se a senha tem pelo menos 8 caracteres, uma maiúscula, minúscula e número
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/
     if (!passwordRegex.test(formData.password)) {
       setError("A senha deve ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número")
       return false
     }
-    
     return true
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    
-    if (!validatePassword()) {
-      return
-    }
-    
+    if (!validatePassword()) return
     setLoading(true)
-    
     try {
       const { confirmPassword, ...userData } = formData
-      
       await register(userData)
-      
-      toast.success("Conta criada com sucesso!", {
-        description: "Você já pode fazer login com suas credenciais"
-      })
-      
+      toast.success("Conta criada com sucesso!", { description: "Você já pode fazer login com suas credenciais" })
       navigate("/auth/login")
     } catch (err: any) {
-      const errorMessage =
-        err.response?.data?.detail ||
-        err.response?.data?.error ||
-        'Erro ao criar conta. Tente novamente mais tarde.'
-      
+      const errorMessage = err.response?.data?.detail || err.response?.data?.error || 'Erro ao criar conta. Tente novamente mais tarde.'
       setError(errorMessage)
-      toast.error("Erro ao criar conta", {
-        description: errorMessage
-      })
+      toast.error("Erro ao criar conta", { description: errorMessage })
     } finally {
       setLoading(false)
     }
   }
 
+  const inputBase = "h-12 text-base"
+  const inputIconBase = "absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200">
-      {/* Layout Mobile - Formulário primeiro */}
-      <div className="lg:hidden flex min-h-screen">
-        <div className="w-full flex items-center justify-center p-4">
+    <section className="relative min-h-screen w-full overflow-hidden bg-background">
+      {/* Mobile */}
+      <div className="lg:hidden flex min-h-screen py-8 px-4">
+        <div className="w-full flex items-center justify-center">
           <div className="w-full max-w-sm">
-            <Card className="w-full shadow-xl border-0 bg-white">
-              <form onSubmit={onSubmit}>
-                <CardHeader className="space-y-1 text-center pb-6">
-                  <CardTitle className="text-xl font-semibold text-gray-900">Criar conta</CardTitle>
-                  <p className="text-sm text-gray-600">Preencha seus dados para se cadastrar</p>
+            <Card className="w-full shadow-md border border-border/50 bg-card">
+              <form onSubmit={onSubmit} className="space-y-2">
+                <CardHeader className="space-y-2 text-center pb-4">
+                  <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">Criar conta</CardTitle>
+                  <p className="text-sm text-muted-foreground">Preencha seus dados para se cadastrar</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="first_name" className="text-sm font-medium text-gray-700">Nome</Label>
+                      <Label htmlFor="first_name" className="text-sm font-medium">Nome</Label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="first_name"
-                          name="first_name"
-                          value={formData.first_name}
-                          onChange={handleChange}
-                          required
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="Nome"
-                        />
+                        <User className={inputIconBase} />
+                        <Input id="first_name" name="first_name" value={formData.first_name} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="Nome" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="last_name" className="text-sm font-medium text-gray-700">Sobrenome</Label>
-                      <Input
-                        id="last_name"
-                        name="last_name"
-                        value={formData.last_name}
-                        onChange={handleChange}
-                        required
-                        className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="Sobrenome"
-                      />
+                      <Label htmlFor="last_name" className="text-sm font-medium">Sobrenome</Label>
+                      <Input id="last_name" name="last_name" value={formData.last_name} onChange={handleChange} required className={inputBase} placeholder="Sobrenome" />
                     </div>
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium text-gray-700">E-mail</Label>
+                    <Label htmlFor="email" className="text-sm font-medium">E-mail</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="voce@email.com"
-                      />
+                      <Mail className={inputIconBase} />
+                      <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="voce@email.com" />
                     </div>
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="phone" className="text-sm font-medium text-gray-700">Telefone</Label>
+                      <Label htmlFor="phone" className="text-sm font-medium">Telefone</Label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="phone"
-                          name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="(11) 99999-9999"
-                        />
+                        <Phone className={inputIconBase} />
+                        <Input id="phone" name="phone" value={formData.phone} onChange={handleChange} className={`pl-10 ${inputBase}`} placeholder="(11) 99999-9999" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="birth_date" className="text-sm font-medium text-gray-700">Data de nascimento</Label>
+                      <Label htmlFor="birth_date" className="text-sm font-medium">Data de nascimento</Label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="birth_date"
-                          name="birth_date"
-                          type="date"
-                          value={formData.birth_date}
-                          onChange={handleChange}
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        />
+                        <Calendar className={inputIconBase} />
+                        <Input id="birth_date" name="birth_date" type="date" value={formData.birth_date} onChange={handleChange} className={`pl-10 ${inputBase}`} />
                       </div>
                     </div>
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="cpf" className="text-sm font-medium text-gray-700">CPF</Label>
-                    <Input
-                      id="cpf"
-                      name="cpf"
-                      value={formData.cpf}
-                      onChange={handleChange}
-                      className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                      placeholder="000.000.000-00"
-                    />
+                    <Label htmlFor="cpf" className="text-sm font-medium">CPF</Label>
+                    <Input id="cpf" name="cpf" value={formData.cpf} onChange={handleChange} className={inputBase} placeholder="000.000.000-00" />
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="password" className="text-sm font-medium text-gray-700">Senha</Label>
+                    <Label htmlFor="password" className="text-sm font-medium">Senha</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                      <Input
-                        id="password"
-                        name="password"
-                        type={show ? "text" : "password"}
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                        className="pl-10 pr-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShow((s) => !s)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                        aria-label={show ? "Ocultar senha" : "Mostrar senha"}
-                      >
+                      <Lock className={inputIconBase} />
+                      <Input id="password" name="password" type={show ? "text" : "password"} value={formData.password} onChange={handleChange} required className={`pl-10 pr-10 ${inputBase}`} placeholder="••••••••" />
+                      <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors" aria-label={show ? "Ocultar senha" : "Mostrar senha"}>
                         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">Confirmar senha</Label>
+                    <Label htmlFor="confirmPassword" className="text-sm font-medium">Confirmar senha</Label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type={show ? "text" : "password"}
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        required
-                        className="pl-10 pr-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="••••••••"
-                      />
+                      <Lock className={inputIconBase} />
+                      <Input id="confirmPassword" name="confirmPassword" type={show ? "text" : "password"} value={formData.confirmPassword} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="••••••••" />
                     </div>
                   </div>
-                  
-                  {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+                  <div className="text-xs text-muted-foreground">
+                    <p>A senha deve conter pelo menos 8 caracteres, incluindo uma letra maiúscula, minúscula e um número.</p>
+                  </div>
+                  {error && <p className="text-sm text-destructive text-center">{error}</p>}
                 </CardContent>
-                <CardFooter className="pt-6">
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-md flex items-center justify-center gap-2"
-                  >
-                    <UserPlus className="h-4 w-4" />
+                <CardFooter className="pt-2">
+                  <Button type="submit" disabled={loading} className="w-full h-12 text-base bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-md gap-2">
+                    <UserPlus className="h-5 w-5" />
                     {loading ? "Criando conta..." : "Criar conta"}
                   </Button>
                 </CardFooter>
               </form>
               <div className="px-6 pb-6 text-center">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   Já tem uma conta?{" "}
-                  <Link to="/auth/login" className="text-purple-600 hover:text-purple-800 underline font-medium">
+                  <Link to="/auth/login" className="text-primary hover:underline font-medium">
                     Entrar
                   </Link>
                 </p>
@@ -256,206 +164,112 @@ export function Register() {
         </div>
       </div>
 
-      {/* Layout Desktop - Duas colunas */}
+      {/* Desktop */}
       <div className="hidden lg:grid lg:grid-cols-2 lg:min-h-screen">
-        {/* Coluna esquerda - Informações do sistema */}
-        <div className="relative flex items-center justify-center p-8">
-          <div className="w-full max-w-md">
-            <div 
-              className="relative overflow-hidden rounded-2xl h-[520px] w-full bg-cover bg-center"
-              style={{
-                backgroundImage: "url('/concert-audience.png')"
-              }}
-            >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                <h2 className="text-2xl font-bold tracking-tight drop-shadow-lg mb-2">Crie sua conta</h2>
-                <p className="text-sm text-slate-200 mb-6 drop-shadow">Registre-se para comprar ingressos, acompanhar eventos e muito mais.</p>
-
-                <ul className="space-y-3 text-sm">
-                  <li className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                    <span className="opacity-95">Compre ingressos para os melhores eventos</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                    <span className="opacity-95">Acompanhe seus ingressos e pedidos</span>
-                  </li>
-                  <li className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
-                    <span className="opacity-95">Receba alertas de novos eventos</span>
-                  </li>
+        {/* Coluna esquerda */}
+        <div className="flex items-center justify-center p-10 bg-muted/50">
+          <div className="w-full max-w-lg">
+            <div className="relative overflow-hidden rounded-xl h-[560px] w-full bg-cover bg-center border border-border/50 shadow-sm" style={{ backgroundImage: "url('/concert-stage.png')" }}>
+              <div className="absolute inset-0 bg-primary/60" />
+              <div className="absolute bottom-0 left-0 right-0 p-10 text-primary-foreground space-y-6">
+                <div>
+                  <h2 className="text-3xl font-bold tracking-tight mb-2">Crie sua conta</h2>
+                  <p className="text-sm text-primary-foreground/90">Registre-se para comprar ingressos, acompanhar eventos e muito mais.</p>
+                </div>
+                <ul className="space-y-4 text-sm">
+                  <li className="flex items-center gap-3"><div className="w-2 h-2 bg-white/90 rounded-full" /><span className="opacity-90">Compre ingressos para os melhores eventos</span></li>
+                  <li className="flex items-center gap-3"><div className="w-2 h-2 bg-white/90 rounded-full" /><span className="opacity-90">Acompanhe seus ingressos e pedidos</span></li>
+                  <li className="flex items-center gap-3"><div className="w-2 h-2 bg-white/90 rounded-full" /><span className="opacity-90">Receba alertas de novos eventos</span></li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
-
-        {/* Coluna direita - Formulário de cadastro */}
-        <div className="flex items-center justify-center p-8 bg-white">
-          <div className="w-full max-w-md">
-            <Card className="w-full shadow-xl border-0">
-              <form onSubmit={onSubmit}>
-                <CardHeader className="space-y-1 pb-6">
-                  <CardTitle className="text-xl font-semibold text-gray-900">Crie sua conta</CardTitle>
-                  <p className="text-sm text-gray-600">Preencha seus dados para se cadastrar</p>
+        {/* Coluna direita */}
+        <div className="flex items-center justify-center p-10 bg-background">
+          <div className="w-full max-w-2xl">
+            <Card className="w-full shadow-sm border border-border/50 bg-card">
+              <form onSubmit={onSubmit} className="space-y-2">
+                <CardHeader className="space-y-2 pb-4">
+                  <CardTitle className="text-3xl font-semibold tracking-tight text-foreground">Crie sua conta</CardTitle>
+                  <p className="text-sm text-muted-foreground">Preencha seus dados para se cadastrar</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                <CardContent className="space-y-8">
+                  <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="first_name-desktop" className="text-sm font-medium text-gray-700">Nome</Label>
+                      <Label htmlFor="first_name-desktop" className="text-sm font-medium">Nome</Label>
                       <div className="relative">
-                        <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="first_name-desktop"
-                          name="first_name"
-                          value={formData.first_name}
-                          onChange={handleChange}
-                          required
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="Nome"
-                        />
+                        <User className={inputIconBase} />
+                        <Input id="first_name-desktop" name="first_name" value={formData.first_name} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="Nome" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="last_name-desktop" className="text-sm font-medium text-gray-700">Sobrenome</Label>
-                      <Input
-                        id="last_name-desktop"
-                        name="last_name"
-                        value={formData.last_name}
-                        onChange={handleChange}
-                        required
-                        className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="Sobrenome"
-                      />
+                      <Label htmlFor="last_name-desktop" className="text-sm font-medium">Sobrenome</Label>
+                      <Input id="last_name-desktop" name="last_name" value={formData.last_name} onChange={handleChange} required className={inputBase} placeholder="Sobrenome" />
                     </div>
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="email-desktop" className="text-sm font-medium text-gray-700">E-mail</Label>
+                    <Label htmlFor="email-desktop" className="text-sm font-medium">E-mail</Label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                      <Input
-                        id="email-desktop"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        placeholder="voce@email.com"
-                      />
+                      <Mail className={inputIconBase} />
+                      <Input id="email-desktop" name="email" type="email" value={formData.email} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="voce@email.com" />
                     </div>
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="phone-desktop" className="text-sm font-medium text-gray-700">Telefone</Label>
+                      <Label htmlFor="phone-desktop" className="text-sm font-medium">Telefone</Label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="phone-desktop"
-                          name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="(11) 99999-9999"
-                        />
+                        <Phone className={inputIconBase} />
+                        <Input id="phone-desktop" name="phone" value={formData.phone} onChange={handleChange} className={`pl-10 ${inputBase}`} placeholder="(11) 99999-9999" />
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="birth_date-desktop" className="text-sm font-medium text-gray-700">Data de nascimento</Label>
+                      <Label htmlFor="birth_date-desktop" className="text-sm font-medium">Data de nascimento</Label>
                       <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="birth_date-desktop"
-                          name="birth_date"
-                          type="date"
-                          value={formData.birth_date}
-                          onChange={handleChange}
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                        />
+                        <Calendar className={inputIconBase} />
+                        <Input id="birth_date-desktop" name="birth_date" type="date" value={formData.birth_date} onChange={handleChange} className={`pl-10 ${inputBase}`} />
                       </div>
                     </div>
                   </div>
-                  
                   <div className="space-y-2">
-                    <Label htmlFor="cpf-desktop" className="text-sm font-medium text-gray-700">CPF</Label>
-                    <Input
-                      id="cpf-desktop"
-                      name="cpf"
-                      value={formData.cpf}
-                      onChange={handleChange}
-                      className="border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                      placeholder="000.000.000-00"
-                    />
+                    <Label htmlFor="cpf-desktop" className="text-sm font-medium">CPF</Label>
+                    <Input id="cpf-desktop" name="cpf" value={formData.cpf} onChange={handleChange} className={inputBase} placeholder="000.000.000-00" />
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label htmlFor="password-desktop" className="text-sm font-medium text-gray-700">Senha</Label>
+                      <Label htmlFor="password-desktop" className="text-sm font-medium">Senha</Label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="password-desktop"
-                          name="password"
-                          type={show ? "text" : "password"}
-                          value={formData.password}
-                          onChange={handleChange}
-                          required
-                          className="pl-10 pr-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="••••••••"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShow((s) => !s)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                          aria-label={show ? "Ocultar senha" : "Mostrar senha"}
-                        >
+                        <Lock className={inputIconBase} />
+                        <Input id="password-desktop" name="password" type={show ? "text" : "password"} value={formData.password} onChange={handleChange} required className={`pl-10 pr-10 ${inputBase}`} placeholder="••••••••" />
+                        <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors" aria-label={show ? "Ocultar senha" : "Mostrar senha"}>
                           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                     </div>
-                    
                     <div className="space-y-2">
-                      <Label htmlFor="confirmPassword-desktop" className="text-sm font-medium text-gray-700">Confirmar senha</Label>
+                      <Label htmlFor="confirmPassword-desktop" className="text-sm font-medium">Confirmar senha</Label>
                       <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                        <Input
-                          id="confirmPassword-desktop"
-                          name="confirmPassword"
-                          type={show ? "text" : "password"}
-                          value={formData.confirmPassword}
-                          onChange={handleChange}
-                          required
-                          className="pl-10 border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-                          placeholder="••••••••"
-                        />
+                        <Lock className={inputIconBase} />
+                        <Input id="confirmPassword-desktop" name="confirmPassword" type={show ? "text" : "password"} value={formData.confirmPassword} onChange={handleChange} required className={`pl-10 ${inputBase}`} placeholder="••••••••" />
                       </div>
                     </div>
                   </div>
-                  
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     <p>A senha deve conter pelo menos 8 caracteres, incluindo uma letra maiúscula, minúscula e um número.</p>
                   </div>
-                  
-                  {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+                  {error && <p className="text-sm text-destructive text-center">{error}</p>}
                 </CardContent>
-                <CardFooter className="pt-6">
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-md flex items-center justify-center gap-2"
-                  >
-                    <UserPlus className="h-4 w-4" />
+                <CardFooter className="pt-2">
+                  <Button type="submit" disabled={loading} className="w-full h-12 text-base bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-md gap-2">
+                    <UserPlus className="h-5 w-5" />
                     {loading ? "Criando conta..." : "Criar conta"}
                   </Button>
                 </CardFooter>
               </form>
-              <div className="px-6 pb-6 text-center">
-                <p className="text-sm text-gray-600">
+              <div className="px-10 pb-8 text-center">
+                <p className="text-sm text-muted-foreground">
                   Já tem uma conta?{" "}
-                  <Link to="/auth/login" className="text-purple-600 hover:text-purple-800 underline font-medium">
+                  <Link to="/auth/login" className="text-primary hover:underline font-medium">
                     Entrar
                   </Link>
                 </p>
