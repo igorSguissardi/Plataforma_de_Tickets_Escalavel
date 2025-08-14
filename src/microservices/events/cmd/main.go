@@ -11,6 +11,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// main é a função de entrada para o microsserviço de eventos.
+// Ela inicializa a conexão com o banco de dados, configura as dependências (repositórios, casos de uso, controladores),
+// define as rotas da API e inicia o servidor HTTP.
 func main() {
 	server := gin.Default()
 	dbConnection, err := dbconnection.ConnectDB()

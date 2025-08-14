@@ -2,6 +2,8 @@ package model
 
 import "time"
 
+// Event representa a entidade de evento no banco de dados.
+// Contém todos os campos que definem um evento.
 type Event struct {
 	ID          uint
 	Name        string
