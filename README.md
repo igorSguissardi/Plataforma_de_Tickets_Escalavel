@@ -60,7 +60,10 @@ Dentre os arquivos presentes na raiz do projeto, definem-se:
 
 ### Execução no codespaces
 
-O primeiro passo é criar um ambiente no Codespaces. Para isso, acesse o repositório por meio do link: [https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main](https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main) e crie o ambiente conforme ilustrado na imagem abaixo:
+O primeiro passo é criar um ambiente no Codespaces.  
+Para isso, acesse o repositório por meio do link:  
+[https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main](https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main)  
+e crie o ambiente conforme ilustrado na imagem abaixo:
 
 <p align="center">
   <img src="assets/readme/codespaces.png" alt="Criando ambiente no Codespaces" width="600px">
@@ -68,7 +71,7 @@ O primeiro passo é criar um ambiente no Codespaces. Para isso, acesse o reposit
 
 Após clicar no botão, você será direcionado para o Codespaces do GitHub.
 
-Neste ambiente, crie os arquivo .env dentro das seguintes pastas:
+Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas:
 
 - apps/versão_escolhida/microservices/events/
 
@@ -135,22 +138,22 @@ LOG_LEVEL=INFO
 LOG_FORMAT=%(asctime)s - %(name)s - %(levelname)s - %(message)s
 ```
 
-Ao final você deve ter uma tela semelhante a essa:
+Ao final, você deverá ter uma tela semelhante a esta:
 
 <p align="center">
-  <img src="" alt="Adicionado ao final do projeto" width="600px">
+  <img src="" alt="Arquivos .env criados" width="600px">
 </p>
 
-Após os .env's terem sido criados, agora basta executar o seguinte comando no terminal do codespaces.
+Após os arquivos `.env` terem sido criados, execute o seguinte comando no terminal do Codespaces:
 
 ```bash
 bash apps/versão_escolhida/run.bat
 ```
 
-Com isso, as imagens serão criadas e a aplicação podera ser acessadas pelas portas disponível em uma aba ao lado do terminal.:
+Com isso, as imagens serão criadas e a aplicação poderá ser acessada pelas portas disponíveis em uma aba ao lado do terminal:
 
 <p align="center">
-  <img src="assets/readme/portas.png" alt="Portas" width="600px">
+  <img src="assets/readme/portas.png" alt="Portas disponíveis" width="600px">
 </p>
 
 ## 🗃 Histórico de lançamentos
