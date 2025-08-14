@@ -7,12 +7,15 @@ import (
 	"events/repository"
 )
 
+// EventUsecase encapsula a lógica de negócios para eventos.
+// Ele coordena as interações entre os repositórios de eventos, localizações e organizadores.
 type EventUsecase struct {
 	EventRepository  repository.EventRepository
 	LocationUsecase  LocationUsecase
 	OrganizerUsecase OrganizerUsecase
 }
 
+// NewEventUsecase cria uma nova instância de EventUsecase.
 func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase LocationUsecase, OrganizerUsecase OrganizerUsecase) EventUsecase {
 	return EventUsecase{
 		EventRepository:  EventRepository,
@@ -21,6 +24,9 @@ func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase
 	}
 }
 
+// CreateEvent orquestra a criação de um novo evento.
+// Ele verifica se o evento já existe, cria a localização e o organizador associados,
+// salva o evento e retorna um DTO de resposta.
 func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error) {
 
 	events, err := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
@@ -66,6 +72,9 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 	return eventResponse, nil
 }
 
+// GetEventById busca um evento pelo seu ID.
+// Ele recupera o evento e, em seguida, busca os detalhes da localização e do organizador associados
+// para montar o DTO de resposta.
 func (eu *EventUsecase) GetEventById(id uint) (dto.EventResponseDTO, error) {
 	event, err := eu.EventRepository.FindEventById(id)
 	if err != nil {
@@ -96,6 +105,9 @@ func (eu *EventUsecase) GetEventById(id uint) (dto.EventResponseDTO, error) {
 	return eventResponse, nil
 }
 
+// GetAllEvent retorna uma lista de todos os eventos.
+// Para cada evento, ele busca os detalhes da localização e do organizador associados
+// e monta uma lista de DTOs de resposta.
 func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
 	events, err := eu.EventRepository.FindAllEvents()
 	if err != nil {

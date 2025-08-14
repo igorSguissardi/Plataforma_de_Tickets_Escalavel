@@ -11,16 +11,20 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
+// EventController é responsável por lidar com as requisições HTTP para eventos.
 type EventController struct {
 	EventUsecase usecase.EventUsecase
 }
 
+// NewEventController cria uma nova instância de EventController.
 func NewEventController(eventUsecase usecase.EventUsecase) EventController {
 	return EventController{
 		EventUsecase: eventUsecase,
 	}
 }
 
+// CreateEvent lida com a criação de um novo evento.
+// Ele espera um JSON no corpo da requisição com os dados do evento.
 func (ec *EventController) CreateEvent(ctx *gin.Context) {
 	var validate = validator.New()
 	var eventDTO dto.EventCreationDTO
@@ -57,6 +61,8 @@ func (ec *EventController) CreateEvent(ctx *gin.Context) {
 
 }
 
+// FindEventById busca um evento pelo seu ID.
+// O ID é passado como um parâmetro na URL.
 func (ec *EventController) FindEventById(ctx *gin.Context) {
 	id_str := ctx.Param("id")
 	id_num, err := strconv.Atoi(id_str)
@@ -73,6 +79,7 @@ func (ec *EventController) FindEventById(ctx *gin.Context) {
 
 }
 
+// ListAllEvent lista todos os eventos cadastrados.
 func (ec *EventController) ListAllEvent(ctx *gin.Context) {
 	events, err := ec.EventUsecase.GetAllEvent()
 	if err != nil {
