@@ -27,6 +27,7 @@ func main() {
 
 	server.POST("/event", EventController.CreateEvent)
 	server.GET("/events/:id", EventController.FindEventById)
+	server.GET("/events", EventController.ListAllEvent)
 	fmt.Println(dbConnection)
 	dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
 	server.Run(":8000")
