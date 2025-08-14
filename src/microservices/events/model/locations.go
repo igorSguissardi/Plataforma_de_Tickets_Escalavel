@@ -1,5 +1,7 @@
 package model
 
+// Location representa a entidade de localização no banco de dados.
+// Contém os detalhes do endereço de um local de evento.
 type Location struct {
 	ID              uint
 	Name            string `validate:"required"`
