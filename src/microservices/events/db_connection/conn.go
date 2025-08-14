@@ -10,6 +10,8 @@ import (
 	"gorm.io/gorm"
 )
 
+// LoadEnv carrega as variáveis de ambiente de um arquivo .env.
+// Ele tenta carregar o arquivo do diretório atual e, se falhar, do diretório pai.
 func LoadEnv() {
 	err := godotenv.Load()
 	if err != nil {
@@ -20,6 +22,9 @@ func LoadEnv() {
 	}
 }
 
+// ConnectDB estabelece uma conexão com o banco de dados PostgreSQL.
+// Ele utiliza as variáveis de ambiente carregadas por LoadEnv para configurar a string de conexão (DSN).
+// Retorna uma instância de *gorm.DB e um erro, se houver.
 func ConnectDB() (*gorm.DB, error) {
 	LoadEnv()
 	host := os.Getenv("DB_HOST")
