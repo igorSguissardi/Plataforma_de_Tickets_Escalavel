@@ -1,5 +1,5 @@
 import { EventForm } from "@/components/events/EventForm";
-import { Sparkles, CalendarDays, Lightbulb } from "lucide-react";
+// import { Sparkles, CalendarDays, Lightbulb } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export function CreateEventPage() {
@@ -11,8 +11,14 @@ export function CreateEventPage() {
         <nav className="flex mb-4 sm:mb-6 text-xs sm:text-sm text-muted-foreground overflow-x-auto pb-1">
           <ol className="flex items-center space-x-2">
             <li>
-              <Link to="/" className="hover:text-foreground transition-colors whitespace-nowrap">
-                Início
+              <Link to="/auth/login" className="hover:text-foreground transition-colors whitespace-nowrap">
+                Login
+              </Link>
+            </li>
+             <li className="flex items-center space-x-2">
+               <span>/</span>
+              <Link to="/events" className="hover:text-foreground transition-colors whitespace-nowrap">
+                Eventos
               </Link>
             </li>
             <li className="flex items-center space-x-2">
@@ -31,21 +37,6 @@ export function CreateEventPage() {
             <p className="text-sm sm:text-base text-muted-foreground">
               Preencha os detalhes do seu evento para começar a vender ingressos. Quanto mais completo, maior a chance de destaque.
             </p>
-          </div>
-          <div className="bg-card border border-border rounded-xl p-4 flex gap-3 items-start w-full sm:w-auto">
-            <div className="p-2 rounded-md bg-primary/10 text-primary">
-              <Lightbulb className="h-4 w-4" />
-            </div>
-            <ul className="text-xs sm:text-sm text-muted-foreground space-y-1.5">
-              <li className="flex gap-1.5 items-start">
-                <Sparkles className="h-3.5 w-3.5 text-primary mt-0.5" />
-                <span>Descrição clara atrai o público certo.</span>
-              </li>
-              <li className="flex gap-1.5 items-start">
-                <CalendarDays className="h-3.5 w-3.5 text-primary mt-0.5" />
-                <span>Defina data com antecedência para divulgação.</span>
-              </li>
-            </ul>
           </div>
         </div>
 

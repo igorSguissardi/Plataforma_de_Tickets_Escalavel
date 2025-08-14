@@ -14,7 +14,7 @@ import { Mail, Lock, Eye, EyeOff, LogIn } from "lucide-react"
 export function Login() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const next = searchParams.get("next") || "/dashboard"
+  const next = searchParams.get("next") || "/create-event"
   const { login } = useAuth()
 
   const [email, setEmail] = useState("")
