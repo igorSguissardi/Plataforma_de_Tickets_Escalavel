@@ -1,5 +1,92 @@
 # Entendimento de Negócio
 
+## 1. Matriz de avaliação de valor do Oceano Azul 
+
+A estratégia Oceano Azul (Blue Ocean Strategy) é uma abordagem para criar novos mercados (o “oceano azul”) onde a competição é irrelevante, em vez de disputar mercados existentes e cheios de concorrentes (o “oceano vermelho”). Em vez de competir só por preço ou recursos, propõe-se a mudar os parâmetros do jogo: elimina-se fatores que não agregam valor, reduz-se outros, eleva os que importam e são criado novos elementos, o que resulta no quadro quadro ERRC (Eliminate-Reduce-Raise-Create). O objetivo dessa técnica é descobrir uma proposta de valor única e economicamente viável.
+
+## 1.1 Resumo executivo
+
+A PulseStage precisa transformar o seu produto legado que falha em picos de acesso em uma plataforma de bilheteria robusta, escalável e segura para eventos que tenham de 10k à 100k acessos simultâneos. A proposta de Oceano Azul aqui é mover a competição para um espaço onde a PulseStage seja percebida como a solução “de confiança para grandes eventos”, ao oferecer alta disponibilidade comprovada sob picos, antifraude dinâmico e modelo de receita transparente para organizadores e compradores.
+
+## 1.2. Contexto do problema
+
+A seguir, tem-se um resumo do problema que a PulseStage busca sanar:
+
+- Sintoma: quedas, lentidão e perda de receita na abertura de vendas (picos).
+- Causa técnica principal: arquitetura monolítica e infraestrutura sem escalabilidade horizontal, falta de estratégias de cache, controle de concorrência e práticas de resiliência.
+- Risco de negócio: perda de confiança dos organizadores, risco reputacional e exposição a fraudes e ataques.
+- Oportunidade: poucos players nacionais entregam confiança técnica demonstrada para picos na faixa de 10k—100k. Sendo assim, há espaço para diferenciar por confiabilidade técnica.
+
+## 1.3. Contexto competitivo 
+
+* **Ticketmaster:** grande player global; histórico de taxas e controvérsias relacionadas a tarifas, revenda e problemas em lançamentos massivos (mercado com reclamações públicas). Fonte: páginas de ajuda/explicação de taxas e reportagens sobre comportamento do mercado. ([help.ticketmaster.com][1.1], [The Week][1.2])
+* **Sympla:** player líder no Brasil para diversos tipos de eventos; modelo de cobrança público (taxas por ingresso e taxas de processamento). Se preocupa com UX do organizador e integrações locais. ([ajuda.sympla.com.br][1.3], [produtores.sympla.com.br][1.4])
+
+Esses players competem em preço, alcance e features; No contexto do Oceano azul, a estratégia não é “bater” apenas por preço, mas criar uma proposta de valor distinta (garantia de disponibilidade e antifraude).
+
+# 1.4. Strategy Canvas
+
+Analisando os principais competidores tendo como base alguns fatores comparativos, elaborou-se a Tabela 1, o qual elenca valores de 0 à 10 para cada fator com base na qualidade fornecida por cada competidor:
+
+<div align="center">
+<sub>Tabela 1 - Tabela de dados do Strategy Canvas</sub>
+
+| Fator de competição                          | Ticketmaster (global) | Sympla (BR) | PulseStage (legado — situação atual) | Proposta PulseStage (Oceano Azul) |
+| ---------------------- | :-------------------------------------: | :----------------------: | :----------------: | :-------------------------------: |
+| Disponibilidade                               |                       8 |                      8 |                  5 |                                 9 |
+| Confiabilidade / uptime em pico               |                       8 |                      6 |                  2 |                                 9 |
+| Transparência de taxas                        |                       3 |                      5 |                  4 |                                 9 |
+| Antifraude / controle de revenda              |                       6 |                      5 |                  3 |                                 9 |
+| Escalabilidade (picos 10k–100k)               |                       8 |                      6 |                  2 |                                 9 |
+| Time-to-market / deploy                       |                       6 |                      7 |                  3 |                                 7 |
+| Acompanhamento do sistema para equipe técnica |                       6 |                      5 |                  3 |                                 9 |
+| Personalização                                |                       8 |                      7 |                  4 |                                 9 |
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+</div>
+
+A partir das informações anteriores, elaborou-se o gráfico a seguir, na Figura 1, que permite uma visualização simplificada de como as forças e fraquezas de cada competidor se relacionam:
+
+<div align="center">
+<sub>Figura 1 - Strategy Canvas</sub>
+
+![Strategy Canvas](/artefatos/assets/entendimento_negocio/Strategy%20Canvas.png)
+
+<sup> Fonte: material produzido pelos autores (2025)</sup>
+</div>
+
+
+# 4 — Six Paths (onde buscar a inovação)
+
+1. **Indústrias alternativas** — parcerias com operadores de transporte, apps de mobilidade e estacionamento (combos ingresso+transporte).
+2. **Grupos estratégicos** — em vez de focar em milhares de pequenos promotores, mirar promotores de grande escala (10k–100k) que valorizam SLA e suporte.
+3. **Cadeia de compradores** — transferir custo via pacotes B2B (assinatura) para organizadores, reduzindo a taxa direta paga pelo comprador.
+4. **Produtos complementares** — integrar marketplace in-event (food, estacionamento, merchandising) e validar por QR no acesso.
+5. **Apelo funcional-emocional** — oferecer garantia contra fraude e “entrada sem estresse” (apelo emocional de segurança).
+6. **Tendências / tempo** — digitalização pós-pandemia, demanda por experiências sem fricção e maior preocupação regulatória (LGPD).
+
+# 5 — ERRC (Eliminate / Reduce / Raise / Create)
+
+| Eliminar                                            | Reduzir                                     | Elevar                               | Criar                                                |
+| --------------------------------------------------- | ------------------------------------------- | ------------------------------------ | ---------------------------------------------------- |
+| Retirada física de ingressos                        | Taxa percebida ao comprador                 | Confiabilidade em picos              | Fila virtual dinâmica + prioridades                  |
+| Dependência de fixes/patches emergenciais no legado | Tempo de onboarding técnico (via templates) | Suporte técnico ao organizador (SLA) | Antifraude com QR dinâmico e validação em tempo real |
+| Fragmentação de dados entre plataformas             | Latência durante pico                       | Transparência de taxas               | Pacote B2B (assinatura) + marketplace integrado      |
+
+[1]: https://help.ticketmaster.com/hc/en-us/articles/9663528775313-How-are-ticket-prices-and-fees-determined?utm_source=chatgpt.com "How are ticket prices and fees determined? - Ticketmaster Help"
+[2]: https://theweek.com/culture-life/music/why-concert-tickets-cost-so-much?utm_source=chatgpt.com "Why concert tickets cost so much"
+[3]: https://ajuda.sympla.com.br/hc/pt-br/articles/204767415-Qual-o-custo-para-utilizar-a-Sympla?utm_source=chatgpt.com "Qual o custo para utilizar a Sympla?"
+[4]: https://produtores.sympla.com.br/quanto-custa/?utm_source=chatgpt.com "Taxa Sympla - Quanto Custa"
+[5]: https://itnext.io/scaling-to-1-million-ticket-reservations-part-1-dataflow-architecture-c6d0c792244a?utm_source=chatgpt.com "Scaling to 1 Million Ticket Reservations: Part 1. Dataflow Architecture"
+[6]: https://mohasoftware.com/blog/scalable-ticket-booking-system-architecture-key-strategies?utm_source=chatgpt.com "Scalable Ticket Booking System Architecture: Key Strategies"
+[7]: https://itnext.io/scaling-to-1-million-ticket-reservations-part-2-data-driven-optimizations-228c6a52e00a?utm_source=chatgpt.com "Scaling to 1 Million Ticket Reservations: Part 2. Data-Driven ..."
+[8]: https://gs935688.medium.com/building-a-scalable-real-time-ticket-queue-system-ef3767bad29d?utm_source=chatgpt.com "Building a Scalable Real-Time Ticket Queue System"
+[9]: https://usercentrics.com/knowledge-hub/brazil-lgpd-general-data-protection-law-overview/?utm_source=chatgpt.com "LGPD: An Overview of Brazil's General Data Protection Law"
+[10]: https://www.ibanet.org/Brazil-National-Data-Protection-authority-guide?utm_source=chatgpt.com "Brazilian National Data Protection Authority's guide on the role of the ..."
+[11]: https://iapp.org/news/a/an-overview-of-brazils-lgpd?utm_source=chatgpt.com "An overview of Brazil's LGPD - IAPP"
+[12]: https://termly.io/resources/articles/brazils-general-data-protection-law/?utm_source=chatgpt.com "Brazil's General Data Protection Law (LGPD) Explained - Termly"
+
+
 ## 3. Canvas de Proposta de Valor
 
 <div align="center">
