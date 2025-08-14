@@ -1,0 +1,17 @@
+services:
+
+  auth:
+      build:
+          context: ./service
+          dockerfile: auth-dev.dockerfile
+      ports:
+          - "8084:8084"
+      environment:
+          - DATABASE_URL=postgresql://postgres:projetog3m7@database-1.cib8iwbg0b6f.us-east-1.rds.amazonaws.com:5432/auth_db?sslmode=require
+      volumes:
+          - ./service:/app
+          - /service/venv
+      restart: unless-stopped
+
+volumes:
+  postgres_data:
