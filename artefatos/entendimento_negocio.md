@@ -43,7 +43,7 @@ Estimativa total: $45/mês (considerando tráfego médio-alto);[[7]](#referênci
 
 Custo de utilização durante o desenvolvimento do MVP (10 semanas): $149,5;
 
-Justificativa: O ALB distribui automaticamente o tráfego entre suas instâncias EC2, oferece health checks e integração nativa com outros serviços AWS. Essa tecnologia da mais garantia de que a aplicação ficará 
+Justificativa: O ALB distribui automaticamente o tráfego entre suas instâncias EC2, oferece health checks e integração nativa com outros serviços AWS. Essa tecnologia da mais garantia que a aplicação terá maior disponibilidade.
 
 ### 3. Banco de Dados (RDS)
 Especificações tecnológicas:
@@ -55,7 +55,7 @@ Custo mensal: $520/mês;[[7]](#referências).
 
 Custo de utilização durante o desenvolvimento do MVP (10 semanas): $1.300;
 
-Justificativa: O Banco de dados serve para grandar as informação sobre eventos e os daods dos clientes. O banco de dadoPostgreSQL oferece excelente performance para transações ACID críticas (como compra de ingressos), e a configuração Multi-AZ garante alta disponibilidade.
+Justificativa: O Banco de dados serve para grandar as informação sobre eventos e os dados dos clientes. O banco de dadoPostgreSQL oferece excelente performance para transações ACID críticas (como compra de ingressos), e a configuração Multi-AZ garante alta disponibilidade.
 
 ### 4. Cache 
 Especificações tecnológicas:
