@@ -39,22 +39,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return await login(email, password);
     },
     onSuccess: (data) => {
+      const names = data.full_name?.trim().split(' ') || [];
+      const first = names[0] || '';
+      const last = names.slice(1).join(' ');
       const userData: UserProfile = {
         id: data.user_id,
         email: data.email,
-        first_name: data.full_name.split(' ')[0],
-        last_name: data.full_name.split(' ').slice(1).join(' '),
-        full_name: data.full_name,
+        first_name: first,
+        last_name: last,
+        full_name: data.full_name || `${first} ${last}`.trim(),
         is_active: true,
         is_admin: data.is_admin
       };
       setUser(userData);
       queryClient.setQueryData(['authCheck'], userData);
+      // Persist minimal session (opcional: cookies já estão setados)
+      localStorage.setItem('auth_user', JSON.stringify(userData));
     },
   });
   
   const { mutateAsync: registerMutation } = useMutation({
     mutationFn: registerApi,
+    onSuccess: (_data, variables) => {
+      // Após registrar, opcionalmente realizar login automático
+      if (variables.email && (variables as any).password) {
+        loginMutation({ email: variables.email, password: (variables as any).password });
+      }
+    }
   });
 
   const { mutate: logoutMutation } = useMutation({
@@ -66,12 +77,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
+    localStorage.removeItem('auth_user');
     logoutMutation();
     // Limpa os dados do usuário do cache sem limpar tudo
     queryClient.setQueryData(['authCheck'], null);
   };
 
-  
+  const refreshUser = async () => {
+    try {
+      const userData = await checkAuth();
+      setUser(userData);
+      queryClient.setQueryData(['authCheck'], userData);
+      return userData;
+    } catch {
+      logout();
+      return null;
+    }
+  };
 
   // Estado de autenticação derivado do objeto 'user'
   const isAuthenticated = !!user;
@@ -83,7 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     register: registerMutation,
     logout,
     isLoading: isLoadingAuthCheck, // O carregamento só acontece na verificação inicial
-  };
+    refreshUser,
+  } as any;
 
   // Mostra "Carregando" apenas na primeira vez que o app abre
   if (isLoadingAuthCheck) {
