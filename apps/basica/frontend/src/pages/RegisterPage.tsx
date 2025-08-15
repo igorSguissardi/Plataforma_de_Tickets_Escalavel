@@ -54,11 +54,11 @@ export function Register() {
     setLoading(true)
     try {
       const { confirmPassword, ...userData } = formData
-      await register(userData)
+      await register(userData as any)
       toast.success("Conta criada com sucesso!", { description: "Você já pode fazer login com suas credenciais" })
       navigate("/auth/login")
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || err.response?.data?.error || 'Erro ao criar conta. Tente novamente mais tarde.'
+      const errorMessage = err?.response?.data?.detail || err?.response?.data?.error || 'Erro ao criar conta. Tente novamente mais tarde.'
       setError(errorMessage)
       toast.error("Erro ao criar conta", { description: errorMessage })
     } finally {
