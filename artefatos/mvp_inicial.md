@@ -75,6 +75,7 @@ Pequena descrição: GET /{id} — retorna 200 com o evento correspondente ou 40
 
 ## Vídeos de Evidência
 
-**Pasta no Google Drive:**
+Video de demonstração do frontend integrado com o backend.
+
 [Clique aqui para acessar a pasta de vídeos](https://drive.google.com/drive/folders/173Z243MZUNdjXhwYdk4MggztqFz7fp-k?usp=sharing)
 
