@@ -82,12 +82,12 @@ export function EventsPage() {
     })
   }, [events, search, collection])
 
-  const trending = filtered.slice(0, 12)
+  // const trending = filtered.slice(0, 12)
   const today = filtered.filter((e: Event) => e.Event_Date && isToday(parseISO(e.Event_Date))).slice(0, 12)
 
   // Refs e navegação horizontal
   const collRef = useRef<HTMLDivElement>(null)
-  const trendingRef = useRef<HTMLDivElement>(null)
+  // const trendingRef = useRef<HTMLDivElement>(null)
   const todayRef = useRef<HTMLDivElement>(null)
   
   // Função para scroll horizontal
@@ -97,11 +97,11 @@ export function EventsPage() {
     }
   }
   
-  const scrollTrending = (direction: 1 | -1) => {
-    if (trendingRef.current) {
-      trendingRef.current.scrollBy({ left: direction * 280, behavior: 'smooth' })
-    }
-  }
+  // const scrollTrending = (direction: 1 | -1) => {
+  //   if (trendingRef.current) {
+  //     trendingRef.current.scrollBy({ left: direction * 280, behavior: 'smooth' })
+  //   }
+  // }
   
   const scrollToday = (direction: 1 | -1) => {
     if (todayRef.current) {
@@ -154,46 +154,6 @@ export function EventsPage() {
             <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-background to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-background to-transparent" />
           </div>
-        </section>
-
-        {/* Trending / mais comprados */}
-        <section aria-labelledby="trending-title" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 id="trending-title" className="text-xl font-semibold">Eventos mais comprados nas últimas 24h</h2>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs font-medium text-primary">Ver tudo</Button>
-              <div className="hidden sm:flex gap-1.5">
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollTrending(-1)} aria-label="Anterior">
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollTrending(1)} aria-label="Próximo">
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="w-full flex-shrink-0">
-                  <Skeleton className="h-36 w-full rounded-lg mb-3" />
-                  <Skeleton className="h-4 w-3/4 mb-2" />
-                  <Skeleton className="h-3 w-2/3 mb-2" />
-                  <Skeleton className="h-8 w-full" />
-                </div>
-              ))}
-            </div>
-          ) : isError ? (
-            <p className="text-sm text-destructive">Erro ao carregar eventos.</p>
-          ) : trending.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum evento disponível.</p>
-          ) : (
-            <div className="relative">
-              <div ref={trendingRef} className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1" aria-label="Eventos em destaque">
-                {trending.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* Hoje */}

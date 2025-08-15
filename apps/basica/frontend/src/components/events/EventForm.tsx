@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createEvent, type EventCreationDTO } from "@/api/events";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import axios from "axios";
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ const GENRE_OPTIONS = [
 export function EventForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm<EventCreationDTO>({
     defaultValues: {
       Name: '',Description: '',Event_Date: '',Image_URL: '',Genre: '',
@@ -32,11 +34,19 @@ export function EventForm() {
     onMutate: () => setIsSubmitting(true),
     onSuccess: () => {
       toast.success("Evento criado com sucesso!", { description: "Seu evento foi criado e está pronto." });
+      // Invalida lista de eventos para atualizar imediatamente
+      queryClient.invalidateQueries({ queryKey: ['events'] });
       reset(); navigate("/");
     },
-    onError: (error) => {
+    onError: (error: unknown) => {
+      let description = "Tente novamente mais tarde.";
+      if (axios.isAxiosError(error)) {
+        const data: any = error.response?.data;
+        if (data?.errors && Array.isArray(data.errors)) description = data.errors.join(" | ");
+        else if (data?.error) description = data.error;
+      }
       console.error("Erro ao criar evento:", error);
-      toast.error("Erro ao criar evento.", { description: "Tente novamente mais tarde." });
+      toast.error("Erro ao criar evento.", { description });
     },
     onSettled: () => setIsSubmitting(false)
   });
@@ -65,10 +75,12 @@ export function EventForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="genre">Categoria*</Label>
-              <Select onValueChange={(v) => setValue("Genre", v)} defaultValue="">
+              <Select onValueChange={(v) => setValue("Genre", v, { shouldValidate: true })} defaultValue="">
                 <SelectTrigger id="genre" className="h-10"><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>{GENRE_OPTIONS.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
               </Select>
+              {/* Campo oculto para registro da validação */}
+              <input type="hidden" {...register("Genre", { required: "Categoria é obrigatória" })} />
               {errors.Genre && <p className="text-xs text-destructive">{errors.Genre.message}</p>}
             </div>
           </div>
@@ -84,8 +96,8 @@ export function EventForm() {
               {errors.Event_Date && <p className="text-xs text-destructive">{errors.Event_Date.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="image">URL da Imagem</Label>
-              <Input id="image" placeholder="https://...jpg" {...register("Image_URL")} />
+              <Label htmlFor="image">URL da Imagem*</Label>
+              <Input id="image" placeholder="https://...jpg" {...register("Image_URL", { required: "URL da imagem é obrigatória" })} className={errors.Image_URL ? "border-destructive" : ""} />
               {errors.Image_URL && <p className="text-xs text-destructive">{errors.Image_URL.message}</p>}
             </div>
           </div>

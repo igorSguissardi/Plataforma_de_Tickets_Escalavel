@@ -1,4 +1,4 @@
-import { api } from '../lib/axios';
+import { apiEvents } from '../lib/axios';
 
 // Definição de tipos com base na estrutura fornecida pelo backend
 export interface Location {
@@ -45,14 +45,14 @@ export interface Event {
 
 // Função para criar um novo evento
 export async function createEvent(eventData: EventCreationDTO) {
-  const response = await api.post('/events/event', eventData);
+  const response = await apiEvents.post('/events/event', eventData);
   return response.data;
 }
 
 // Função para buscar todos os eventos (com transformação e tipagem)
 export async function fetchEvents(): Promise<Event[]> {
   try {
-    const response = await api.get('/events/events');
+    const response = await apiEvents.get('/events/events');
     const data = Array.isArray(response.data) ? response.data : [];
     // Ordena por data (mais recente primeiro) sem quebrar se data inválida
     return data
@@ -66,19 +66,19 @@ export async function fetchEvents(): Promise<Event[]> {
 
 // Função para buscar um evento pelo ID
 export async function fetchEventById(id: string) {
-  const response = await api.get(`/events/events/${id}`);
+  const response = await apiEvents.get(`/events/events/${id}`);
   return response.data;
 }
 
 // Função para atualizar um evento (quando implementado no backend)
 export async function updateEvent(id: string, eventData: Partial<EventCreationDTO>) {
-  const response = await api.put(`/events/events/${id}`, eventData);
+  const response = await apiEvents.put(`/events/events/${id}`, eventData);
   return response.data;
 }
 
 // Função para excluir um evento (quando implementado no backend)
 export async function deleteEvent(id: string) {
-  const response = await api.delete(`/events/events/${id}`);
+  const response = await apiEvents.delete(`/events/events/${id}`);
   return response.data;
 }
 

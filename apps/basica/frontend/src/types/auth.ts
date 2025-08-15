@@ -9,4 +9,5 @@ export interface AuthContextType {
   register: (userData: UserCreate) => Promise<any>;
   logout: () => void;
   isLoading: boolean;
+  refreshUser?: () => Promise<UserProfile | null>;
 }
