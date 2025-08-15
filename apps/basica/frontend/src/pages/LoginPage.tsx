@@ -10,6 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Mail, Lock, Eye, EyeOff, LogIn } from "lucide-react"
+import { toast } from "sonner"
 
 export function Login() {
   const navigate = useNavigate()
@@ -30,13 +31,15 @@ export function Login() {
 
     try {
       await login({ email, password })
+      toast.success("Login realizado", { description: "Sessão iniciada com sucesso" })
       navigate(next)
     } catch (err: any) {
       const errorMessage =
-        err.response?.data?.detail ||
-        err.response?.data?.error ||
+        err?.response?.data?.detail ||
+        err?.response?.data?.error ||
         'Credenciais inválidas ou erro no servidor.'
       setError(errorMessage)
+      toast.error("Falha no login", { description: errorMessage })
     } finally {
       setLoading(false)
     }

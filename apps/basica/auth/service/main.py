@@ -74,6 +74,8 @@ app.openapi = custom_openapi
 
 # Middleware de CORS usando configurações centralizadas
 cors_settings = settings.get_cors_settings()
+# Força origem específica para credenciais
+cors_settings["allow_origins"] = ["http://localhost:88"]
 app.add_middleware(
     CORSMiddleware,
     **cors_settings

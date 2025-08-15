@@ -1,4 +1,4 @@
-import { api } from '../lib/axios';
+import { apiAuth } from '../lib/axios';
 
 // Interface para resposta do token
 export interface TokenResponse {
@@ -52,37 +52,36 @@ export async function login(email: string, password: string): Promise<TokenRespo
   const formData = new FormData();
   formData.append('username', email);
   formData.append('password', password);
-  
-  const response = await api.post('/token', formData);
+  const response = await apiAuth.post('/token', formData);
   return response.data;
 }
 
 export async function logout(): Promise<void> {
-  await api.post('/logout');
+  await apiAuth.post('/logout');
 }
 
 // Funções de registro e usuário
 export async function register(userData: UserCreate): Promise<{ message: string; user_id: string }> {
-  const response = await api.post('/registrar', userData);
+  const response = await apiAuth.post('/registrar', userData);
   return response.data;
 }
 
 export async function requestPasswordReset(email: string): Promise<{ message: string }> {
-  const response = await api.post('/solicitar-redefinicao-senha', { email });
+  const response = await apiAuth.post('/solicitar-redefinicao-senha', { email });
   return response.data;
 }
 
 export async function resetPassword(token: string, new_password: string): Promise<{ message: string }> {
-  const response = await api.post('/redefinir-senha', { token, new_password });
+  const response = await apiAuth.post('/redefinir-senha', { token, new_password });
   return response.data;
 }
 
 export async function getUser(userId: string): Promise<UserResponse> {
-  const response = await api.get(`/usuarios/${userId}`);
+  const response = await apiAuth.get(`/usuarios/${userId}`);
   return response.data;
 }
 
 export async function checkAuth(): Promise<UserResponse> {
-  const response = await api.get('/usuarios/me');
+  const response = await apiAuth.get('/usuarios/me');
   return response.data;
 }

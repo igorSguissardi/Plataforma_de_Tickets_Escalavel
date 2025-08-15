@@ -10,7 +10,7 @@ from schemas.Password_schema import PasswordReset, PasswordResetRequest
 from schemas.User_schema import UserCreate, UserResponse, AddressCreate, AddressResponse
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
-from security.security import get_db
+from security.security import get_db, get_current_user
 from services.user_service import UserService
 from services.auth_service import AuthService
 from services.address_service import AddressService
@@ -144,3 +144,14 @@ async def listar_enderecos_usuario(
         list[AddressResponse]: Lista de endereços do usuário.
     """
     return AddressService.list_user_addresses(user_id, db)
+
+@router.get("/usuarios/me", response_model=UserResponse)
+async def get_current_user_profile(current_user = Depends(get_current_user)):
+    """
+    Obtém o perfil do usuário autenticado.
+    Args:
+        current_user: Dependência que obtém o usuário atual.
+    Returns:
+        UserResponse: Dados do usuário autenticado.
+    """
+    return current_user
