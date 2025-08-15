@@ -189,21 +189,21 @@ Principais sugestões agregadas:
 Com base na triangulação dos dados quali-quantitativos:
 
 #### **Performance**
-- ✅ Tempo de resposta < 2s em condições normais
-- ✅ Suportar 100.000 usuários simultâneos
-- ✅ Fila virtual com entrada em até 3 minutos
+- Tempo de resposta < 2s em condições normais
+- Suportar 100.000 usuários simultâneos
+- Fila virtual com entrada em até 3 minutos
 
 #### **UX/UI**
-- ✅ Indicador de posição na fila em tempo real
-- ✅ Barra de progresso para cada etapa
-- ✅ Timer visível para reserva do ingresso
-- ✅ Mobile-first mas com paridade desktop
+- Indicador de posição na fila em tempo real
+- Barra de progresso para cada etapa
+- Timer visível para reserva do ingresso
+- Mobile-first mas com paridade desktop
 
 #### **Funcionalidades**
-- ✅ Reserva temporária de 10 minutos
-- ✅ Múltiplos métodos de pagamento (incluindo Pix)
-- ✅ Sistema de notificações (SMS/Push/Email)
-- ✅ Recuperação de sessão em caso de queda
+- Reserva temporária de 10 minutos
+- Múltiplos métodos de pagamento (incluindo Pix)
+- Sistema de notificações (SMS/Push/Email)
+- Recuperação de sessão em caso de queda
 
 ### 4.3 Métricas de Sucesso Propostas
 
