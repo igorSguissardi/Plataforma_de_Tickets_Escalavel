@@ -58,6 +58,103 @@ Dentre os arquivos presentes na raiz do projeto, definem-se:
 
 ## 💻 Execução dos Projetos
 
+### Execução no codespaces
+
+O primeiro passo é criar um ambiente no Codespaces.  
+Para isso, acesse o repositório por meio do link:  
+[https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main](https://github.com/Inteli-College/2025-2A-T11-CC07-G02/tree/main)  
+e crie o ambiente conforme ilustrado na imagem abaixo:
+
+<p align="center">
+  <img src="assets/readme/codespaces.png" alt="Criando ambiente no Codespaces" width="600px">
+</p>
+
+Após clicar no botão, você será direcionado para o Codespaces do GitHub.
+
+Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas:
+
+- apps/versão_escolhida/microservices/events/
+
+```
+DB_HOST=CREDENCIAIS DO SEU BANCO DE DADOS
+DB_USER=CREDENCIAIS DO SEU BANCO DE DADOS
+DB_PASSWORD=CREDENCIAIS DO SEU BANCO DE DADOS
+DB_NAME=CREDENCIAIS DO SEU BANCO DE DADOS
+DB_PORT=CREDENCIAIS DO SEU BANCO DE DADOS
+DB_SSLMODE=CREDENCIAIS DO SEU BANCO DE DADOS
+```
+
+- apps/versão_escolhida/microservices/auth
+
+```
+# Banco de Dados
+DATABASE_URL=CREDENCIAIS DO SEU BANCO DE DADOS
+DATABASE_ECHO=False
+
+# Segurança JWT
+SECRET_KEY=troque-esta-chave-no-producao
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+
+# Email
+EMAIL_FROM=seuemail@dominio.com
+EMAIL_PASSWORD=sua_senha_de_email
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USE_TLS=True
+
+# Reset de Senha
+PASSWORD_RESET_TOKEN_EXPIRE_HOURS=1
+FRONTEND_URL=http://localhost:3000
+
+# Aplicação
+APP_NAME=Sistema de Autenticação
+APP_VERSION=2.0.0
+DEBUG=False
+ENVIRONMENT=development
+
+# API
+API_V1_PREFIX=/api/auth
+HOST=0.0.0.0
+PORT=8084
+
+# CORS
+ALLOWED_ORIGINS=*
+
+# Segurança de Senha
+PASSWORD_MIN_LENGTH=8
+PASSWORD_REQUIRE_UPPERCASE=True
+PASSWORD_REQUIRE_LOWERCASE=True
+PASSWORD_REQUIRE_NUMBERS=True
+PASSWORD_REQUIRE_SPECIAL=False
+
+# Rate Limiting
+RATE_LIMIT_PER_MINUTE=60
+LOGIN_RATE_LIMIT_PER_MINUTE=5
+
+# Logging
+LOG_LEVEL=INFO
+LOG_FORMAT=%(asctime)s - %(name)s - %(levelname)s - %(message)s
+```
+
+Ao final, você deverá ter uma tela semelhante a esta:
+
+<p align="center">
+  <img src="" alt="Arquivos .env criados" width="600px">
+</p>
+
+Após os arquivos `.env` terem sido criados, execute o seguinte comando no terminal do Codespaces:
+
+```bash
+bash apps/versão_escolhida/run.bat
+```
+
+Com isso, as imagens serão criadas e a aplicação poderá ser acessada pelas portas disponíveis em uma aba ao lado do terminal:
+
+<p align="center">
+  <img src="assets/readme/portas.png" alt="Portas disponíveis" width="600px">
+</p>
 
 ## 🗃 Histórico de lançamentos
 * 0.5.0 - 09/10/2025
