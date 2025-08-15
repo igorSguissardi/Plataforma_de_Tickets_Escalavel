@@ -36,7 +36,7 @@ function HorizontalEventCard({ event }: { event: Event }) {
           </div>
         </div>
         <Button asChild size="sm" className="h-9 text-xs w-full bg-primary hover:bg-primary/90 rounded-full">
-          <Link to={`/events/${event.id}`}>Confira</Link>
+          <Link to={`/events/${event.ID}`}>Confira</Link>
         </Button>
       </div>
     </div>
@@ -190,7 +190,7 @@ export function EventsPage() {
           ) : (
             <div className="relative">
               <div ref={trendingRef} className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1" aria-label="Eventos em destaque">
-                {trending.map((ev: Event) => <HorizontalEventCard key={ev.id} event={ev} />)}
+                {trending.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
               </div>
             </div>
           )}
@@ -228,7 +228,7 @@ export function EventsPage() {
           ) : (
             <div className="relative">
               <div ref={todayRef} className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1" aria-label="Eventos de hoje">
-                {today.map((ev: Event) => <HorizontalEventCard key={ev.id} event={ev} />)}
+                {today.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
               </div>
             </div>
           )}
@@ -263,7 +263,7 @@ export function EventsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
-              {filtered.map((ev: Event) => <HorizontalEventCard key={ev.id} event={ev} />)}
+              {filtered.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
             </div>
           )}
         </section>
