@@ -1,6 +1,6 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: 'https://app.notjournal.ai/api', // Replace with your API base URL
+  baseURL: 'http://localhost', // Nginx proxy que roteia para os microsserviços
   withCredentials: true, // Include credentials in requests
 });
