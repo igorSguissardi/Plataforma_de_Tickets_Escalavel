@@ -2,31 +2,26 @@
 
 ## 1. Introdução e Objetivos da Pesquisa
 
-### Contexto do Projeto
+### 1.1. Contexto do Projeto
 O PulseStage é uma plataforma de venda de ingressos que enfrenta desafios críticos de escalabilidade durante picos de acesso, especialmente na abertura de vendas para eventos de alta demanda. Com perdas que podem ultrapassar R$ 2 milhões por evento devido a falhas técnicas, torna-se essencial compreender profundamente a experiência do usuário em situações de pressão.
 
-### Objetivos da Pesquisa
-Esta pesquisa teve como objetivo principal **mapear o comportamento, expectativas e frustrações dos usuários** em plataformas digitais de venda de ingressos, com foco específico em:
+### 1.2. Objetivos da Pesquisa
+Esta pesquisa teve como objetivo principal mapear o comportamento, expectativas e frustrações dos usuários em plataformas digitais de venda de ingressos, com foco específico em entender como usuários reagem a filas virtuais, lentidão e travamentos; identificar em que momentos os usuários desistem da compra; compreender tolerância a espera e necessidade de feedback; entender padrões de uso mobile vs desktop e mapear as frustrações mais críticas que impactam a experiência.
 
-- **Situações de alta demanda:** Como usuários reagem a filas virtuais, lentidão e travamentos
-- **Pontos de abandono:** Identificar em que momentos os usuários desistem da compra
-- **Expectativas de tempo:** Compreender tolerância a espera e necessidade de feedback
-- **Preferências de dispositivo:** Entender padrões de uso mobile vs desktop
-- **Dores principais:** Mapear as frustrações mais críticas que impactam a experiência
-
-### Justificativa
-A compreensão profunda do usuário é fundamental para:
-- Priorizar funcionalidades que realmente importam em momentos críticos
-- Dimensionar corretamente a arquitetura para suportar comportamentos reais
-- Criar interfaces que reduzam ansiedade e abandono durante a compra
-- Estabelecer SLAs realistas baseados em expectativas dos usuários
+### 1.3. Justificativa
+A compreensão do usuário é fundamental ao permitir a priorização de funcionalidades que realmente importam em momentos críticos, crindo interfaces que reduzam ansiedade e abandono durante a compra. Para além disso, a pesquisa permite dimensionar corretamente a arquitetura para suportar comportamentos especÍficos e as reais necessidades do sistema. 
 
 ## 2. Pesquisa Qualitativa
 
-### 2.1 Metodologia
-Foram realizadas **5 entrevistas em profundidade** com usuários que compraram ingressos online nos últimos 12 meses. As entrevistas seguiram um roteiro semi-estruturado, permitindo exploração de experiências específicas.
+### 2.1. Metodologia
+Foram realizadas 5 entrevistas com usuários que compraram ingressos online nos últimos 12 meses. As entrevistas seguiram um roteiro semi-estruturado, permitindo exploração de experiências específicas.
 
-### 2.2 Perfil dos Entrevistados
+### 2.2. Perfil dos Entrevistados
+
+O perfil dos usuários entrevistados foi agurpado a seguir, no Quadro 1:
+
+<div align="center">
+<sub>Quadro 1 - Perfil dos entrevistado</sub>
 
 | ID | Idade | Perfil | Frequência de Compra | Dispositivo Preferido |
 |----|-------|--------|---------------------|---------------------|
@@ -36,22 +31,33 @@ Foram realizadas **5 entrevistas em profundidade** com usuários que compraram i
 | E4 | 19 | Universitário | Mensal | Mobile |
 | E5 | 42 | Casual | Anual | Desktop |
 
-### 2.3 Principais Insights da Imersão
+<sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+
+### 2.3. Principais pontos das entrevistas
 
 #### **Comportamentos em Alta Pressão**
-- **"Múltiplas abas abertas"**: 80% dos entrevistados relataram abrir várias abas/dispositivos simultaneamente
-- **"Compra em grupo"**: 60% coordenam compras via WhatsApp com amigos
-- **"Preparação antecipada"**: Usuários fazem login e salvam dados de pagamento antes da abertura
+A partir das entrevistas, foram identificados comportamentos comuns que se repetiam entre os usuários consultado em momentos de alta pressão (primeiros instantes antes e após a abertura da venda de ingressos). Nesse contexto, 80% dos entrevistados relataram abrir várias abas/dispositivos simultaneamente, visando maximizar a chance de efetivar uma compra. Outro comportamento comum, compartilhado por cerca de 60% dos entrevistados, foi o de compras em grupos, nos quais o usuários relataram coordenar compras via WhatsApp com amigos. Por fim, foi relatado por todos os usuário um processo de preparação antecipada, no qual eles realizavam o login na platadorma e deixavam seus dados salvos antes da abertura das vendas.
 
-> *"Eu entro 10 minutos antes, deixo tudo logado, cartão na mão, CPF copiado. É guerra!"* - E3
+Todos esses pontos revelam aspectos da mentalidade dos compradores de ingressos nos momentos iniciais de venda e pouco antes do seu início. Como relatado pelo Entrevistado 3:
+
+> *"Eu entro 10 minutos antes, deixo tudo logado, cartão na mão, CPF copiado. É guerra!"*
 
 #### **Pontos Críticos de Abandono**
-1. **Fila virtual > 5 minutos** sem indicação de progresso
-2. **Erro no pagamento** após longa espera
-3. **Perda de sessão** durante o processo
-4. **Falta de clareza** sobre disponibilidade de ingressos
+As entrevistas foram esclarecedoras ao trazer os princiapis motivos que levam um usuário a abandonar o site de vendas e desistir da compra. Os motivos citados estÃo descritos a seguir:
+
+1. **Fila virtual > 5 minutos** sem indicação de progresso;
+2. **Erro no pagamento** após longa espera;
+3. **Perda de sessão** durante o processo; e
+4. **Falta de clareza** sobre disponibilidade de ingressos.
 
 #### **Expectativas vs Realidade**
+
+A partir das entrevistas, foi possivel traçar quais espectativas os usuÁrios tinham em relaÇÃo ao funcionamento de uma aplicação de venda de ingressos bem como compreender a realidade que eles estÃo inseridos atualmente. A partir da identificação dos pontos anteriores, construiu-se o Quadro 2, que agrupa essas informaÇÕes juntamente com uma explicitação do Gap de expectativas encontrados em cada uma dessas etapas:
+
+<div align="center">
+
+<sub>Quadro 2 - Expectativas e furstraÇÕes dos entrevistados no processo de compra de ingressos</sub>
 
 | Expectativa | Realidade Encontrada | Gap Identificado |
 |------------|---------------------|-----------------|
@@ -59,6 +65,10 @@ Foram realizadas **5 entrevistas em profundidade** com usuários que compraram i
 | Processo linear claro | Confusão em múltiplas etapas | Simplificar jornada |
 | Reserva garantida | Perda do ingresso no checkout | Implementar trava temporal |
 | Mobile responsivo | Sites que travam no celular | Priorizar mobile-first |
+
+<sup>Fonte: Material produzido pelos autores (2025)</sup>
+
+</div>
 
 ### 2.4 Hipóteses Levantadas
 
