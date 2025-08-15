@@ -28,7 +28,7 @@ func (ur *EventRepository) CreateEvent(event model.Event) model.Event {
 // FindEventById busca um evento pelo seu ID no banco de dados.
 func (er *EventRepository) FindEventById(id uint) (model.Event, error) {
 	var event model.Event
-	result := er.dbConnection.First(&event, id)
+	result := er.dbConnection.Preload("Location").Preload("Organizer").First(&event, id)
 	if result.Error != nil {
 		return model.Event{}, result.Error
 	}
@@ -49,7 +49,7 @@ func (er *EventRepository) FindEventByNameAndDate(name string, date time.Time) (
 // FindAllEvents retorna todos os eventos do banco de dados.
 func (er *EventRepository) FindAllEvents() ([]model.Event, error) {
 	var events []model.Event
-	result := er.dbConnection.Find(&events)
+	result := er.dbConnection.Preload("Location").Preload("Organizer").Find(&events)
 	if result.Error != nil {
 		return []model.Event{}, result.Error
 	}
