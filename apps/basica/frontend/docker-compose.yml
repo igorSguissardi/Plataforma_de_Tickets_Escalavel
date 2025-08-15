@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: luma-frontend
+    restart: always
+    ports:
+      - "88:88"
+    networks:
+      - luma-network
+
+networks:
+  luma-network:
+    driver: bridge
