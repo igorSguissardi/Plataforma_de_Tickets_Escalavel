@@ -1,1 +1,0 @@
-Vai ser colocado aqui arquivos relacionados a infra ou configuração da infra na cloud
