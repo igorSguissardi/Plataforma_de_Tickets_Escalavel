@@ -6,7 +6,7 @@ services:
     container_name: luma-frontend
     restart: always
     ports:
-      - "80:80"
+      - "88:88"
     networks:
       - luma-network
 
