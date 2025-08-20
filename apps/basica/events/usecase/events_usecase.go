@@ -1,10 +1,13 @@
 package usecase
 
 import (
-	"errors"
 	"events/dto"
 	"events/model"
 	"events/repository"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
 )
 
 // EventUsecase encapsula a lógica de negócios para eventos.
@@ -29,44 +32,38 @@ func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase
 // salva o evento e retorna um DTO de resposta.
 func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error) {
 
-	events, err := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
-	if err != nil || len(events) > 0 {
-		return dto.EventResponseDTO{}, errors.New("esse evento já existe")
+	events, _ := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
+	if len(events) > 0 {
+		return dto.EventResponseDTO{}, fmt.Errorf("evento já existe")
 	}
-
-	location_id := eu.LocationUsecase.CreateLocation(event.Location)
-	organizer_id := eu.OrganizerUsecase.CreateOrganizer(event.Organizer)
-
 	new_event := model.Event{
+		Id:          uuid.New().String(),
 		Name:        event.Name,
 		Description: event.Description,
 		Event_Date:  event.Event_Date,
 		Image_URL:   event.Image_URL,
 		Genre:       event.Genre,
-		LocationID:  location_id,
-		OrganizerID: organizer_id,
+		Location:    event.Location,
+		Organizer:   event.Organizer,
+		Created_at:  time.Now(),
+		Updated_at:  time.Now(),
 	}
-	created_event := eu.EventRepository.CreateEvent(new_event)
 
-	location, err := eu.LocationUsecase.GetLocationById(created_event.LocationID)
+	created_event, id, err := eu.EventRepository.CreateEvent(new_event)
+
 	if err != nil {
+		fmt.Println(err)
 		return dto.EventResponseDTO{}, err
 	}
-
-	organizer, err := eu.OrganizerUsecase.GetOrganizerById(created_event.OrganizerID)
-	if err != nil {
-		return dto.EventResponseDTO{}, err
-	}
-
 	eventResponse := dto.EventResponseDTO{
-		ID:          created_event.ID,
+		Id:          id,
 		Name:        created_event.Name,
 		Description: created_event.Description,
 		Event_Date:  created_event.Event_Date,
 		Image_URL:   created_event.Image_URL,
 		Genre:       created_event.Genre,
-		Location:    location,
-		Organizer:   organizer,
+		Location:    created_event.Location,
+		Organizer:   created_event.Organizer,
 	}
 
 	return eventResponse, nil
@@ -75,25 +72,13 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 // GetEventById busca um evento pelo seu ID.
 // Ele recupera o evento e, em seguida, busca os detalhes da localização e do organizador associados
 // para montar o DTO de resposta.
-func (eu *EventUsecase) GetEventById(id uint) (dto.EventResponseDTO, error) {
+func (eu *EventUsecase) GetEventById(id string) (dto.EventResponseDTO, error) {
 	event, err := eu.EventRepository.FindEventById(id)
 	if err != nil {
 		return dto.EventResponseDTO{}, err
 	}
-	location, err := eu.LocationUsecase.GetLocationById(event.LocationID)
-	if err != nil {
-		return dto.EventResponseDTO{}, err
-	}
-	event.Location = location
-
-	organizer, err := eu.OrganizerUsecase.GetOrganizerById(event.OrganizerID)
-	if err != nil {
-		return dto.EventResponseDTO{}, err
-	}
-	event.Organizer = organizer
-
-	eventResponse := dto.EventResponseDTO{
-		ID:          event.ID,
+	event_response := dto.EventResponseDTO{
+		Id:          id,
 		Name:        event.Name,
 		Description: event.Description,
 		Event_Date:  event.Event_Date,
@@ -102,40 +87,27 @@ func (eu *EventUsecase) GetEventById(id uint) (dto.EventResponseDTO, error) {
 		Location:    event.Location,
 		Organizer:   event.Organizer,
 	}
-	return eventResponse, nil
+	return event_response, nil
 }
 
 // GetAllEvent retorna uma lista de todos os eventos.
 // Para cada evento, ele busca os detalhes da localização e do organizador associados
 // e monta uma lista de DTOs de resposta.
 func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
-	events, err := eu.EventRepository.FindAllEvents()
-	if err != nil {
-		return nil, errors.New("erro ao buscar eventos no repositório")
-	}
-
+	events, _ := eu.EventRepository.FindAllEvents()
 	var eventResponses []dto.EventResponseDTO
 	for _, event := range events {
-		location, err := eu.LocationUsecase.GetLocationById(event.LocationID)
-		if err != nil {
-			continue
-		}
-		organizer, err := eu.OrganizerUsecase.GetOrganizerById(event.OrganizerID)
-		if err != nil {
-			continue
-		}
 		eventResponse := dto.EventResponseDTO{
-			ID:          event.ID,
+			Id:          event.Id,
 			Name:        event.Name,
 			Description: event.Description,
 			Event_Date:  event.Event_Date,
 			Image_URL:   event.Image_URL,
 			Genre:       event.Genre,
-			Location:    location,
-			Organizer:   organizer,
+			Location:    event.Location,
+			Organizer:   event.Organizer,
 		}
 		eventResponses = append(eventResponses, eventResponse)
 	}
-
 	return eventResponses, nil
 }

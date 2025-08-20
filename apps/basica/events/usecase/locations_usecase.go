@@ -19,8 +19,7 @@ func NewLocationUsecase(LocationRepository repository.LocationRepository) Locati
 
 // CreateLocation cria uma nova localização e retorna seu ID.
 func (uu *LocationUsecase) CreateLocation(Location model.Location) uint {
-	location := uu.LocationRepository.CreateLocation(Location)
-	return location.ID
+	return 0
 }
 
 // GetLocationById busca uma localização pelo seu ID.

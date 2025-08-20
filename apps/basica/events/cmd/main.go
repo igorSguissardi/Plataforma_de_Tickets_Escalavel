@@ -3,7 +3,6 @@ package main
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
-	"events/model"
 	"events/repository"
 	"events/usecase"
 	"fmt"
@@ -36,15 +35,19 @@ func CORSMiddleware() gin.HandlerFunc {
 // define as rotas da API e inicia o servidor HTTP.
 func main() {
 	server := gin.Default()
-	
+
 	// Adiciona middleware CORS
 	server.Use(CORSMiddleware())
-	
+
+	dynamoClient, err := dbconnection.ConnectDynamoDB()
+	if err != nil {
+		panic(err)
+	}
 	dbConnection, err := dbconnection.ConnectDB()
 	if err != nil {
 		panic(err)
 	}
-	EventRepository := repository.NewEventRepository(dbConnection)
+	EventRepository := repository.NewEventRepository(dbConnection, dynamoClient)
 	LocationRepository := repository.NewLocationRepository(dbConnection)
 	OrganizerRepository := repository.NewOrganizerRepository(dbConnection)
 	LocationUsecase := usecase.NewLocationUsecase(LocationRepository)
@@ -56,6 +59,6 @@ func main() {
 	server.GET("/events/:id", EventController.FindEventById)
 	server.GET("/events", EventController.ListAllEvent)
 	fmt.Println(dbConnection)
-	dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
+	// dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
 	server.Run(":8000")
 }
