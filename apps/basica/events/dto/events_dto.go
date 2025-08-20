@@ -20,7 +20,7 @@ type EventCreationDTO struct {
 // EventResponseDTO é o Data Transfer Object para retornar informações de um evento.
 // Ele estrutura os dados do evento que são enviados de volta ao cliente.
 type EventResponseDTO struct {
-	ID          uint
+	Id          string
 	Name        string
 	Description string
 	Event_Date  time.Time
