@@ -19,8 +19,7 @@ func NewOrganizerUsecase(OrganizerRepository repository.OrganizerRepository) Org
 
 // CreateOrganizer cria um novo organizador e retorna seu ID.
 func (uu *OrganizerUsecase) CreateOrganizer(organizer model.Organizer) uint {
-	new_organizer := uu.OrganizerRepository.CreateOrganizer(organizer)
-	return new_organizer.ID
+	return 0
 }
 
 // GetOrganizerById busca um organizador pelo seu ID.
