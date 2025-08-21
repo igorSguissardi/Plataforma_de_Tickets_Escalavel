@@ -13,17 +13,13 @@ import (
 // EventUsecase encapsula a lógica de negócios para eventos.
 // Ele coordena as interações entre os repositórios de eventos, localizações e organizadores.
 type EventUsecase struct {
-	EventRepository  repository.EventRepository
-	LocationUsecase  LocationUsecase
-	OrganizerUsecase OrganizerUsecase
+	EventRepository repository.EventRepository
 }
 
 // NewEventUsecase cria uma nova instância de EventUsecase.
-func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase LocationUsecase, OrganizerUsecase OrganizerUsecase) EventUsecase {
+func NewEventUsecase(EventRepository repository.EventRepository) EventUsecase {
 	return EventUsecase{
-		EventRepository:  EventRepository,
-		LocationUsecase:  LocationUsecase,
-		OrganizerUsecase: OrganizerUsecase,
+		EventRepository: EventRepository,
 	}
 }
 
@@ -94,7 +90,10 @@ func (eu *EventUsecase) GetEventById(id string) (dto.EventResponseDTO, error) {
 // Para cada evento, ele busca os detalhes da localização e do organizador associados
 // e monta uma lista de DTOs de resposta.
 func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
-	events, _ := eu.EventRepository.FindAllEvents()
+	events, err := eu.EventRepository.FindAllEvents()
+	if err != nil {
+		return []dto.EventResponseDTO{}, err
+	}
 	var eventResponses []dto.EventResponseDTO
 	for _, event := range events {
 		eventResponse := dto.EventResponseDTO{
