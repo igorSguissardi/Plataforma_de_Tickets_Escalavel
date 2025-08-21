@@ -110,3 +110,11 @@ func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
 	}
 	return eventResponses, nil
 }
+
+func (eu *EventUsecase) DeleteEvent(id string) error {
+	err := eu.EventRepository.DeleteEvent(id)
+	if err != nil {
+		return err
+	}
+	return nil
+}
