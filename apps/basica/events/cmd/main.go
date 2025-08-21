@@ -49,6 +49,7 @@ func main() {
 	EventController := controller.NewEventController(EventUsecase)
 
 	server.Use(middlewares.AuthenticationMiddleware)
+	server.DELETE("/events/:id", EventController.DeleteEvent)
 	server.GET("/events", EventController.ListAllEvent)
 	server.POST("/event", EventController.CreateEvent)
 	server.GET("/events/:id", EventController.FindEventById)
