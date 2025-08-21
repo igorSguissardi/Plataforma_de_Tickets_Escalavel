@@ -12,19 +12,16 @@ import (
 	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
-	"gorm.io/gorm"
 )
 
 // EventRepository é responsável pelas operações de banco de dados para a entidade Event.
 type EventRepository struct {
-	dbConnection *gorm.DB
 	dynamoClient *dynamodb.Client
 }
 
 // NewEventRepository cria uma nova instância de EventRepository.
-func NewEventRepository(db *gorm.DB, dynamo *dynamodb.Client) EventRepository {
+func NewEventRepository(dynamo *dynamodb.Client) EventRepository {
 	return EventRepository{
-		dbConnection: db,
 		dynamoClient: dynamo,
 	}
 }
@@ -123,6 +120,7 @@ func (er *EventRepository) FindEventByNameAndDate(name string, date time.Time) (
 func (er *EventRepository) FindAllEvents() ([]model.Event, error) {
 	cfg, err := config.LoadDefaultConfig(context.TODO())
 	if err != nil {
+		fmt.Println(err)
 		return nil, fmt.Errorf("failed to load SDK configuration: %w", err)
 	}
 
@@ -138,12 +136,14 @@ func (er *EventRepository) FindAllEvents() ([]model.Event, error) {
 	for paginator.HasMorePages() {
 		output, err := paginator.NextPage(context.TODO())
 		if err != nil {
+			fmt.Println(err)
 			return nil, fmt.Errorf("failed to scan table: %w", err)
 		}
 		for _, item := range output.Items {
 			var event model.Event
 			err := attributevalue.UnmarshalMap(item, &event)
 			if err != nil {
+				fmt.Println(err)
 				return nil, fmt.Errorf("failed to unmarshal item: %w", err)
 			}
 			allItems = append(allItems, event)
