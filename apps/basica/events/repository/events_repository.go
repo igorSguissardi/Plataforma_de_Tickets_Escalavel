@@ -152,3 +152,18 @@ func (er *EventRepository) FindAllEvents() ([]model.Event, error) {
 	fmt.Println(allItems)
 	return allItems, nil
 }
+
+func (er *EventRepository) DeleteEvent(id string) error {
+	input := &dynamodb.DeleteItemInput{
+		TableName: aws.String("events"),
+		Key: map[string]types.AttributeValue{
+			"Id": &types.AttributeValueMemberS{Value: id},
+		},
+	}
+
+	_, err := er.dynamoClient.DeleteItem(context.TODO(), input)
+	if err != nil {
+		return err
+	}
+	return nil
+}
