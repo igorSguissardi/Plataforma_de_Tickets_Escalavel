@@ -123,6 +123,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  // MOCK: Ignora loading e autentica instantaneamente em desenvolvimento
+  if (import.meta.env.DEV) {
+    return <AuthContext.Provider value={{
+      user: {
+        id: 'dev-user',
+        email: 'dev@pulse.com',
+        first_name: 'Dev',
+        last_name: 'User',
+        full_name: 'Dev User',
+        is_active: true,
+        is_admin: true
+      },
+      isAuthenticated: true,
+      login: async () => {},
+      register: async () => {},
+      logout: () => {},
+      isLoading: false,
+      refreshUser: async () => null
+    } as any}>{children}</AuthContext.Provider>
+  }
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

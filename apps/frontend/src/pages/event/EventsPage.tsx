@@ -82,12 +82,12 @@ export function EventsPage() {
     })
   }, [events, search, collection])
 
-  const trending = filtered.slice(0, 12)
+  // const trending = filtered.slice(0, 12)
   const today = filtered.filter((e: Event) => e.Event_Date && isToday(parseISO(e.Event_Date))).slice(0, 12)
 
   // Refs e navegação horizontal
   const collRef = useRef<HTMLDivElement>(null)
-  const trendingRef = useRef<HTMLDivElement>(null)
+  // const trendingRef = useRef<HTMLDivElement>(null)
   const todayRef = useRef<HTMLDivElement>(null)
   
   // Função para scroll horizontal
@@ -97,11 +97,11 @@ export function EventsPage() {
     }
   }
   
-  const scrollTrending = (direction: 1 | -1) => {
-    if (trendingRef.current) {
-      trendingRef.current.scrollBy({ left: direction * 280, behavior: 'smooth' })
-    }
-  }
+  // const scrollTrending = (direction: 1 | -1) => {
+  //   if (trendingRef.current) {
+  //     trendingRef.current.scrollBy({ left: direction * 280, behavior: 'smooth' })
+  //   }
+  // }
   
   const scrollToday = (direction: 1 | -1) => {
     if (todayRef.current) {
@@ -111,29 +111,12 @@ export function EventsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Barra de busca fixa simples */}
-      {/* <div className="sticky top-16 z-20 border-b border-border/50 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col gap-2">
-          <div className="relative w-full max-w-md mx-auto">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar experiências"
-              className="w-full h-11 rounded-full bg-card border border-border pl-11 pr-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary/60"
-              aria-label="Buscar eventos"
-            />
-          </div>  
-        </div>
-      </div> */}
-
       <main className="px-4 sm:px-6 lg:px-8 pt-5 pb-16 max-w-7xl mx-auto space-y-10">
         {/* Coleções */}
         <section aria-labelledby="colecoes-title" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 id="colecoes-title" className="text-xl font-semibold">Explore nossas coleções</h2>
             <div className="flex gap-1">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs font-medium text-primary">Ver tudo</Button>
               <div className="hidden sm:flex gap-1.5">
                 <Button variant="outline" size="icon" className="h-7 w-7" onClick={()=>scrollCollection(-1)} aria-label="Voltar coleções">
                   <ChevronLeft className="h-4 w-4" />
@@ -154,84 +137,6 @@ export function EventsPage() {
             <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-background to-transparent" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-background to-transparent" />
           </div>
-        </section>
-
-        {/* Trending / mais comprados */}
-        <section aria-labelledby="trending-title" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 id="trending-title" className="text-xl font-semibold">Eventos mais comprados nas últimas 24h</h2>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs font-medium text-primary">Ver tudo</Button>
-              <div className="hidden sm:flex gap-1.5">
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollTrending(-1)} aria-label="Anterior">
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollTrending(1)} aria-label="Próximo">
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="w-full flex-shrink-0">
-                  <Skeleton className="h-36 w-full rounded-lg mb-3" />
-                  <Skeleton className="h-4 w-3/4 mb-2" />
-                  <Skeleton className="h-3 w-2/3 mb-2" />
-                  <Skeleton className="h-8 w-full" />
-                </div>
-              ))}
-            </div>
-          ) : isError ? (
-            <p className="text-sm text-destructive">Erro ao carregar eventos.</p>
-          ) : trending.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum evento disponível.</p>
-          ) : (
-            <div className="relative">
-              <div ref={trendingRef} className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1" aria-label="Eventos em destaque">
-                {trending.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Hoje */}
-        <section aria-labelledby="today-title" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 id="today-title" className="text-xl font-semibold">O que fazer hoje</h2>
-            <div className="flex gap-1">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-xs font-medium text-primary">Ver tudo</Button>
-              <div className="hidden sm:flex gap-1.5">
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollToday(-1)} aria-label="Anterior">
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => scrollToday(1)} aria-label="Próximo">
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-          {isLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-              {[...Array(4)].map((_,i)=>(
-                <div key={i} className="w-full flex-shrink-0">
-                  <Skeleton className="h-36 w-full rounded-lg mb-3" />
-                  <Skeleton className="h-4 w-3/4 mb-2" />
-                  <Skeleton className="h-3 w-2/3 mb-2" />
-                  <Skeleton className="h-8 w-full" />
-                </div>
-              ))}
-            </div>
-          ) : today.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum evento acontecendo hoje.</p>
-          ) : (
-            <div className="relative">
-              <div ref={todayRef} className="grid grid-cols-2 gap-3 sm:flex sm:gap-4 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-1" aria-label="Eventos de hoje">
-                {today.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
-              </div>
-            </div>
-          )}
         </section>
 
         {/* Lista completa (grid) - abaixo das seções */}
