@@ -4,16 +4,16 @@ import (
 	"net/http"
 	"strings"
 
+	"os"
+
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt"
 )
 
-// Defina o segredo JWT aqui
-const jwtSecret = "troque-esta-chave-no-producao"
+var jwtSecret = os.Getenv("JWT_SECRET")
 
 func ValidateJWTToken(tokenString string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-		// Validate the algorithm
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, jwt.ErrSignatureInvalid
 		}
