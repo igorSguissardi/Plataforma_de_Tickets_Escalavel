@@ -2,14 +2,19 @@ package usecase
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"events/dto"
 	"events/model"
 	"events/repository"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/google/uuid"
 )
 
@@ -30,7 +35,6 @@ func NewEventUsecase(EventRepository repository.EventRepository) EventUsecase {
 // Ele verifica se o evento já existe, cria a localização e o organizador associados,
 // salva o evento e retorna um DTO de resposta.
 func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error) {
-
 	events, _ := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
 	if len(events) > 0 {
 		return dto.EventResponseDTO{}, fmt.Errorf("evento já existe")
@@ -135,4 +139,21 @@ func (eu *EventUsecase) DeleteEvent(id string) error {
 		return err
 	}
 	return nil
+}
+
+func (eu *EventUsecase) UploadUsecase(filename string, file io.Reader) (string, error) {
+	ctx := context.Background()
+	sdkConfig, _ := config.LoadDefaultConfig(ctx)
+	s3Client := s3.NewFromConfig(sdkConfig)
+
+	_, err := s3Client.PutObject(context.TODO(), &s3.PutObjectInput{
+		Bucket: aws.String("events-microsservice-bucket"),
+		Key:    aws.String(filename),
+		Body:   file,
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", "events-microsservice-bucket", "us-east-1", filename), nil
 }
