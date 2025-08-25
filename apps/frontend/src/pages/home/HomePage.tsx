@@ -32,7 +32,7 @@ function EventCard({ event }: { event: Event }) {
         </div>
       </div>
       <Button asChild className="w-full" size="sm">
-        <Link to={`/evento/${event.id}`}>Ver Detalhes</Link>
+        <Link to={`/events/${event.id}`}>Ver Detalhes</Link>
       </Button>
     </div>
   )
@@ -108,7 +108,7 @@ export function HomePage() {
               />
               <Button size="sm" className="rounded-full px-6">Pesquisar</Button>
             </div>
-            <div className="flex flex-wrap justify-center gap-2 md:gap-3">
+            {/* <div className="flex flex-wrap justify-center gap-2 md:gap-3">
               {categories.map(cat => (
                 <button
                   key={cat.id}
@@ -119,7 +119,7 @@ export function HomePage() {
                   {cat.id !== 'all' && cat.label}
                 </button>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

@@ -1,20 +1,26 @@
 import { Route, Routes, Navigate, BrowserRouter } from 'react-router-dom';
-import { HomePage } from './pages/HomePage';
+import { HomePage } from './pages/home/HomePage';
 import { AuthProvider } from './contexts/AuthContext'
-import { Login } from './pages/LoginPage'
-import { Register } from './pages/RegisterPage'
-import { CreateEventPage } from './pages/CreateEventPage'
-import { EventsPage } from './pages/EventsPage'
-// import { SiteHeader } from './components/shared/SiteHeader'
+import { Login } from './pages/auth/LoginPage'
+import { Register } from './pages/auth/RegisterPage'
+import { CreateEventPage } from './pages/event/CreateEventPage'
+import { EventsPage } from './pages/event/EventsPage'
+import { EventDetailsPage } from './pages/event/EventDetailsPage'
+import { QueuePage } from './pages/buy/QueuePage'
+import { TicketsPage } from './pages/buy/TicketsPage'
+import { MyTicketsPage } from './pages/buy/MyTicketsPage'
+import { SiteHeader } from './components/shared/SiteHeader'
+import { SiteFooter } from './components/shared/SiteFooter';
 
 // Layout com Navbar para páginas que não são de autenticação
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
-      {/* <SiteHeader /> */}
+      <SiteHeader />
       <main>
         {children}
       </main>
+      <SiteFooter />
     </>
   )
 }
@@ -37,7 +43,7 @@ function App() {
         } />
         <Route path="/" element={
           <MainLayout>
-            <Login />
+            <HomePage />
           </MainLayout>
         } />
         <Route path="/cart" element={
@@ -56,6 +62,22 @@ function App() {
         <Route path="/events" element={
           <MainLayout>
             <EventsPage />
+          </MainLayout>
+        } />
+        <Route path="/events/:eventId" element={
+          <MainLayout>
+            <EventDetailsPage />
+          </MainLayout>
+        } />
+        <Route path="/events/:eventId/queue" element={<QueuePage />} />
+        <Route path="/events/:eventId/tickets" element={
+          <MainLayout>
+            <TicketsPage />
+          </MainLayout>
+        } />
+        <Route path="/my-tickets" element={
+          <MainLayout>
+            <MyTicketsPage />
           </MainLayout>
         } />
         <Route path="*" element={<Navigate to="/auth/login" />} />

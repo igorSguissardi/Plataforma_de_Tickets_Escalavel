@@ -37,7 +37,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md shadow-sm">
-      <div className="mx-auto max-w-7xl px-4 md:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="w-full px-4 sm:px-8 lg:px-16 h-16 flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 transition-opacity">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <Ticket className="h-4 w-4" />
@@ -55,6 +55,9 @@ export function SiteHeader() {
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
             <Link to="/create-event">Criar Evento</Link>
           </Button>
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
+            <Link to="/my-tickets">Meus Ingressos</Link>
+          </Button>
 
           {!user ? (
             <>
@@ -65,7 +68,7 @@ export function SiteHeader() {
                 asChild
                 className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-sm"
               >
-                <Link to="/auth/login">Criar conta</Link>
+                <Link to="/auth/register">Criar conta</Link>
               </Button>
             </>
           ) : (
@@ -100,7 +103,7 @@ export function SiteHeader() {
             </DropdownMenu>
           )}
 
-          <Button asChild variant="ghost" className="hover:bg-muted/60 relative">
+          {/* <Button asChild variant="ghost" className="hover:bg-muted/60 relative">
             <Link to="/cart" className="relative inline-flex items-center">
               <ShoppingCart className="h-5 w-5 hover:text-primary transition-colors" />
               <span className="sr-only">Abrir carrinho</span>
@@ -110,7 +113,7 @@ export function SiteHeader() {
                 </Badge>
               )}
             </Link>
-          </Button>
+          </Button> */}
         </nav>
       </div>
     </header>
