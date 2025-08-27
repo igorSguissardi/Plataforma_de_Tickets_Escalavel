@@ -192,7 +192,7 @@ O diagrama de implantação detalha a arquitetura de microsserviços e component
 
 <div align="center">
 <b>Figura 10 - Implantação: Fluxo Principal Atualizado</b><br>
-<img src="../artefatos/assets/arquitetura-inicial/diagrama-implantacao-atualizado.png" alt="Diagrama de Implantação Fluxo Principal Atualizado" width="70%"><br>
+<img src="../artefatos/assets/arquitetura-inicial/diagrama-implantação.png" alt="Diagrama de Implantação Fluxo Principal Atualizado" width="70%"><br>
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
@@ -226,7 +226,7 @@ O diagrama de implantação detalha a arquitetura de microsserviços e component
 
 <div align="center">
 <b>Figura 9 - Implantação: Observabilidade, Mensageria e Administração</b><br>
-<img src="../artefatos/assets/arquitetura-inicial/diagrama-implantacao-observabilidade.png" alt="Diagrama de Implantação Observabilidade" width="70%"><br>
+<img src="../artefatos/assets/arquitetura-inicial/diagrama-implatacao2.png" alt="Diagrama de Implantação Observabilidade" width="70%"><br>
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
