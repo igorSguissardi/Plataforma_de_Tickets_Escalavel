@@ -1,7 +1,6 @@
 package repository
 
 import (
-	"tickets/db_connection"
 	"tickets/models"
 
 	"gorm.io/gorm"

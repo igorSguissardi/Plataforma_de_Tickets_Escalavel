@@ -1,7 +1,6 @@
 package usecase
 
 import (
-	"errors"
 	"tickets/dto"
 	"tickets/models"
 	"tickets/repository"

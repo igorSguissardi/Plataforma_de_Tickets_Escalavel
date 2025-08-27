@@ -1,9 +1,5 @@
 package dto
 
-import (
-	"tickets/models"
-)
-
 type TicketCreateDTO struct {
 	Sector      string  `json:"sector" binding:"required"`
 	Type        string  `json:"type" binding:"required"`
