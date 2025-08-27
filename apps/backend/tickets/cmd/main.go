@@ -1,12 +1,14 @@
 package main
 
 import (
-	dbconnection "tickets/db_connection"
+	"tickets/db_connection"
 )
 
 func main() {
-	_, err := dbconnection.ConnectDynamoDB()
+	db, err := dbconnection.ConnectDB()
 	if err != nil {
-		panic(err)
+		panic("Falha ao conectar ao banco de dados!")
 	}
 }
+
+
