@@ -36,3 +36,33 @@ func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]model
 
 	return createdTickets, nil
 }
+
+// Função para buscar todos os tickets de um evento
+func (eu *TicketUseCase) GetTicketsByEventID(eventID string) ([]models.Ticket, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByEventID(eventID)
+	if err != nil {
+		return nil, err
+	}
+
+	return tickets, nil
+}
+
+// Função para buscar todos os tickets de um usuário
+func (eu *TicketUseCase) GetTicketsByUserID(userID string) ([]models.Ticket, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	return tickets, nil
+}
+
+// Função para buscar um ticket por ID
+func (eu *TicketUseCase) GetTicketByID(id uint) (models.Ticket, error) {
+	ticket, err := eu.ticketRepository.GetTicketByID(id)
+	if err != nil {
+		return models.Ticket{}, err
+	}
+
+	return ticket, nil
+}
