@@ -1,8 +1,9 @@
 package main
 
 import (
-	dbconnection "tickets/db_connection"
 	"tickets/controllers"
+	dbconnection "tickets/db_connection"
+	"tickets/models"
 	"tickets/repository"
 	"tickets/usecase"
 
@@ -12,7 +13,6 @@ import (
 func main() {
 	server := gin.Default()
 
-	// Usar o alias dbconnection (sem underscore!)
 	db, err := dbconnection.ConnectDB()
 	if err != nil {
 		panic("Falha ao conectar ao banco de dados!")
@@ -21,8 +21,7 @@ func main() {
 	TicketRepository := repository.NewTicketRepository(db)
 	TicketUseCase := usecase.NewTicketUseCase(TicketRepository)
 	TicketController := controllers.NewTicketController(TicketUseCase)
-
-	// Agora CreateTickets é handler válido
+	db.AutoMigrate(&models.Ticket{})
 	server.POST("/createTickets", TicketController.CreateTickets)
 	server.Run(":8000")
 }

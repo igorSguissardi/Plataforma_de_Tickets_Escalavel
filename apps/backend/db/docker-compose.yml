@@ -1,12 +1,12 @@
 services:
   database:
     container_name: database
-    image: postgres:16
+    image: postgres:latest
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: tickets_db
+      POSTGRES_DB: postgres
     ports:
       - "5432:5432"
     volumes:

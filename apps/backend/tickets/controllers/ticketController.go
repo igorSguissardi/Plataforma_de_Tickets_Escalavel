@@ -17,7 +17,7 @@ func NewTicketController(ticketUseCase usecase.TicketUseCase) TicketController {
 }
 
 func (ec *TicketController) CreateTickets(c *gin.Context) {
-	var ticketDTO dto.TicketCreateDTO
+	var ticketDTO []dto.TicketCreateDTO
 
 	if err := c.ShouldBindJSON(&ticketDTO); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

@@ -14,17 +14,19 @@ func NewTicketUseCase(ticketRepo repository.TicketRepository) TicketUseCase {
 	return TicketUseCase{ticketRepository: ticketRepo}
 }
 
-func (eu *TicketUseCase) CreateTickets(ticketDTO dto.TicketCreateDTO) ([]models.Ticket, error) {
+func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]models.Ticket, error) {
 	var tickets []models.Ticket
 
-	for i := 0; i < ticketDTO.Quantity; i++ {
-		tickets = append(tickets, models.Ticket{
-			Sector:      ticketDTO.Sector,
-			Type:        ticketDTO.Type,
-			Price:       ticketDTO.Price,
-			Description: ticketDTO.Description,
-			EventID:     ticketDTO.EventID,
-		})
+	for _, dto := range ticketDTO {
+		for i := 0; i < dto.Quantity; i++ {
+			tickets = append(tickets, models.Ticket{
+				Sector:      dto.Sector,
+				Type:        dto.Type,
+				Price:       dto.Price,
+				Description: dto.Description,
+				EventID:     dto.EventID,
+			})
+		}
 	}
 
 	createdTickets, err := eu.ticketRepository.CreateTickets(tickets)
