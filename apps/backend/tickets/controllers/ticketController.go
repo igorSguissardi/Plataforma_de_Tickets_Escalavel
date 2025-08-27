@@ -15,10 +15,10 @@ func NewTicketController(ticketUseCase usecase.TicketUseCase) TicketController {
 	return TicketController{TicketUseCase: ticketUseCase}
 }
 
-func (ec *TicketController) CreateTicket(ticketDTO dto.TicketCreateDTO) (models.Ticket, error) {
-	createdTicket, err := ec.TicketUseCase.CreateTicket(ticketDTO)
+func (ec *TicketController) CreateTickets(ticketDTO dto.TicketCreateDTO) ([]models.Ticket, error) {
+	createdTickets, err := ec.TicketUseCase.CreateTickets(ticketDTO)
 	if err != nil {
-		return models.Ticket{}, err
+		return nil, err
 	}
-	return createdTicket, nil
+	return createdTickets, nil
 }

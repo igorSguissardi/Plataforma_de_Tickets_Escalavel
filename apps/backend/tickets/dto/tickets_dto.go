@@ -10,4 +10,5 @@ type TicketCreateDTO struct {
 	Price       float64 `json:"price" binding:"required"`
 	Description string  `json:"description" binding:"required"`
 	EventID     string  `json:"event_id" binding:"required"`
+	Quantity	int     `json:"quantity" binding:"required"`
 }
