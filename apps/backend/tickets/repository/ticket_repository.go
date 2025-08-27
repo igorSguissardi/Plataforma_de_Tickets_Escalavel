@@ -15,9 +15,12 @@ func NewTicketRepository(db*gorm.DB) TicketRepository {
 	return TicketRepository{dbconnection: db}
 }
 
-func (ur *TicketRepository) CreateTicket(ticket models.Ticket) models.Ticket {
-	ur.dbconnection.Create(&ticket)
-	return ticket
+func (ur *TicketRepository) CreateTickets(tickets []models.Ticket) ([]models.Ticket, error) {
+	if err := ur.dbconnection.Create(&tickets).Error; err != nil {
+		return nil, err
+	}
+	return tickets, nil
 }
+
 
 
