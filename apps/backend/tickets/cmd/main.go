@@ -26,5 +26,7 @@ func main() {
 	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)
 	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)
 	server.GET("/tickets/:id", TicketController.GetTicketByID)
+	server.POST("/buyTicket", TicketController.BuyTicket)
+
 	server.Run(":8000")
 }
