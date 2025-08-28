@@ -35,12 +35,6 @@ variable "project_name" {
   default     = "meu-projeto"
 }
 
-variable "db_password" {
-  description = "Senha do banco RDS"
-  type        = string
-  sensitive   = true
-}
-
 variable "allow_public_bucket" {
   description = "Se true, cria configurações públicas para o bucket S3 (policy, website). Use com cuidado."
   type        = bool
@@ -53,7 +47,7 @@ variable "public_key" {
   default     = ""
 
   validation {
-  condition     = length(trimspace(var.public_key)) > 0
+    condition     = length(trimspace(var.public_key)) > 0
     error_message = "A variável 'public_key' deve ser definida. Por exemplo: export TF_VAR_public_key=$(cat ~/.ssh/id_rsa.pub)"
   }
 }
@@ -93,6 +87,26 @@ resource "aws_internet_gateway" "main" {
   }
 }
 
+# NAT Gateway para acesso de saída das subnets privadas
+resource "aws_eip" "nat" {
+  domain = "vpc"
+  
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-eip"
+  }
+}
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public[0].id
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-nat-gateway"
+  }
+
+  depends_on = [aws_internet_gateway.main]
+}
+
 # Subnets Públicas
 resource "aws_subnet" "public" {
   count             = 2
@@ -107,7 +121,7 @@ resource "aws_subnet" "public" {
   }
 }
 
-# Subnets Privadas para RDS
+# Subnets Privadas para Database
 resource "aws_subnet" "private" {
   count             = 2
   vpc_id            = aws_vpc.main.id
@@ -133,11 +147,32 @@ resource "aws_route_table" "public" {
   }
 }
 
+# Route Table Privada
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.main.id
+  }
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-private-rt"
+  }
+}
+
 # Associação Route Table - Subnets Públicas
 resource "aws_route_table_association" "public" {
   count          = length(aws_subnet.public)
   subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
+}
+
+# Associação Route Table - Subnets Privadas
+resource "aws_route_table_association" "private" {
+  count          = length(aws_subnet.private)
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
 }
 
 # Security Group para EC2 Backend
@@ -189,21 +224,21 @@ resource "aws_security_group" "backend" {
   }
 }
 
-# Security Group para EC2 Database
+# Security Group para EC2 Database (privada)
 resource "aws_security_group" "database" {
   name        = "${var.project_name}-${var.environment}-database-sg"
-  description = "Security group para EC2 Database"
+  description = "Security group para EC2 Database (privada)"
   vpc_id      = aws_vpc.main.id
 
-  # SSH
+  # SSH apenas do backend
   ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    security_groups = [aws_security_group.backend.id]
   }
 
-  # PostgreSQL (caso use PostgreSQL na EC2 também)
+  # PostgreSQL apenas do backend
   ingress {
     from_port       = 5432
     to_port         = 5432
@@ -211,7 +246,7 @@ resource "aws_security_group" "database" {
     security_groups = [aws_security_group.backend.id]
   }
 
-  # MySQL (caso use MySQL)
+  # MySQL apenas do backend (caso necessário)
   ingress {
     from_port       = 3306
     to_port         = 3306
@@ -231,38 +266,19 @@ resource "aws_security_group" "database" {
   }
 }
 
-# Security Group para RDS
-resource "aws_security_group" "rds" {
-  name        = "${var.project_name}-${var.environment}-rds-sg"
-  description = "Security group para RDS PostgreSQL"
-  vpc_id      = aws_vpc.main.id
-
-  ingress {
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [aws_security_group.backend.id, aws_security_group.database.id]
-  }
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}-rds-sg"
-  }
-}
-
-# Key Pair (você precisará criar a chave antes)
+# Key Pair
 resource "aws_key_pair" "main" {
   key_name   = "${var.project_name}-${var.environment}-key"
-  # Use o conteúdo da variável `public_key` (defina via TF_VAR_public_key) em vez de ler um caminho local
   public_key = var.public_key
 }
 
 # EC2 para Backend
 resource "aws_instance" "backend" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.large"
-  key_name              = aws_key_pair.main.key_name
-  subnet_id             = aws_subnet.public[0].id
-  security_groups       = [aws_security_group.backend.id]
+  ami             = data.aws_ami.ubuntu.id
+  instance_type   = "t3.large"
+  key_name        = aws_key_pair.main.key_name
+  subnet_id       = aws_subnet.public[0].id
+  security_groups = [aws_security_group.backend.id]
   
   # Storage otimizado para aplicação
   root_block_device {
@@ -281,12 +297,15 @@ resource "aws_instance" "backend" {
               sh get-docker.sh
               usermod -aG docker ubuntu
               
-              # Instalar Node.js (exemplo)
+              # Instalar Node.js
               curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
               apt-get install -y nodejs
               
               # Instalar AWS CLI
               apt-get install -y awscli
+              
+              # Instalar PostgreSQL client para conectar ao DB
+              apt-get install -y postgresql-client
               EOF
   )
 
@@ -296,13 +315,13 @@ resource "aws_instance" "backend" {
   }
 }
 
-# EC2 para Database
+# EC2 para Database (privada)
 resource "aws_instance" "database" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro"
-  key_name              = aws_key_pair.main.key_name
-  subnet_id             = aws_subnet.public[1].id
-  security_groups       = [aws_security_group.database.id]
+  ami             = data.aws_ami.ubuntu.id
+  instance_type   = "t3.medium"
+  key_name        = aws_key_pair.main.key_name
+  subnet_id       = aws_subnet.private[0].id
+  security_groups = [aws_security_group.database.id]
   
   # Storage otimizado para banco de dados
   root_block_device {
@@ -321,9 +340,23 @@ resource "aws_instance" "database" {
               echo 'vm.swappiness=1' >> /etc/sysctl.conf
               echo 'vm.dirty_ratio=15' >> /etc/sysctl.conf
               echo 'vm.dirty_background_ratio=5' >> /etc/sysctl.conf
+              sysctl -p
               
-              # Instalar PostgreSQL (opcional, já que você tem RDS)
-              # apt-get install -y postgresql postgresql-contrib
+              # Instalar PostgreSQL
+              apt-get install -y postgresql postgresql-contrib
+              
+              # Configurar PostgreSQL para aceitar conexões
+              sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+              
+              # Configurar pg_hba.conf para aceitar conexões MD5
+              echo "host all all 10.0.0.0/16 md5" >> /etc/postgresql/14/main/pg_hba.conf
+              
+              # Configurar postgresql.conf para escutar em todas as interfaces
+              sed -i "s/#listen_addresses = 'localhost'/listen_addresses = '*'/" /etc/postgresql/14/main/postgresql.conf
+              
+              # Reiniciar PostgreSQL
+              systemctl restart postgresql
+              systemctl enable postgresql
               
               # Instalar ferramentas de monitoramento
               apt-get install -y htop iotop
@@ -372,7 +405,7 @@ resource "aws_s3_bucket_website_configuration" "frontend" {
   }
 }
 
-# Política pública para o bucket (ajuste conforme necessário)
+# Política pública para o bucket
 resource "aws_s3_bucket_policy" "frontend" {
   count  = var.allow_public_bucket ? 1 : 0
   bucket = aws_s3_bucket.frontend.id
@@ -402,55 +435,6 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   restrict_public_buckets = false
 }
 
-# DB Subnet Group para RDS
-resource "aws_db_subnet_group" "main" {
-  name       = "${var.project_name}-${var.environment}-db-subnet-group"
-  subnet_ids = aws_subnet.private[*].id
-
-  tags = {
-    Name = "${var.project_name}-${var.environment}-db-subnet-group"
-  }
-}
-
-# RDS PostgreSQL
-resource "aws_db_instance" "postgres" {
-  identifier = "${var.project_name}-${var.environment}-postgres"
-  
-  # Engine
-  engine = "postgres"
-  # engine_version intentionally omitted to let AWS choose a supported default
-  # if you need a specific version, set engine_version to a value available in the target region
-  
-  # Instance
-  instance_class    = "db.t3.micro"
-  allocated_storage = 20
-  storage_type      = "gp3"
-  storage_encrypted = true
-  
-  # Database
-  db_name  = "${replace(var.project_name, "-", "_")}_${var.environment}"
-  username = "postgres"
-  password = var.db_password
-  
-  # Network
-  db_subnet_group_name   = aws_db_subnet_group.main.name
-  vpc_security_group_ids = [aws_security_group.rds.id]
-  
-  # Backup
-  backup_retention_period = 7
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "sun:04:00-sun:05:00"
-  
-  # Outras configurações
-  skip_final_snapshot = true
-  deletion_protection = false
-  
-  tags = {
-    Name = "${var.project_name}-${var.environment}-postgres"
-    Type = "Database"
-  }
-}
-
 # Outputs
 output "backend_public_ip" {
   description = "IP público da instância Backend"
@@ -462,14 +446,14 @@ output "backend_public_dns" {
   value       = aws_instance.backend.public_dns
 }
 
-output "database_public_ip" {
-  description = "IP público da instância Database"
-  value       = aws_instance.database.public_ip
+output "database_private_ip" {
+  description = "IP privado da instância Database"
+  value       = aws_instance.database.private_ip
 }
 
-output "database_public_dns" {
-  description = "DNS público da instância Database"
-  value       = aws_instance.database.public_dns
+output "database_private_dns" {
+  description = "DNS privado da instância Database"
+  value       = aws_instance.database.private_dns
 }
 
 output "s3_bucket_name" {
@@ -479,16 +463,10 @@ output "s3_bucket_name" {
 
 output "s3_website_url" {
   description = "URL do website S3"
-  # Use bucket_regional_domain_name para evitar atributos deprecados
   value       = aws_s3_bucket.frontend.bucket_regional_domain_name
 }
 
-output "rds_endpoint" {
-  description = "Endpoint do RDS PostgreSQL"
-  value       = aws_db_instance.postgres.endpoint
-}
-
-output "rds_port" {
-  description = "Porta do RDS PostgreSQL"
-  value       = aws_db_instance.postgres.port
+output "nat_gateway_ip" {
+  description = "IP público do NAT Gateway"
+  value       = aws_eip.nat.public_ip
 }
