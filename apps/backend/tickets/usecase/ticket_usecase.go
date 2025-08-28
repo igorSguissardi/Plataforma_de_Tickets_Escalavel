@@ -19,7 +19,6 @@ func NewTicketUseCase(ticketRepo repository.TicketRepository) TicketUseCase {
 }
 
 func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]models.Ticket, error) {
-	// calcula capacidade total para evitar realocações repetidas
 	total := 0
 	for _, d := range ticketDTO {
 		if d.Quantity > 0 {

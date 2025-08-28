@@ -55,21 +55,17 @@ func (ur *TicketRepository) FindAvailableTicket(ticket_type_id, status string) (
 }
 
 func (ur *TicketRepository) BuyTicket(ticket models.Ticket, userId string) error {
-	// perform the buy inside a transaction and update conditionally to avoid races
 	err := ur.dbconnection.Transaction(func(tx *gorm.DB) error {
 		var t models.Ticket
-		// lock the row to avoid concurrent buyers (FOR UPDATE)
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ? AND status = ?", ticket.ID, "available").First(&t).Error; err != nil {
 			return err
 		}
 
-		// attempt to update only if still available
 		res := tx.Model(&t).Where("status = ?", "available").Updates(map[string]interface{}{"user_id": userId, "status": "sold"})
 		if res.Error != nil {
 			return res.Error
 		}
 		if res.RowsAffected == 0 {
-			// signal caller that the ticket was not available
 			return gorm.ErrRecordNotFound
 		}
 		return nil
