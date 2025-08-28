@@ -13,6 +13,7 @@ type Event struct {
 	Genre       string
 	Location    Location
 	Organizer   Organizer
+	Tickets     []Tickets
 	Created_at  time.Time
 	Updated_at  time.Time
 }

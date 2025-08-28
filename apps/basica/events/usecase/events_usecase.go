@@ -1,29 +1,33 @@
 package usecase
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
 	"events/dto"
 	"events/model"
 	"events/repository"
 	"fmt"
+	"io"
+	"net/http"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/google/uuid"
 )
 
 // EventUsecase encapsula a lógica de negócios para eventos.
 // Ele coordena as interações entre os repositórios de eventos, localizações e organizadores.
 type EventUsecase struct {
-	EventRepository  repository.EventRepository
-	LocationUsecase  LocationUsecase
-	OrganizerUsecase OrganizerUsecase
+	EventRepository repository.EventRepository
 }
 
 // NewEventUsecase cria uma nova instância de EventUsecase.
-func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase LocationUsecase, OrganizerUsecase OrganizerUsecase) EventUsecase {
+func NewEventUsecase(EventRepository repository.EventRepository) EventUsecase {
 	return EventUsecase{
-		EventRepository:  EventRepository,
-		LocationUsecase:  LocationUsecase,
-		OrganizerUsecase: OrganizerUsecase,
+		EventRepository: EventRepository,
 	}
 }
 
@@ -31,7 +35,6 @@ func NewEventUsecase(EventRepository repository.EventRepository, LocationUsecase
 // Ele verifica se o evento já existe, cria a localização e o organizador associados,
 // salva o evento e retorna um DTO de resposta.
 func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error) {
-
 	events, _ := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
 	if len(events) > 0 {
 		return dto.EventResponseDTO{}, fmt.Errorf("evento já existe")
@@ -45,6 +48,7 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 		Genre:       event.Genre,
 		Location:    event.Location,
 		Organizer:   event.Organizer,
+		Tickets:     event.Tickets,
 		Created_at:  time.Now(),
 		Updated_at:  time.Now(),
 	}
@@ -55,6 +59,17 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 		fmt.Println(err)
 		return dto.EventResponseDTO{}, err
 	}
+
+	jsonData, _ := json.Marshal(created_event.Tickets)
+	req, _ := http.NewRequest("POST", "https://httpbin.org/post", bytes.NewBuffer(jsonData))
+
+	req.Header.Set("Content-Type", "application/json")
+	client := &http.Client{}
+	resp, _ := client.Do(req)
+	fmt.Println(resp)
+
+	defer resp.Body.Close()
+
 	eventResponse := dto.EventResponseDTO{
 		Id:          id,
 		Name:        created_event.Name,
@@ -64,6 +79,7 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 		Genre:       created_event.Genre,
 		Location:    created_event.Location,
 		Organizer:   created_event.Organizer,
+		Tickets:     created_event.Tickets,
 	}
 
 	return eventResponse, nil
@@ -86,6 +102,7 @@ func (eu *EventUsecase) GetEventById(id string) (dto.EventResponseDTO, error) {
 		Genre:       event.Genre,
 		Location:    event.Location,
 		Organizer:   event.Organizer,
+		Tickets:     event.Tickets,
 	}
 	return event_response, nil
 }
@@ -94,7 +111,10 @@ func (eu *EventUsecase) GetEventById(id string) (dto.EventResponseDTO, error) {
 // Para cada evento, ele busca os detalhes da localização e do organizador associados
 // e monta uma lista de DTOs de resposta.
 func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
-	events, _ := eu.EventRepository.FindAllEvents()
+	events, err := eu.EventRepository.FindAllEvents()
+	if err != nil {
+		return []dto.EventResponseDTO{}, err
+	}
 	var eventResponses []dto.EventResponseDTO
 	for _, event := range events {
 		eventResponse := dto.EventResponseDTO{
@@ -106,8 +126,34 @@ func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
 			Genre:       event.Genre,
 			Location:    event.Location,
 			Organizer:   event.Organizer,
+			Tickets:     event.Tickets,
 		}
 		eventResponses = append(eventResponses, eventResponse)
 	}
 	return eventResponses, nil
+}
+
+func (eu *EventUsecase) DeleteEvent(id string) error {
+	err := eu.EventRepository.DeleteEvent(id)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (eu *EventUsecase) UploadUsecase(filename string, file io.Reader) (string, error) {
+	ctx := context.Background()
+	sdkConfig, _ := config.LoadDefaultConfig(ctx)
+	s3Client := s3.NewFromConfig(sdkConfig)
+
+	_, err := s3Client.PutObject(context.TODO(), &s3.PutObjectInput{
+		Bucket: aws.String("events-microsservice-bucket"),
+		Key:    aws.String(filename),
+		Body:   file,
+	})
+	if err != nil {
+		return "", err
+	}
+
+	return fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", "events-microsservice-bucket", "us-east-1", filename), nil
 }
