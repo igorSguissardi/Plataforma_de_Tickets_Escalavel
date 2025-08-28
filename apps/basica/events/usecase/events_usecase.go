@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -39,8 +40,12 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 	if len(events) > 0 {
 		return dto.EventResponseDTO{}, fmt.Errorf("evento já existe")
 	}
+	event_id := uuid.New().String()
+	for i := range event.Tickets {
+		event.Tickets[i].EventID = event_id
+	}
 	new_event := model.Event{
-		Id:          uuid.New().String(),
+		Id:          event_id,
 		Name:        event.Name,
 		Description: event.Description,
 		Event_Date:  event.Event_Date,
@@ -61,7 +66,11 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 	}
 
 	jsonData, _ := json.Marshal(created_event.Tickets)
-	req, _ := http.NewRequest("POST", "https://httpbin.org/post", bytes.NewBuffer(jsonData))
+	envURL := os.Getenv("TICKETS_SERVICE_URL")
+	if envURL == "" {
+		envURL = "http://localhost:8001/tickets/createTickets"
+	}
+	req, _ := http.NewRequest("POST", envURL, bytes.NewBuffer(jsonData))
 
 	req.Header.Set("Content-Type", "application/json")
 	client := &http.Client{}
