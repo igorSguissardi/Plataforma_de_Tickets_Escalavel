@@ -1,14 +1,14 @@
-## 1. Diagrama de Atividade
+# 1. Diagrama de Atividade
 
-Como parte do entendimento do negócio do produto, foram modelados os fluxos de processo atual (AS-IS) e proposto (TO-BE), utilizando notação BPMN e diagramas de atividades. Os diagramas foram elaborados no Visual Paradigm Online ([link](https://online.visual-paradigm.com/pt/)). O objetivo é detalhar as interações entre os principais atores envolvidos na venda de ingressos e gestão de eventos, evidenciando as melhorias trazidas pela nova arquitetura baseada em microsserviços e AWS.
+Como parte do entendimento do negócio do produto, foram modelados os fluxos de processo atual (AS-IS) e proposto (TO-BE), utilizando notação BPMN e diagramas de atividades. Os diagramas foram elaborados no Visual Paradigm Online ([Visual Paradigm Online](https://online.visual-paradigm.com/pt/)). O objetivo é detalhar as interações entre os principais atores envolvidos na venda de ingressos e gestão de eventos, evidenciando as melhorias trazidas pela nova arquitetura baseada em microsserviços e AWS.
 
-#### 1.1 Atores Principais
+### 1.1 Atores Principais
 
 O processo envolve dois grandes grupos de atores:
 - **Organizador:** Responsável por cadastrar e gerenciar eventos, acompanhar vendas e interagir com o sistema para criar experiências de alta demanda.
 - **Participante:** Usuário final que navega pelos eventos, entra em filas virtuais, realiza compras e recebe seus ingressos.
 
-#### 1.2 Fluxo de Negócio Atual (AS-IS)
+### 1.2 Fluxo de Negócio Atual (AS-IS)
 
 O fluxo atual é suportado por uma plataforma monolítica, com baixa escalabilidade e instabilidades em momentos de alta demanda. As principais etapas são:
 
@@ -27,11 +27,11 @@ O fluxo atual é suportado por uma plataforma monolítica, com baixa escalabilid
 - Falta de monitoramento em tempo real.
 - Processos manuais e suscetíveis a erros.
 
-#### 1.3 Fluxo de Negócio Proposto (TO-BE)
+### 1.3 Fluxo de Negócio Proposto (TO-BE)
 
 A nova plataforma Pulse Stage automatiza e moderniza o fluxo de eventos e vendas, garantindo eficiência, escalabilidade e confiabilidade. O sistema é baseado em microsserviços, Kubernetes, Docker e AWS (EC2, SQS, Lambda, PostgreSQL em EC2, DynamoDB, ElastiCache, S3).
 
-###### 1.3.1 Visão Geral do Processo
+##### 1.3.1 Visão Geral do Processo
 
 - **Organizador:** Cadastra eventos, acompanha vendas em tempo real, recebe notificações automáticas e gerencia filas virtuais.
 - **Participante:** Navega por eventos, entra em filas virtuais, realiza compra rápida e segura, recebe ingresso digital instantaneamente.
@@ -44,7 +44,7 @@ Abaixo estão os diagramas de atividades que ilustram os fluxos do organizador e
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-O diagrama acima detalha as etapas do organizador na nova plataforma Pulse Stage, começando pelo cadastro do evento, configuração de detalhes e definição de regras de venda. O organizador pode acompanhar as vendas em tempo real, receber notificações automáticas sobre o andamento das transações e gerenciar filas virtuais para eventos de alta demanda. O fluxo evidencia automações que reduzem tarefas manuais, como o envio de confirmações e relatórios, além de permitir ajustes dinâmicos nas configurações do evento conforme o comportamento dos participantes. Com monitoramento contínuo e integração transparente entre os microsserviços, o organizador tem maior controle sobre o desempenho das vendas, disponibilidade de ingressos e experiência dos usuários, garantindo eficiência, escalabilidade e confiabilidade em todo o processo.
+O diagrama da figura 1 detalha as etapas do organizador na nova plataforma Pulse Stage, começando pelo cadastro do evento, configuração de detalhes e definição de regras de venda. O organizador pode acompanhar as vendas em tempo real, receber notificações automáticas sobre o andamento das transações e gerenciar filas virtuais para eventos de alta demanda. O fluxo evidencia automações que reduzem tarefas manuais, como o envio de confirmações e relatórios, além de permitir ajustes dinâmicos nas configurações do evento conforme o comportamento dos participantes. Com monitoramento contínuo e integração transparente entre os microsserviços, o organizador tem maior controle sobre o desempenho das vendas, disponibilidade de ingressos e experiência dos usuários, garantindo eficiência, escalabilidade e confiabilidade em todo o processo.
 
 <div align="center">
 <b>Figura 2 - Diagrama de Atividades do Participante</b><br>
@@ -52,9 +52,9 @@ O diagrama acima detalha as etapas do organizador na nova plataforma Pulse Stage
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-O diagrama acima detalha o fluxo do participante na nova plataforma, evidenciando cada etapa da jornada: desde a navegação intuitiva pelos eventos disponíveis, passando pela entrada eficiente em filas virtuais, até a realização de uma compra ágil e segura. O processo de pagamento é automatizado, com validações em tempo real e integração transparente com provedores externos. Após a confirmação, o ingresso digital é enviado instantaneamente ao participante, eliminando atrasos e falhas comuns no sistema legado. Essa abordagem proporciona uma experiência aprimorada, com alta disponibilidade, rastreabilidade e transparência, garantindo satisfação e confiança ao usuário final.
+O diagrama da figura 2 detalha o fluxo do participante na nova plataforma, evidenciando cada etapa da jornada: desde a navegação intuitiva pelos eventos disponíveis, passando pela entrada eficiente em filas virtuais, até a realização de uma compra ágil e segura. O processo de pagamento é automatizado, com validações em tempo real e integração transparente com provedores externos. Após a confirmação, o ingresso digital é enviado instantaneamente ao participante, eliminando atrasos e falhas comuns no sistema legado. Essa abordagem proporciona uma experiência aprimorada, com alta disponibilidade, rastreabilidade e transparência, garantindo satisfação e confiança ao usuário final.
 
-###### 1.3.2 Benefícios do Novo Fluxo
+##### 1.3.2 Benefícios do Novo Fluxo
 
 - **Escalabilidade:** Microsserviços e filas garantem performance em alta demanda.
 - **Automação:** Checkout, envio de ingressos e validação são automáticos.
@@ -64,7 +64,7 @@ O diagrama acima detalha o fluxo do participante na nova plataforma, evidenciand
 - **Experiência do Usuário:** Fluxo rápido, confiável e transparente, eliminando travamentos do sistema legado.
 
 
-## 2. Diagrama de Componentes da UML
+# 2. Diagrama de Componentes da UML
 
 Esta seção descreve o diagrama de componentes em UML da solução **Pulse Stage**, alinhada a um modelo orientado a microsserviços. Os diagramas foram divididos em múltiplos blocos (**Frontend & Gateway, Auth, Eventos & Ingressos, Compra & Pagamento, Observabilidade & Infraestrutura AWS**) para melhor legibilidade. Cada diagrama ilustra um domínio do sistema e suas interações principais.
 
@@ -74,7 +74,7 @@ Esta seção descreve o diagrama de componentes em UML da solução **Pulse Stag
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
-### 2.1 Frontend & API Gateway
+## 2.1 Frontend & API Gateway
 
 <div align="center">
 <b>Figura 4 - Diagrama de Componentes (Frontend & API Gateway)</b><br>
@@ -85,9 +85,9 @@ Esta seção descreve o diagrama de componentes em UML da solução **Pulse Stag
 **Descrição:**  
 O **Frontend** foi implementado em **React + TypeScript + Tailwind**, oferecendo uma interface responsiva tanto para **organizadores** quanto para **participantes**.  
 As requisições passam pelo **API Gateway** da AWS, que atua como ponto único de entrada, aplicando autenticação, logging e roteamento para os microsserviços.  
-O tráfego é roteado pelo **Route 53 (DNS)**, que conecta os usuários ao frontend hospedado em **S3 **.
+O tráfego é roteado pelo **Route 53 (DNS)**, que conecta os usuários ao frontend hospedado em **S3**.
 
-### 2.2 Auth Service
+## 2.2 Auth Service
 
 <div align="center">
 <b>Figura 5 - Diagrama de Componentes (Auth Service)</b><br>
@@ -100,7 +100,7 @@ O **Auth Service**, desenvolvido em **Python**, centraliza autenticação e auto
 Todos os dados de identidade, credenciais e sessões são persistidos em **EC2 PostgreSQL** (com schema separado para Auth).  
 Esse serviço garante segurança, isolamento e escalabilidade do processo de login/registro.
 
-### 2.3 Eventos & Ingressos
+## 2.3 Eventos & Ingressos
 
 <div align="center">
 <b>Figura 6 - Diagrama de Componentes (Eventos & Ingressos)</b><br>
@@ -117,7 +117,7 @@ Esse serviço garante segurança, isolamento e escalabilidade do processo de log
     - Também utiliza **Redis** para garantir performance.  
 - A **Fila de Espera (SQS)** organiza o acesso de usuários em cenários de alta demanda.  
 
-### 2.4 Compra & Pagamento
+## 2.4 Compra & Pagamento
 
 <div align="center">
 <b>Figura 7 - Diagrama de Componentes (Compra & Pagamento)</b><br>
@@ -134,7 +134,7 @@ Esse serviço garante segurança, isolamento e escalabilidade do processo de log
     - **Fila de E-mails (SQS)** → utilizada para envio de ingressos digitais.  
 - A função **AWS Lambda** envia os e-mails com ingressos e confirmações.  
 
-### 2.5 Observabilidade & Infraestrutura AWS
+## 2.5 Observabilidade & Infraestrutura AWS
 
 <div align="center">
 <b>Figura 8 - Diagrama de Componentes (Observabilidade & Infraestrutura)</b><br>
@@ -150,12 +150,12 @@ Esse serviço garante segurança, isolamento e escalabilidade do processo de log
 - O **Kubernetes** garante orquestração, escalabilidade e alta disponibilidade.  
 
 
-## 3. Linguagens e Tecnologias Utilizadas
+# 3. Linguagens e Tecnologias Utilizadas
 
-#### 3.1 Frontend (Web)
+### 3.1 Frontend (Web)
 * **Linguagem/Framework:** React + TypeScript + TailwindCSS
 
-#### 3.2 Backend
+### 3.2 Backend
 * **Microsserviços:**  
     - **Evento, Ingressos, Compra (Go)**  
     - **Pagamento (TypeScript/Node.js)**  
@@ -164,31 +164,31 @@ Esse serviço garante segurança, isolamento e escalabilidade do processo de log
 * **Orquestração:** Kubernetes sobre Docker  
 * **API Gateway:** AWS API Gateway
 
-#### 3.3 Bancos de Dados
+### 3.3 Bancos de Dados
 * **PostgreSQL (EC2):** Schemas Auth e Ingressos  
 * **DynamoDB:** Eventos, Compra e Pagamento  
 * **Redis:** Cache e controle de filas
 
-#### 3.4 Mensageria
+### 3.4 Mensageria
 * **Amazon SQS:** Fila de Espera, Fila de Compra, Fila de E-mails
 
-#### 3.5 Observabilidade
+### 3.5 Observabilidade
 * **CloudWatch:** Logs e métricas nativas da AWS  
 * **Prometheus:** Métricas customizadas  
 * **Grafana:** Dashboards
 
-#### 3.6 Infraestrutura
+### 3.6 Infraestrutura
 * **AWS EC2:** Hospedagem de microsserviços  
 * **AWS Route 53:** DNS e roteamento de tráfego  
 * **AWS Lambda:** Processamento assíncrono de envio de e-mails  
 * **AWS S3 :** Hospedagem do frontend
 
-## 4. Diagrama de Implantação
+# 4. Diagrama de Implantação
 
 O diagrama de implantação detalha a arquitetura de microsserviços e componentes AWS utilizados na plataforma Pulse Stage. Foram considerados dois cenários: observabilidade, mensageria e administração (interno) e o fluxo principal atualizado para o usuário final.
 
 
-### 4.1 Diagrama de Implantação - Fluxo Principal Atualizado
+## 4.1 Diagrama de Implantação - Fluxo Principal Atualizado
 
 <div align="center">
 <b>Figura 10 - Implantação: Fluxo Principal Atualizado</b><br>
@@ -222,7 +222,7 @@ O diagrama de implantação detalha a arquitetura de microsserviços e component
 - Microsserviços interagem com bancos PostgreSQL, DynamoDB e Redis conforme necessidade.
 - Compra Service utiliza Redis para filas de alta demanda.
 
-### 4.2 Diagrama de Implantação - Observabilidade, Mensageria e Administração
+## 4.2 Diagrama de Implantação - Observabilidade, Mensageria e Administração
 
 <div align="center">
 <b>Figura 9 - Implantação: Observabilidade, Mensageria e Administração</b><br>
@@ -251,7 +251,7 @@ O diagrama de implantação detalha a arquitetura de microsserviços e component
 - Admin acessa o backend via SSH passando pelo Bastion Host.
 
 
-### 4.3 Justificativa da Arquitetura e Tecnologias
+## 4.3 Justificativa da Arquitetura e Tecnologias
 
 - **Microserviços:** Permitem escalabilidade independente, manutenção isolada e deployment contínuo.
 - **Kubernetes:** Orquestra containers Docker, garantindo alta disponibilidade e escalabilidade.
@@ -264,7 +264,7 @@ O diagrama de implantação detalha a arquitetura de microsserviços e component
 - **Prometheus + Grafana + CloudWatch:** Monitoramento completo, métricas em tempo real, rastreabilidade e observabilidade.
 
 
-### 4.4 Plano de Deploy – Roteiro Passo a Passo
+## 4.4 Plano de Deploy – Roteiro Passo a Passo
 
 Este roteiro descreve como realizar o deploy da plataforma Pulse Stage desde o início, considerando que você está com seu notebook pronto e acesso à AWS.
 > Observação: O plano de deploy foi pensado em levantar a infraestrutura da aplicação pelo console da AWS, posteriormente será feito os códigos para levantar a infraestrutura via código.
