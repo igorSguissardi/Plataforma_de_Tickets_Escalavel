@@ -28,5 +28,5 @@ func main() {
 	server.GET("/tickets/:id", TicketController.GetTicketByID)
 	server.POST("/buyTicket", TicketController.BuyTicket)
 
-	server.Run(":8000")
+	server.Run(":8001")
 }
