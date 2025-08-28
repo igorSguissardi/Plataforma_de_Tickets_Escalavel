@@ -1,9 +1,13 @@
 package usecase
 
 import (
+	"errors"
 	"tickets/dto"
 	"tickets/models"
 	"tickets/repository"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type TicketUseCase struct {
@@ -15,16 +19,29 @@ func NewTicketUseCase(ticketRepo repository.TicketRepository) TicketUseCase {
 }
 
 func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]models.Ticket, error) {
-	var tickets []models.Ticket
+	// calcula capacidade total para evitar realocações repetidas
+	total := 0
+	for _, d := range ticketDTO {
+		if d.Quantity > 0 {
+			total += d.Quantity
+		}
+	}
 
-	for _, dto := range ticketDTO {
-		for i := 0; i < dto.Quantity; i++ {
+	tickets := make([]models.Ticket, 0, total)
+
+	for _, d := range ticketDTO {
+		if d.Quantity <= 0 {
+			continue
+		}
+		ticketUUID := uuid.New().String()
+		for i := 0; i < d.Quantity; i++ {
 			tickets = append(tickets, models.Ticket{
-				Sector:      dto.Sector,
-				Type:        dto.Type,
-				Price:       dto.Price,
-				Description: dto.Description,
-				EventID:     dto.EventID,
+				Sector:       d.Sector,
+				Type:         d.Type,
+				Price:        d.Price,
+				EventID:      d.EventID,
+				Status:       "available",
+				TicketTypeID: ticketUUID,
 			})
 		}
 	}
@@ -65,4 +82,21 @@ func (eu *TicketUseCase) GetTicketByID(id uint) (models.Ticket, error) {
 	}
 
 	return ticket, nil
+}
+
+func (eu *TicketUseCase) BuyTicket(ticketTypeID string, userID string) error {
+	ticket, err := eu.ticketRepository.FindAvailableTicket(ticketTypeID, "available")
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return errors.New("no available ticket")
+		}
+		return err
+	}
+	if ticket == (models.Ticket{}) || ticket.ID == 0 {
+		return errors.New("no available ticket")
+	}
+	if err := eu.ticketRepository.BuyTicket(ticket, userID); err != nil {
+		return err
+	}
+	return nil
 }
