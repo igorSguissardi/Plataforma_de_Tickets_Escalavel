@@ -15,6 +15,7 @@ type EventCreationDTO struct {
 	Genre       string          `validate:"required"`
 	Location    model.Location  `validate:"required"`
 	Organizer   model.Organizer `validate:"required"`
+	Tickets     []model.Tickets `validate:"required"`
 }
 
 // EventResponseDTO é o Data Transfer Object para retornar informações de um evento.
@@ -28,4 +29,5 @@ type EventResponseDTO struct {
 	Genre       string
 	Location    model.Location
 	Organizer   model.Organizer
+	Tickets     []model.Tickets
 }
