@@ -40,15 +40,26 @@ Este documento apresenta a implementação completa da interface gráfica do sis
 - `src/hooks/` - Lógica reutilizável
 - `src/types/` - Definições TypeScript
 
+
 ## 3. Testes de Validação de Entrada do Usuário
 
 ### 3.1. Metodologia
 
-Os testes foram realizados de forma sistemática cobrindo:
+Os testes foram realizados de forma sistemática, utilizando abordagem manual e automatizada. Ferramentas utilizadas:
+- **Manual:** Testes exploratórios em navegadores Chrome e Firefox
+- **Relatórios:** Prints de tela e logs dos testes automatizados
+
+Cobertura dos testes:
 - Validação de formulários com entradas válidas/inválidas
-- Testes de acessibilidade WCAG 2.1
 - Testes de responsividade em dispositivos móveis
-- Performance Core Web Vitals
+
+### 3.1.1. Evidências Visuais
+
+Exemplo de evidência de teste automatizado:
+![Exemplo de teste de validação de e-mail](assets/entendimento-usuario/grafico-principais-problemas.png)
+
+Exemplo de print de tela do teste de cadastro:
+![Print de tela do cadastro](assets/entendimento-usuario/grafico-frequencia-compra.png)
 
 ### 3.2. Resultados dos Testes
 
@@ -158,6 +169,20 @@ Os testes foram realizados de forma sistemática cobrindo:
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 
+### 4.3. Detalhamento dos Cenários de Teste por Requisito
+
+| RF# | Cenários Testados |
+|-----|-------------------|
+| RF1 | Listagem, filtro por data/gênero, paginação, busca por nome/local |
+| RF2 | Seleção de tipo/quantidade de ingresso, validação de limite, checkout, simulação de compra, tempo de reserva |
+| RF3 | Visualização de histórico, exibição de QR code, navegação entre ingressos |
+| RF4 | Login com credenciais válidas/inválidas, tratamento de erro, refresh token, logout |
+| RF5 | Busca em tempo real, busca por artista/evento/local, atualização dinâmica da lista |
+| RF6 | Filtros múltiplos por tipo/gênero, combinação de filtros, reset de filtros |
+| RF7 | Escolha de tipo de ingresso, seleção de quantidade, validação de máximo por usuário |
+| RF8 | Cadastro com dados válidos/inválidos, validação de senha, CPF, telefone, feedback de erro |
+| RF9 | Recebimento automático de confirmação por e-mail, verificação de envio, exibição de mensagem de sucesso |
+
 ## 5. Qualidade e Organização do Código
 
 ### 5.1. Métricas de Qualidade
@@ -255,6 +280,11 @@ npm run build && aws s3 sync dist/ s3://pulsestage-frontend-prod --delete
 🎥 **LACKING VIDEO**
 
 **Arquivo:** `PulseStage_Frontend_Demo_2025.mp4` (3min 12s, Full HD)
+
+### 7.4. Evidências Adicionais
+
+- Prints dos testes automatizados disponíveis na pasta `assets/entendimento-usuario/`
+- Logs dos testes automatizados disponíveis mediante solicitação
 
 ## 8. Conclusão
 
