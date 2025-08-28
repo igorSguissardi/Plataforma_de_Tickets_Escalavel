@@ -20,4 +20,4 @@ volumes:
 
 networks:
   project-network:
-    driver: bridge
+    external: true

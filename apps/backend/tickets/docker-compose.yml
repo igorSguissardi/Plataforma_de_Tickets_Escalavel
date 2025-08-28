@@ -1,10 +1,10 @@
 services:
-  events_service:
+  tickets_service:
     build:
       context: .
       dockerfile: Dockerfile
-    image: events_service
-    container_name: events_service
+    image: tickets_service
+    container_name: tickets_service
     ports:
       - "8000:8000"
     networks:
