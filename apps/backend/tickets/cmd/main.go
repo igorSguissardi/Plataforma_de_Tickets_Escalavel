@@ -24,6 +24,7 @@ func main() {
 	db.AutoMigrate(&models.Ticket{})
 	server.POST("/createTickets", TicketController.CreateTickets)
 	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)
+	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID)
 	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)
 	server.GET("/tickets/:id", TicketController.GetTicketByID)
 	server.POST("/buyTicket", TicketController.BuyTicket)

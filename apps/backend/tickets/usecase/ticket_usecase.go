@@ -63,6 +63,37 @@ func (eu *TicketUseCase) GetTicketsByEventID(eventID string) ([]models.Ticket, e
 	return tickets, nil
 }
 
+// GetTicketTypesByEventID retorna a lista de tipos de ticket (TicketTypeID e metadados)
+// para um evento, agregando por TicketTypeID.
+func (eu *TicketUseCase) GetTicketTypesByEventID(eventID string) ([]dto.TicketTypeInfo, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByEventID(eventID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Agregar por TicketTypeID
+	m := make(map[string]dto.TicketTypeInfo)
+	for _, t := range tickets {
+		if _, exists := m[t.TicketTypeID]; !exists {
+			m[t.TicketTypeID] = dto.TicketTypeInfo{
+				TicketTypeID: t.TicketTypeID,
+				Sector:       t.Sector,
+				Type:         t.Type,
+				Price:        t.Price,
+				EventID:      t.EventID,
+				Status:       t.Status,
+			}
+		}
+	}
+
+	res := make([]dto.TicketTypeInfo, 0, len(m))
+	for _, v := range m {
+		res = append(res, v)
+	}
+
+	return res, nil
+}
+
 // Função para buscar todos os tickets de um usuário
 func (eu *TicketUseCase) GetTicketsByUserID(userID string) ([]models.Ticket, error) {
 	tickets, err := eu.ticketRepository.GetTicketsByUserID(userID)

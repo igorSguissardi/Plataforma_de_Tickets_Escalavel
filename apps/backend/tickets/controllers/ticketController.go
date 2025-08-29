@@ -66,6 +66,18 @@ func (ec *TicketController) GetTicketsByEventID(c *gin.Context) {
 	c.JSON(http.StatusOK, tickets)
 }
 
+// GetTicketTypesByEventID retorna os tipos de ticket (TicketTypeInfo) disponíveis para um evento
+func (ec *TicketController) GetTicketTypesByEventID(c *gin.Context) {
+	eventID := c.Param("eventID")
+
+	types, err := ec.TicketUseCase.GetTicketTypesByEventID(eventID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, types)
+}
+
 // Função para buscar todos os tickets de um usuário
 func (ec *TicketController) GetTicketsByUserID(c *gin.Context) {
 	userID := c.Param("userID")
