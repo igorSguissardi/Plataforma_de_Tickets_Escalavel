@@ -117,6 +117,21 @@
 
 /* Custom gradient utilities for Luma theme */
 @layer utilities {
+  /* Overflow prevention utilities */
+  .no-horizontal-overflow {
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+  
+  .container-safe {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
   .bg-gradient-luma-primary {
     background: linear-gradient(135deg, 
       oklch(0.4 0.15 280), 
@@ -211,15 +226,32 @@
 }
 
 @layer base {
-  * {
-    border-color: oklch(var(--border));
-    outline-color: oklch(var(--ring) / 0.5);
+  html {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
   }
+  
   body {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
     background-color: oklch(var(--background));
     color: oklch(var(--foreground));
     background-image: radial-gradient(ellipse at top, oklch(0.4 0.15 280 / 0.1), transparent 50%),
       radial-gradient(ellipse at bottom right, oklch(0.6 0.2 320 / 0.1), transparent 50%);
+  }
+  
+  * {
+    border-color: oklch(var(--border));
+    outline-color: oklch(var(--ring) / 0.5);
+    box-sizing: border-box;
+  }
+  
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
 }
 

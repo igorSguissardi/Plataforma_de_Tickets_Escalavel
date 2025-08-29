@@ -33,16 +33,16 @@ export function SiteHeader() {
   const initials = user ? getInitials(user.first_name, user.last_name) : "US"
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md shadow-sm">
-      <div className="w-full px-4 sm:px-8 lg:px-16 h-16 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 hover:scale-105 transition-all duration-200">
+    <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md shadow-sm w-full max-w-full overflow-x-hidden">
+      <div className="w-full max-w-full px-4 sm:px-8 lg:px-16 h-16 flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 hover:scale-105 transition-all duration-200 flex-shrink-0">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm hover:shadow-md transition-shadow">
             <Ticket className="h-4 w-4" />
           </span>
           <span className="text-foreground">Pulse Stage</span>
         </Link>
 
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-1 flex-shrink-0">
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/">Home</Link>
           </Button>
