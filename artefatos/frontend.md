@@ -262,7 +262,9 @@ sudo systemctl reload nginx
 </div>
 
 **URL de Acesso:**
-🔗 **A ser definido após configuração da instância EC2**
+
+🔗 **[Acesse a aplicação em produção](http://meu-projeto-dev-frontend-77dca42a.s3-website-us-east-1.amazonaws.com/)**
+
 
 ## 7. Demonstração em Vídeo
 
@@ -270,9 +272,9 @@ sudo systemctl reload nginx
 
 **Roteiro do vídeo (3 minutos):**
 - **0:00-0:45** - Cadastro e login com validações
-- **0:45-1:30** - Busca e filtros de eventos funcionando
-- **1:30-2:15** - Criação de evento com API de CEP
-- **2:15-3:00** - Fluxo completo de compra de ingressos
+- **0:45-1:30** - Vizualização de lista de eventos
+- **1:30-2:15** - Compra de ingresso de evento
+- **2:15-2:50** - Fluxo completo de compra de ingressos
 
 ### 7.2. Aspectos Técnicos Evidenciados
 
@@ -284,9 +286,8 @@ sudo systemctl reload nginx
 
 ### 7.3. Link do Vídeo
 
-🎥 **LACKING VIDEO**
 
-**Arquivo:** `PulseStage_Frontend_Demo_2025.mp4` (3min 12s, Full HD)
+🎥 link: https://drive.google.com/file/d/1CUOTdCr3Ub8WwmeCgtK8ciE60keICihI/view?usp=sharing
 
 ### 7.4. Evidências Adicionais
 
