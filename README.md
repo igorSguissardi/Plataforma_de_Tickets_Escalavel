@@ -73,7 +73,7 @@ Após clicar no botão, você será direcionado para o Codespaces do GitHub.
 
 Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas:
 
-- apps/versão_escolhida/microservices/events/
+- apps/backend/tickets
 
 ```
 DB_HOST=CREDENCIAIS DO SEU BANCO DE DADOS
@@ -84,7 +84,7 @@ DB_PORT=CREDENCIAIS DO SEU BANCO DE DADOS
 DB_SSLMODE=CREDENCIAIS DO SEU BANCO DE DADOS
 ```
 
-- apps/versão_escolhida/microservices/auth
+- apps/backend/basica/auth
 
 ```
 # Banco de Dados
@@ -138,6 +138,17 @@ LOG_LEVEL=INFO
 LOG_FORMAT=%(asctime)s - %(name)s - %(levelname)s - %(message)s
 ```
 
+- apps/backend/basica/events
+
+```
+AWS_ACCESS_KEY_ID=DADOS DO DYNAMO NA AWS
+AWS_SECRET_ACCESS_KEY=DADOS DO DYNAMO NA AWS
+AWS_SESSION_TOKEN=DADOS DO DYNAMO NA AWS
+AWS_REGION=REGIÃO DAS INSTANCIAS
+JWT_SECRET="troque-esta-chave-no-producao"
+TICKETS_SERVICE_URL="http://tickets_service:8001/createTickets"
+```
+
 Ao final, você deverá ter uma tela semelhante a esta:
 
 <p align="center">
@@ -147,7 +158,8 @@ Ao final, você deverá ter uma tela semelhante a esta:
 Após os arquivos `.env` terem sido criados, execute o seguinte comando no terminal do Codespaces:
 
 ```bash
-bash apps/versão_escolhida/run.bat
+cd apps
+docker-compose up -d --build
 ```
 
 Com isso, as imagens serão criadas e a aplicação poderá ser acessada pelas portas disponíveis em uma aba ao lado do terminal:
