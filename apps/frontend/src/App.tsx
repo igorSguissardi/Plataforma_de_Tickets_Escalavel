@@ -9,6 +9,7 @@ import { EventDetailsPage } from './pages/event/EventDetailsPage'
 import { QueuePage } from './pages/buy/QueuePage'
 import { TicketsPage } from './pages/buy/TicketsPage'
 import { MyTicketsPage } from './pages/buy/MyTicketsPage'
+import { PurchaseSuccessPage } from './pages/buy/PurchaseSuccessPage'
 import { SiteHeader } from './components/shared/SiteHeader'
 import { SiteFooter } from './components/shared/SiteFooter';
 import { CartPage } from './pages/cart/CartPage';
@@ -87,6 +88,11 @@ function App() {
           <Route path="/my-tickets" element={
             <MainLayout>
               <MyTicketsPage />
+            </MainLayout>
+          } />
+          <Route path="/purchase-success" element={
+            <MainLayout>
+              <PurchaseSuccessPage />
             </MainLayout>
           } />
           <Route path="*" element={<Navigate to="/auth/login" />} />
