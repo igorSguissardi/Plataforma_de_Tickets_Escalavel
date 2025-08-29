@@ -1,3 +1,41 @@
+# Backend
+
+## Sprint 2
+
+O desenvolvimento do backend durante a Sprint 2 consistiu na criação de um novo microsserviço, o `tickets`, e na conexão com o banco de dados **DynamoDB**, para os microsserviços `events` e `auth`.
+
+O novo microsserviço é o responsável pelos ingressos dos eventos. Nele é feito o controle de quem possui os ingressos e se eles estão disponíveis ou não. O código foi desenvolvido na linguagem **Go** e está conectado a um banco de dados **PostgreSQL**, um banco relacional que, em casos de alta demanda, consegue gerenciar de forma eficiente a disponibilidade de cada ingresso. Esse banco foi criado dentro da instância **EC2**, ao invés de um **RDS**, com o objetivo de reduzir os custos. Essa abordagem garante que não haja **overbooking** e funciona de forma eficaz no backend.
+
+Os microsserviços já existentes sofreram uma única mudança na arquitetura: o banco de dados responsável por armazenar suas informações. Tanto o microsserviço de **auth** quanto o de **events** agora possuem uma conexão com o **DynamoDB**, o banco não relacional da AWS.  
+
+Os benefícios dessa abordagem dizem respeito a:  
+- **Escalabilidade automática**: o DynamoDB lida melhor com variações de tráfego sem necessidade de gerenciamento manual de recursos.  
+- **Baixa latência**: garante respostas rápidas mesmo em grande volume de requisições.  
+- **Alta disponibilidade**: por ser um serviço gerenciado pela AWS, já vem configurado com redundância e tolerância a falhas.  
+
+Após o desenvolvimento do novo microsserviço e das alterações nos antigos, os endpoints do backend foram [testados](#relatório-de-testes-microsserviços-auth-events-e-tickets) e, por fim, **deployados** utilizando o **Terraform**.  
+
+### O que é Terraform?  
+Terraform é uma ferramenta de **Infrastructure as Code (IaC)** que permite criar, configurar e versionar recursos de infraestrutura de forma automatizada. Com ele, toda a arquitetura na AWS pode ser descrita em arquivos de configuração, garantindo **reprodutibilidade**, **consistência** e **agilidade** nos processos de deploy.
+
+### Por que a arquitetura é eficaz?  
+A arquitetura adotada é eficaz pois combina:  
+- **Uso de banco relacional (PostgreSQL)** para controle rigoroso da integridade e consistência dos ingressos.  
+- **Uso de banco não relacional (DynamoDB)** para microsserviços que demandam maior escalabilidade e performance em consultas rápidas.  
+- **Automação com Terraform**, que permite manter a infraestrutura de forma organizada, versionada e facilmente replicável em diferentes ambientes.  
+Essa combinação garante **custo reduzido, escalabilidade e segurança**, além de diminuir riscos de falhas operacionais.
+
+Para melhor entendimento do plano de deploy e da arquitetura atual do projeto, durante a sprint foi desenvolvida também a **arquitetura inicial**, que pode ser encontrada na documentação do projeto ou [clicando aqui](arquitetura-inicial.md).
+
+Para um entendimento audiovisual de como as funções estão funcionando de forma prática, acesse o vídeo:  
+[Vídeo de demonstração](https://drive.google.com/file/d/1CUOTdCr3Ub8WwmeCgtK8ciE60keICihI/view?usp=sharing).
+
+---
+
+## Conclusão
+A Sprint 2 consolidou a base da arquitetura backend do projeto, trazendo um novo microsserviço dedicado ao controle de ingressos, além de aprimorar os microsserviços já existentes com a migração para o DynamoDB. O uso estratégico de diferentes bancos de dados, aliado à automação de deploy com Terraform, garante uma infraestrutura eficiente, escalável e preparada para suportar o crescimento do sistema. Dessa forma, o backend se torna mais robusto, confiável e otimizado para as próximas etapas de desenvolvimento.
+
+
 # Relatório de Testes. Microsserviços: auth, events e tickets
 
 ## Resumo
