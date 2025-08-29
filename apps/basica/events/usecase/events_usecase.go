@@ -59,25 +59,56 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 	}
 
 	created_event, id, err := eu.EventRepository.CreateEvent(new_event)
-
 	if err != nil {
-		fmt.Println(err)
 		return dto.EventResponseDTO{}, err
 	}
 
-	jsonData, _ := json.Marshal(created_event.Tickets)
+	type ticketPayload struct {
+		Sector   string  `json:"sector"`
+		Type     string  `json:"type"`
+		Price    float64 `json:"price"`
+		EventID  string  `json:"event_id"`
+		Quantity int     `json:"quantity"`
+	}
+
+	ticketsPayload := make([]ticketPayload, 0, len(new_event.Tickets))
+	for _, t := range new_event.Tickets {
+		ticketsPayload = append(ticketsPayload, ticketPayload{
+			Sector:   t.Sector,
+			Type:     t.Type,
+			Price:    t.Price,
+			EventID:  t.EventID,
+			Quantity: t.Quantity,
+		})
+	}
+
+	jsonData, err := json.Marshal(ticketsPayload)
+	if err != nil {
+		return dto.EventResponseDTO{}, err
+	}
+
 	envURL := os.Getenv("TICKETS_SERVICE_URL")
 	if envURL == "" {
-		envURL = "http://localhost:8001/tickets/createTickets"
+		envURL = "http://localhost:8001/createTickets"
 	}
-	req, _ := http.NewRequest("POST", envURL, bytes.NewBuffer(jsonData))
-
+	fmt.Println(ticketsPayload)
+	req, err := http.NewRequest("POST", envURL, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return dto.EventResponseDTO{}, err
+	}
 	req.Header.Set("Content-Type", "application/json")
-	client := &http.Client{}
-	resp, _ := client.Do(req)
-	fmt.Println(resp)
 
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return dto.EventResponseDTO{}, err
+	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		body, _ := io.ReadAll(resp.Body)
+		return dto.EventResponseDTO{}, fmt.Errorf("tickets service error: status %d: %s", resp.StatusCode, string(body))
+	}
 
 	eventResponse := dto.EventResponseDTO{
 		Id:          id,
@@ -93,7 +124,6 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 
 	return eventResponse, nil
 }
-
 // GetEventById busca um evento pelo seu ID.
 // Ele recupera o evento e, em seguida, busca os detalhes da localização e do organizador associados
 // para montar o DTO de resposta.
