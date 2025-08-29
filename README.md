@@ -180,6 +180,19 @@ Com isso, as imagens serão criadas e a aplicação poderá ser acessada pelas p
 * 0.1.0 - 14/08/2025
     * [sprint 1] MVP Inicial da Aplicação.
 
+## 🚀 Aplicação em Produção
+
+A aplicação PulseStage está disponível para acesso público através do seguinte link:
+
+🔗 **[Acesse a aplicação em produção](http://meu-projeto-dev-frontend-77dca42a.s3-website-us-east-1.amazonaws.com/)**
+
+### Recursos Disponíveis:
+- **Frontend**: Interface completa para usuários finais
+- **Autenticação**: Sistema de login e registro de usuários
+- **Eventos**: Visualização e compra de ingressos
+- **Fila Virtual**: Sistema inteligente de gerenciamento de filas
+- **Responsividade**: Compatível com desktop e mobile
+
 ## 📋 Licença/License
 
 <a href="https://github.com/Inteli-College/2025-2A-T11-CC07-G02">Plataforma de Alta Escalabilidade e Desempenho para Vendas de Ingressos</a> © 2025 by <a href="https://github.com/Inteli-College/2025-2A-T11-CC07-G02">INTELI, Guilherme Lopes de Carvalho, Henrique Gomes Pitol Barone, Igor Paço Sguissardi de Oliveira, Jonathan Teodoro Alves,  Lucas Magalhães Castro Rodrigues, Marco Ruas Sales Peixoto, Wildisley José de Souza Filho</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">

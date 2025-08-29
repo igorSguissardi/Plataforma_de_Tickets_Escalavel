@@ -1,3 +1,5 @@
+// Package controllers contém os controladores responsáveis por lidar com
+// as requisições HTTP e interagir com os casos de uso (usecases).
 package controllers
 
 import (
@@ -11,14 +13,31 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// TicketController é o controlador responsável por lidar com operações
+// relacionadas a Tickets, como criação, compra e consulta.
 type TicketController struct {
 	TicketUseCase usecase.TicketUseCase
 }
 
+// NewTicketController cria uma nova instância de TicketController.
+//
+// Parâmetros:
+//   - ticketUseCase: instância de TicketUseCase para aplicar regras de negócio.
+//
+// Retorno:
+//   - TicketController configurado.
 func NewTicketController(ticketUseCase usecase.TicketUseCase) TicketController {
 	return TicketController{TicketUseCase: ticketUseCase}
 }
 
+// CreateTickets cria múltiplos tickets a partir de um slice de DTOs recebidos via JSON.
+//
+// Request body esperado: []dto.TicketCreateDTO
+//
+// Responses:
+//   - 201: lista de tickets criados com sucesso.
+//   - 400: erro de binding no JSON.
+//   - 500: erro interno ao criar tickets.
 func (ec *TicketController) CreateTickets(c *gin.Context) {
 	var ticketDTO []dto.TicketCreateDTO
 
@@ -36,6 +55,15 @@ func (ec *TicketController) CreateTickets(c *gin.Context) {
 	c.JSON(http.StatusCreated, createdTickets)
 }
 
+// BuyTicket processa a compra de um ticket para um usuário.
+//
+// Request body esperado: dto.Order (contendo TicketTypeID e UserID)
+//
+// Responses:
+//   - 200: compra realizada com sucesso.
+//   - 400: erro de binding no JSON.
+//   - 404: nenhum ticket disponível para o tipo solicitado.
+//   - 500: erro interno ao processar a compra.
 func (ec *TicketController) BuyTicket(c *gin.Context) {
 	var order dto.Order
 	if err := c.ShouldBindJSON(&order); err != nil {
@@ -55,6 +83,14 @@ func (ec *TicketController) BuyTicket(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "compra realizada com sucesso"})
 }
 
+// GetTicketsByEventID retorna todos os tickets associados a um evento específico.
+//
+// Parâmetros de rota:
+//   - eventID: identificador do evento.
+//
+// Responses:
+//   - 200: lista de tickets do evento.
+//   - 500: erro interno ao buscar tickets.
 func (ec *TicketController) GetTicketsByEventID(c *gin.Context) {
 	eventID := c.Param("eventID")
 
@@ -66,7 +102,14 @@ func (ec *TicketController) GetTicketsByEventID(c *gin.Context) {
 	c.JSON(http.StatusOK, tickets)
 }
 
-// GetTicketTypesByEventID retorna os tipos de ticket (TicketTypeInfo) disponíveis para um evento
+// GetTicketTypesByEventID retorna os tipos de tickets disponíveis para um evento.
+//
+// Parâmetros de rota:
+//   - eventID: identificador do evento.
+//
+// Responses:
+//   - 200: lista de tipos de tickets (TicketTypeInfo).
+//   - 500: erro interno ao buscar os tipos.
 func (ec *TicketController) GetTicketTypesByEventID(c *gin.Context) {
 	eventID := c.Param("eventID")
 
@@ -78,7 +121,15 @@ func (ec *TicketController) GetTicketTypesByEventID(c *gin.Context) {
 	c.JSON(http.StatusOK, types)
 }
 
-// Função para buscar todos os tickets de um usuário
+// GetTicketsByUserID retorna todos os tickets de um usuário, incluindo informações
+// detalhadas do tipo de ticket.
+//
+// Parâmetros de rota:
+//   - userID: identificador do usuário.
+//
+// Responses:
+//   - 200: lista de tickets com informações de tipo.
+//   - 500: erro interno ao buscar tickets do usuário.
 func (ec *TicketController) GetTicketsByUserID(c *gin.Context) {
 	userID := c.Param("userID")
 	tickets, err := ec.TicketUseCase.GetTicketsByUserID(userID)
@@ -87,7 +138,6 @@ func (ec *TicketController) GetTicketsByUserID(c *gin.Context) {
 		return
 	}
 
-	// build response DTOs: include ticket id and ticket type info
 	resp := make([]dto.TicketWithTypeDTO, 0, len(tickets))
 	for _, t := range tickets {
 		resp = append(resp, dto.TicketWithTypeDTO{
@@ -106,12 +156,19 @@ func (ec *TicketController) GetTicketsByUserID(c *gin.Context) {
 	c.JSON(http.StatusOK, resp)
 }
 
-// Função para buscar um ticket por ID
+// GetTicketByID retorna um ticket específico a partir do seu ID.
+//
+// Parâmetros de rota:
+//   - id: identificador único do ticket.
+//
+// Responses:
+//   - 202: ticket encontrado com sucesso.
+//   - 400: ID inválido.
+//   - 500: erro interno ao buscar o ticket.
 func (ec *TicketController) GetTicketByID(c *gin.Context) {
 	idParam := c.Param("id")
 
 	id, err := strconv.ParseUint(idParam, 10, 32)
-
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
 		return
