@@ -48,9 +48,9 @@ export function Login() {
   }
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden bg-background">
+    <section className="relative min-h-screen w-full max-w-full overflow-hidden bg-background">
       {/* Mobile */}
-      <div className="lg:hidden flex min-h-screen py-8 px-4">
+      <div className="lg:hidden flex min-h-screen py-8 px-4 w-full max-w-full overflow-x-hidden">
         <div className="w-full flex items-center justify-center">
           <div className="w-full max-w-sm animate-fade-in">
             <Card className="w-full shadow-lg border border-border/50 bg-card hover:shadow-xl transition-all duration-300">
@@ -142,7 +142,7 @@ export function Login() {
       </div>
 
       {/* Desktop */}
-      <div className="hidden lg:grid lg:grid-cols-2 lg:min-h-screen">
+      <div className="hidden lg:grid lg:grid-cols-2 lg:min-h-screen w-full max-w-full overflow-x-hidden">
         {/* Coluna esquerda - painel informativo */}
         <div className="relative flex items-center justify-center p-8 bg-gradient-to-br from-primary/95 via-primary to-primary/90 overflow-hidden">
           {/* Background Pattern */}
