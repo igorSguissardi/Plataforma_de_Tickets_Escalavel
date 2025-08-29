@@ -252,9 +252,8 @@ npm run build && aws s3 sync dist/ s3://pulsestage-frontend-prod --delete
 
 ### 7.3. Link do Vídeo
 
-🎥 **[Clique aqui para assistir ao vídeo demonstrativo](./assets/frontend/VideoTestePulseStage.webm)**
 
-🎥 Backup link: https://drive.google.com/file/d/1CUOTdCr3Ub8WwmeCgtK8ciE60keICihI/view?usp=sharing
+🎥 link: https://drive.google.com/file/d/1CUOTdCr3Ub8WwmeCgtK8ciE60keICihI/view?usp=sharing
 
 ## 8. Conclusão
 
