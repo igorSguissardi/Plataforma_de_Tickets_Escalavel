@@ -36,7 +36,7 @@ function HorizontalEventCard({ event }: { event: Event }) {
           </div>
         </div>
         <Button asChild size="sm" className="h-9 text-xs w-full bg-primary hover:bg-primary/90 rounded-full">
-          <Link to={`/events/${event.ID}`}>Confira</Link>
+          <Link to={`/events/${event.Id}`}>Confira</Link>
         </Button>
       </div>
     </div>
@@ -168,7 +168,7 @@ export function EventsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
-              {filtered.map((ev: Event) => <HorizontalEventCard key={ev.ID} event={ev} />)}
+              {filtered.map((ev: Event) => <HorizontalEventCard key={ev.Id} event={ev} />)}
             </div>
           )}
         </section>

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { fetchEvents } from '@/api/events'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -6,13 +7,13 @@ import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState, useCallback } from 'react'
 
 interface Event {
-  id: string
-  title: string
-  description: string
-  date: string
-  location: string
-  price: number
-  image?: string
+  Id: string
+  Name: string
+  Description: string
+  Event_Date: string
+  Location: { Name: string }
+  Image_URL?: string
+  Genre?: string
 }
 
 function EventCard({ event }: { event: Event }) {
@@ -22,35 +23,18 @@ function EventCard({ event }: { event: Event }) {
         Imagem
       </div>
       <div className="space-y-2">
-        <h3 className="font-semibold text-base sm:text-lg line-clamp-2 group-hover:text-primary transition-colors">{event.title}</h3>
-        <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
+        <h3 className="font-semibold text-base sm:text-lg line-clamp-2 group-hover:text-primary transition-colors">{event.Name}</h3>
+        <p className="text-muted-foreground text-sm line-clamp-2">{event.Description}</p>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-          <span className="text-xs sm:text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('pt-BR')}</span>
-          <span className="font-semibold text-sm sm:text-base text-primary">R$ {event.price.toFixed(2)}</span>
+          <span className="text-xs sm:text-sm text-muted-foreground">{new Date(event.Event_Date).toLocaleDateString('pt-BR')}</span>
+          {/* Adapte para mostrar preço se disponível */}
         </div>
       </div>
       <Button asChild className="w-full group-hover:bg-primary group-hover:text-primary-foreground" size="sm" variant="outline">
-        <Link to={`/events/${event.id}`}>Ver Detalhes</Link>
+        <Link to={`/events/${event.Id}`}>Ver Detalhes</Link>
       </Button>
     </div>
   )
-}
-
-const MOCK_EVENTS: Event[] = [
-  { id: '1', title: 'Festival de Música', description: 'Um incrível festival com os melhores artistas', date: '2025-09-15', location: 'São Paulo', price: 150 },
-  { id: '2', title: 'Show de Rock', description: 'Noite épica de rock nacional', date: '2025-08-20', location: 'Rio de Janeiro', price: 80 },
-  { id: '3', title: 'Teatro Musical', description: 'Espetáculo teatral emocionante', date: '2025-10-05', location: 'Belo Horizonte', price: 120 },
-  { id: '4', title: 'Stand Up Comedy Night', description: 'Risos garantidos com grandes nomes', date: '2025-08-28', location: 'Curitiba', price: 60 },
-  { id: '5', title: 'Corrida Noturna', description: 'Evento esportivo com experiência iluminada', date: '2025-09-02', location: 'Brasília', price: 90 },
-  { id: '6', title: 'Festival Eletrônico', description: 'Line-up internacional e nacionais consagrados', date: '2025-11-11', location: 'Florianópolis', price: 210 },
-  { id: '7', title: 'Orquestra Sinfônica', description: 'Concerto clássico inesquecível', date: '2025-09-30', location: 'Porto Alegre', price: 130 },
-  { id: '8', title: 'Feira Gastronômica', description: 'Sabores do Brasil em um só lugar', date: '2025-08-25', location: 'Recife', price: 40 },
-]
-
-async function fetchEvents(): Promise<Event[]> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(MOCK_EVENTS), 800)
-  })
 }
 
 export function HomePage() {
@@ -150,7 +134,7 @@ export function HomePage() {
                 </div>
               )}
               {!isLoading && heroSlides.map(ev => (
-                <div key={ev.id} className="w-full flex-shrink-0 relative">
+                <div key={ev.Id} className="w-full flex-shrink-0 relative">
                   <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/20 to-background/80" />
                   <div className="absolute inset-0 flex flex-col md:flex-row items-end md:items-center justify-start md:justify-between p-6 md:p-10 gap-6">
                     <div className="max-w-xl space-y-4 md:space-y-6">
@@ -158,17 +142,16 @@ export function HomePage() {
                         Lançamento
                       </div>
                       <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-                        {ev.title}
+                        {ev.Name}
                       </h2>
-                      <p className="hidden sm:block text-sm md:text-base text-muted-foreground line-clamp-3">{ev.description}</p>
+                      <p className="hidden sm:block text-sm md:text-base text-muted-foreground line-clamp-3">{ev.Description}</p>
                       <div className="flex flex-wrap gap-4 text-xs md:text-sm text-muted-foreground/90">
-                        <span>{new Date(ev.date).toLocaleDateString('pt-BR')}</span>
-                        <span>• {ev.location}</span>
-                        <span>• A partir de R$ {ev.price.toFixed(2)}</span>
+                        <span>{new Date(ev.Event_Date).toLocaleDateString('pt-BR')}</span>
+                        <span>• {ev.Location?.Name}</span>
                       </div>
                       <div className="flex gap-3 pt-2">
                         <Button asChild size="lg" className="rounded-full px-8">
-                          <Link to={`/evento/${ev.id}`}>Ver ingressos</Link>
+                          <Link to={`/events/${ev.Id}`}>Ver ingressos</Link>
                         </Button>
                         <Button asChild variant="outline" size="lg" className="rounded-full px-8">
                           <Link to="/events">Mais eventos</Link>
@@ -264,7 +247,7 @@ export function HomePage() {
               >
                 {events.map((event, idx) => (
                   <div 
-                    key={event.id} 
+                    key={event.Id} 
                     className="snap-start min-w-[250px] sm:min-w-[300px] max-w-[320px] animate-fade-in"
                     style={{ animationDelay: `${idx * 100}ms` }}
                   >

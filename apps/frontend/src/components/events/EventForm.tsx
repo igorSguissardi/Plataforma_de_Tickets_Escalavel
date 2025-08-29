@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createEvent, type EventCreationDTO } from "@/api/events";
+import { createEvent, type EventCreationDTO, type TicketTypeDTO } from "@/api/events";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Sparkles } from "lucide-react";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { TicketForm } from "./TicketForm";
 
 const GENRE_OPTIONS = [
   "Cinema","Música","Teatro","Artes Visuais","Literatura","Tecnologia","Educação","Esportes","Gastronomia","Negócios","Saúde","Bem-estar"
@@ -20,23 +21,30 @@ const GENRE_OPTIONS = [
 
 export function EventForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [tickets, setTickets] = useState<TicketTypeDTO[]>([]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm<EventCreationDTO>({
+  const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm<EventCreationDTO>({
     defaultValues: {
       Name: '',Description: '',Event_Date: '',Image_URL: '',Genre: '',
       Location: { Name: '', Address_street: '', Address_city: '', Address_state: '', Address_zipcode: '', Phone: '' },
-      Organizer: { Name: '', Contact_Email: '', Contact_Phone: '' }
+      Organizer: { Name: '', Contact_Email: '', Contact_Phone: '' },
+      Tickets: []
     }
   });
+
   const mutation = useMutation({
     mutationFn: createEvent,
     onMutate: () => setIsSubmitting(true),
-    onSuccess: () => {
-      toast.success("Evento criado com sucesso!", { description: "Seu evento foi criado e está pronto." });
-      // Invalida lista de eventos para atualizar imediatamente
-      queryClient.invalidateQueries({ queryKey: ['events'] });
-      reset(); navigate("/");
+    onSuccess: (data) => {
+      if (data && data.Id) {
+        toast.success("Evento criado com sucesso!", { description: "Seu evento foi criado e está pronto." });
+        queryClient.invalidateQueries({ queryKey: ['events'] });
+        reset();
+        navigate("/");
+      } else {
+        toast.error("Erro ao criar evento.", { description: "O backend não retornou o evento criado. Verifique os dados ou tente novamente." });
+      }
     },
     onError: (error: unknown) => {
       let description = "Tente novamente mais tarde.";
@@ -44,6 +52,7 @@ export function EventForm() {
         const data: any = error.response?.data;
         if (data?.errors && Array.isArray(data.errors)) description = data.errors.join(" | ");
         else if (data?.error) description = data.error;
+        else if (typeof data === 'string') description = data;
       }
       console.error("Erro ao criar evento:", error);
       toast.error("Erro ao criar evento.", { description });
@@ -53,9 +62,23 @@ export function EventForm() {
 
   const onSubmit = (data: EventCreationDTO) => {
     const formattedData = { ...data, Event_Date: new Date(data.Event_Date).toISOString() };
+    console.log('Payload enviado para criação de evento:', formattedData);
     if (process.env.NODE_ENV === 'development' && !import.meta.env.VITE_API_READY) {
       setTimeout(() => { toast.success("Evento criado (simulação)"); reset(); navigate("/"); }, 800); return; }
     mutation.mutate(formattedData);
+  };
+
+  // Adiciona ticket ao array
+  const addTicket = (ticket: TicketTypeDTO) => {
+    setTickets(prev => [...prev, ticket]);
+    setValue('Tickets', [...tickets, ticket], { shouldValidate: true });
+  };
+
+  // Remove ticket
+  const removeTicket = (index: number) => {
+    const newTickets = tickets.filter((_, i) => i !== index);
+    setTickets(newTickets);
+    setValue('Tickets', newTickets, { shouldValidate: true });
   };
 
   return (
@@ -173,14 +196,37 @@ export function EventForm() {
             </div>
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col sm:flex-row justify-end gap-3 p-5 sm:p-6">
-          <Button type="button" variant="outline" onClick={() => reset()} disabled={isSubmitting} className="w-full sm:w-auto">Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-            <Sparkles className="h-4 w-4" />
-            {isSubmitting ? "Criando..." : "Criar Evento"}
-          </Button>
-        </CardFooter>
       </Card>
+
+      {/* Seção: Tipos de Ingresso */}
+      <Card className="bg-card border-border">
+        <CardHeader className="p-5 sm:p-6 border-b border-border/50">
+          <CardTitle className="text-lg sm:text-xl">Tipos de Ingresso</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Adicione os tipos de ingresso do evento</CardDescription>
+        </CardHeader>
+        <CardContent className="p-5 sm:p-6 space-y-6">
+          <TicketForm onAdd={addTicket} />
+          <div className="space-y-2">
+            {tickets.length === 0 && <p className="text-muted-foreground text-sm">Nenhum ingresso adicionado.</p>}
+            {tickets.map((ticket, idx) => (
+              <div key={idx} className="flex gap-4 items-center border rounded p-2">
+                <div className="flex-1 text-sm">
+                  <span className="font-medium">Setor:</span> {ticket.Sector} | <span className="font-medium">Tipo:</span> {ticket.Type} | <span className="font-medium">Preço:</span> R$ {ticket.Price} | <span className="font-medium">Qtd:</span> {ticket.Quantity}
+                </div>
+                <Button type="button" variant="destructive" size="sm" onClick={() => removeTicket(idx)}>Remover</Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <CardFooter className="flex flex-col sm:flex-row justify-end gap-3 p-5 sm:p-6">
+        <Button type="button" variant="outline" onClick={() => reset()} disabled={isSubmitting} className="w-full sm:w-auto">Cancelar</Button>
+        <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+          <Sparkles className="h-4 w-4" />
+          {isSubmitting ? "Criando..." : "Criar Evento"}
+        </Button>
+      </CardFooter>
     </form>
   );
 }

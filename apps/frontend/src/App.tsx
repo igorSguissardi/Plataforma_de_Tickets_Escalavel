@@ -11,6 +11,8 @@ import { TicketsPage } from './pages/buy/TicketsPage'
 import { MyTicketsPage } from './pages/buy/MyTicketsPage'
 import { SiteHeader } from './components/shared/SiteHeader'
 import { SiteFooter } from './components/shared/SiteFooter';
+import { CartPage } from './pages/cart/CartPage';
+import { CartProvider } from './contexts/CartContext'
 
 // Layout com Navbar para páginas que não são de autenticação
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
@@ -29,12 +31,21 @@ function App() {
   return (
     <div className="w-full max-w-full overflow-x-hidden min-h-screen">
       <AuthProvider>
+       <CartProvider>
        <BrowserRouter>
        <Routes>
           {/* Rotas de autenticação sem o header */}
-          <Route path="/auth/login" element={<Login />} />
-          <Route path="/auth/register" element={<Register />} />
-          <Route path="/cadastro" element={<Navigate to="/auth/register" />} />
+          <Route path="/auth/login" element={
+            <MainLayout>
+              <Login />
+            </MainLayout>
+            } />
+          <Route path="/auth/register" element={
+            <MainLayout>
+              <Register />
+            </MainLayout>
+          } />
+          
           
           {/* Rotas principais com o header */}
           <Route path="/home" element={
@@ -49,10 +60,7 @@ function App() {
           } />
           <Route path="/cart" element={
             <MainLayout>
-              <div className="container mx-auto py-10">
-                <h1 className="text-3xl font-bold mb-6">Meu Carrinho</h1>
-                <p className="text-muted-foreground">Seu carrinho está vazio.</p>
-              </div>
+              <CartPage />
             </MainLayout>
           } />
           <Route path="/create-event" element={
@@ -84,6 +92,7 @@ function App() {
           <Route path="*" element={<Navigate to="/auth/login" />} />
         </Routes>
       </BrowserRouter>
+       </CartProvider>
       </AuthProvider>
     </div>
   )

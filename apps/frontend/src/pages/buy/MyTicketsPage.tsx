@@ -1,24 +1,35 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-
-// Mock de ingressos comprados
-const myTickets = [
-  {
-    id: 'abc123',
-    eventName: 'Taylor Swift | The Eras Tour',
-    ticketName: 'Pista Premium',
-    qrCodeUrl: '/qrcode/abc123'
-  },
-  {
-    id: 'def456',
-    eventName: 'Show de Rock Nacional',
-    ticketName: 'Cadeira Superior',
-    qrCodeUrl: '/qrcode/def456'
-  }
-]
+import { useEffect, useState } from 'react'
+import { fetchTicketsByUser } from '@/api/tickets'
+import { useAuth } from '@/contexts/AuthContext'
 
 export function MyTicketsPage() {
+  const [myTickets, setMyTickets] = useState<any[]>([])
+  const { user, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      navigate('/auth/login')
+      return
+    }
+    async function loadMyTickets() {
+      try {
+        if (!user) {
+          setMyTickets([])
+          return
+        }
+        const tickets = await fetchTicketsByUser(user.id)
+        setMyTickets(tickets)
+      } catch (error) {
+        setMyTickets([])
+      }
+    }
+    loadMyTickets()
+  }, [isAuthenticated, user, navigate])
+
   return (
     <div className="min-h-screen bg-background w-full px-0 sm:px-4 lg:px-12 py-6 sm:py-10">
       <div className="max-w-3xl mx-auto space-y-8">
@@ -31,17 +42,17 @@ export function MyTicketsPage() {
           </Card>
         ) : (
           myTickets.map(ticket => (
-            <Card key={ticket.id} className="border-border">
+            <Card key={ticket.ticket_id} className="border-border">
               <CardHeader>
-                <CardTitle>{ticket.ticketName}</CardTitle>
+                <CardTitle>{ticket.ticket_type.type} - Setor {ticket.ticket_type.sector}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <div className="font-medium text-foreground">{ticket.eventName}</div>
+                  <div className="font-medium text-foreground">Preço: R$ {ticket.ticket_type.price}</div>
+                  <div className="text-muted-foreground text-sm">Status: {ticket.ticket_type.status}</div>
+                  <div className="text-muted-foreground text-sm">ID: {ticket.ticket_id}</div>
                 </div>
-                <Button asChild variant="outline" className="w-full sm:w-auto">
-                  <Link to={ticket.qrCodeUrl}>Ver QR Code</Link>
-                </Button>
+                {/* Se houver QR code, exiba aqui. Exemplo: <Link to={ticket.qrCodeUrl}>Ver QR Code</Link> */}
               </CardContent>
             </Card>
           ))
