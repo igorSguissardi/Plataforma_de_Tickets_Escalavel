@@ -14,19 +14,26 @@ import type { AuthContextType } from '@/types/auth';
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    const stored = localStorage.getItem('auth_user')
+    return stored ? JSON.parse(stored) : null
+  });
   const queryClient = useQueryClient();
 
-  // isLoadingAuthCheck vai controlar o estado de "carregando" inicial
   const { isLoading: isLoadingAuthCheck } = useQuery({
     queryKey: ['authCheck'],
     queryFn: async () => {
       try {
+        const token = localStorage.getItem('auth_token')
+        if (!token) throw new Error('No token')
         const userData = await checkAuth();
         setUser(userData);
         return userData;
       } catch (error) {
         setUser(null);
+        localStorage.removeItem('auth_user');
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_token_type');
         return null;
       }
     },
@@ -53,15 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       setUser(userData);
       queryClient.setQueryData(['authCheck'], userData);
-      // Persist minimal session (opcional: cookies já estão setados)
       localStorage.setItem('auth_user', JSON.stringify(userData));
+      localStorage.setItem('auth_token', data.access_token);
+      localStorage.setItem('auth_token_type', data.token_type);
     },
   });
   
   const { mutateAsync: registerMutation } = useMutation({
     mutationFn: registerApi,
     onSuccess: (_data, variables) => {
-      // Após registrar, opcionalmente realizar login automático
       if (variables.email && (variables as any).password) {
         loginMutation({ email: variables.email, password: (variables as any).password });
       }
@@ -78,8 +85,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('auth_user');
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_token_type');
     logoutMutation();
-    // Limpa os dados do usuário do cache sem limpar tudo
     queryClient.setQueryData(['authCheck'], null);
   };
 
@@ -95,7 +103,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Estado de autenticação derivado do objeto 'user'
   const isAuthenticated = !!user;
 
   const value: AuthContextType = {
@@ -104,11 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: loginMutation,
     register: registerMutation,
     logout,
-    isLoading: isLoadingAuthCheck, // O carregamento só acontece na verificação inicial
+    isLoading: isLoadingAuthCheck,
     refreshUser,
   } as any;
 
-  // Mostra "Carregando" apenas na primeira vez que o app abre
   if (isLoadingAuthCheck) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -126,7 +132,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// O custom hook useAuth permanece o mesmo
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
