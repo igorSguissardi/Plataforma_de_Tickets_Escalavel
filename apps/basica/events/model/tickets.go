@@ -5,5 +5,5 @@ type Tickets struct {
 	Type     string  `validate:"required"`
 	Price    float64 `validate:"required,gt=0"`
 	Quantity int     `validate:"required,gt=0"`
-	EventID  string  `validate:"required"`
+	EventID  string  
 }

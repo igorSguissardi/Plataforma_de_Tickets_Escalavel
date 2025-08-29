@@ -3,7 +3,6 @@ package main
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
-	"events/middlewares"
 	"events/repository"
 	"events/usecase"
 
@@ -47,7 +46,6 @@ func main() {
 	EventRepository := repository.NewEventRepository(dynamoClient)
 	EventUsecase := usecase.NewEventUsecase(EventRepository)
 	EventController := controller.NewEventController(EventUsecase)
-	server.Use(middlewares.AuthenticationMiddleware)
 	server.POST("/upload", EventController.UploadFile)
 	server.DELETE("/events/:id", EventController.DeleteEvent)
 	server.GET("/events", EventController.ListAllEvent)
