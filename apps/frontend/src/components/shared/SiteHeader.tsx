@@ -1,9 +1,6 @@
-// src/components/shared/SiteHeader.tsx
-
 import { Link } from 'react-router-dom'
-import { ShoppingCart, Ticket } from 'lucide-react'
+import { Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -38,35 +35,35 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md shadow-sm">
       <div className="w-full px-4 sm:px-8 lg:px-16 h-16 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 transition-opacity">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+        <Link to="/" className="inline-flex items-center gap-2 font-bold text-xl tracking-tight hover:opacity-90 hover:scale-105 transition-all duration-200">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm hover:shadow-md transition-shadow">
             <Ticket className="h-4 w-4" />
           </span>
           <span className="text-foreground">Pulse Stage</span>
         </Link>
 
-        <nav className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60">
+        <nav className="flex items-center gap-1">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/">Home</Link>
           </Button>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/events">Eventos</Link>
           </Button>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/create-event">Criar Evento</Link>
           </Button>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
+          <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/my-tickets">Meus Ingressos</Link>
           </Button>
 
           {!user ? (
             <>
-              <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-muted/60 hover:text-primary">
+              <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200 ml-2">
                 <Link to="/auth/login">Entrar</Link>
               </Button>
               <Button
                 asChild
-                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-sm"
+                className="bg-primary hover:bg-primary/90 hover:scale-105 text-primary-foreground rounded-lg shadow-sm transition-all duration-200"
               >
                 <Link to="/auth/register">Criar conta</Link>
               </Button>
@@ -76,27 +73,27 @@ export function SiteHeader() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="flex items-center gap-2 bg-card border-border/50 hover:bg-muted/60"
+                  className="flex items-center gap-2 bg-card border-border/50 hover:bg-primary/10 hover:border-primary/30 hover:text-foreground transition-all duration-200 ml-2"
                 >
-                  <Avatar className="h-6 w-6 ring-2 ring-primary/10">
+                  <Avatar className="h-6 w-6 ring-2 ring-primary/20">
                     <AvatarFallback className="text-xs bg-primary text-primary-foreground">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="hidden sm:inline-block max-w-[160px] truncate">{user.email}</span>
+                  <span className="hidden sm:inline-block max-w-[160px] truncate text-foreground">{user.email}</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-card border-border/50 shadow-md">
-                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer">
+              <DropdownMenuContent align="end" className="bg-card border-border/50 shadow-lg min-w-48">
+                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer transition-colors">
                   <Link to="/events">Todos os Eventos</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer">
+                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer transition-colors">
                   <Link to="/create-event">Criar Evento</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer">
+                <DropdownMenuItem asChild className="hover:bg-primary/10 hover:text-primary cursor-pointer transition-colors">
                   <Link to="/cart">Meu carrinho</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer hover:bg-destructive/10 hover:text-destructive">
+                <DropdownMenuItem onClick={logout} className="text-destructive cursor-pointer hover:bg-destructive/10 hover:text-destructive transition-colors">
                   Sair
                 </DropdownMenuItem>
               </DropdownMenuContent>

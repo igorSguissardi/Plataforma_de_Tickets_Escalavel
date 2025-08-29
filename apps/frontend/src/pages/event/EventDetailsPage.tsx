@@ -1,17 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { 
-  Calendar, 
-  MapPin, 
-  Clock, 
-  Users, 
-  Star, 
-  Heart, 
-  Share2, 
-  Ticket, 
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  Users,
+  Star,
+  Ticket,
   Shield,
   AlertCircle,
-  ChevronRight
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -60,7 +57,6 @@ export function EventDetailsPage() {
   const [event, setEvent] = useState<Event | null>(null)
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [isFavorited, setIsFavorited] = useState(false)
   const [selectedTicket, setSelectedTicket] = useState<string | null>(null)
 
   // Simular dados do evento (em produção, viria da API)
@@ -149,11 +145,11 @@ export function EventDetailsPage() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('pt-BR', { 
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
+    return date.toLocaleDateString('pt-BR', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
     })
   }
 
@@ -311,7 +307,7 @@ export function EventDetailsPage() {
                   <div className="text-2xl font-bold text-foreground">{formatPrice(event.price.min)} - {formatPrice(event.price.max)}</div>
                   <p className="text-sm text-muted-foreground">{event.ticketsRemaining.toLocaleString('pt-BR')} ingressos restantes</p>
                 </div>
-                
+
                 <Button onClick={handleBuyTickets} className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90" size="lg">
                   <Ticket className="h-5 w-5 mr-2" />
                   {event.isHighDemand ? 'Entrar na Fila' : 'Comprar Ingressos'}

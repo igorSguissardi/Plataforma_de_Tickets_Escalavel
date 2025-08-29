@@ -5,7 +5,6 @@ import { Search, ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState, useCallback } from 'react'
 
-// Temporary event interface
 interface Event {
   id: string
   title: string
@@ -16,60 +15,75 @@ interface Event {
   image?: string
 }
 
-// Cartão sem gradientes
 function EventCard({ event }: { event: Event }) {
   return (
-    <div className="border border-border rounded-lg p-4 sm:p-6 space-y-4 hover:shadow-md transition-shadow bg-card">
-      <div className="h-40 sm:h-48 rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground">
+    <div className="group border border-border rounded-lg p-4 sm:p-6 space-y-4 hover:shadow-lg hover:border-primary/20 transition-all duration-300 bg-card cursor-pointer">
+      <div className="h-40 sm:h-48 rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground group-hover:bg-muted/80 transition-colors">
         Imagem
       </div>
       <div className="space-y-2">
-        <h3 className="font-semibold text-base sm:text-lg line-clamp-2">{event.title}</h3>
+        <h3 className="font-semibold text-base sm:text-lg line-clamp-2 group-hover:text-primary transition-colors">{event.title}</h3>
         <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
           <span className="text-xs sm:text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('pt-BR')}</span>
-          <span className="font-semibold text-sm sm:text-base">R$ {event.price.toFixed(2)}</span>
+          <span className="font-semibold text-sm sm:text-base text-primary">R$ {event.price.toFixed(2)}</span>
         </div>
       </div>
-      <Button asChild className="w-full" size="sm">
+      <Button asChild className="w-full group-hover:bg-primary group-hover:text-primary-foreground" size="sm" variant="outline">
         <Link to={`/events/${event.id}`}>Ver Detalhes</Link>
       </Button>
     </div>
   )
 }
 
-// Temporary fetch function
+const MOCK_EVENTS: Event[] = [
+  { id: '1', title: 'Festival de Música', description: 'Um incrível festival com os melhores artistas', date: '2025-09-15', location: 'São Paulo', price: 150 },
+  { id: '2', title: 'Show de Rock', description: 'Noite épica de rock nacional', date: '2025-08-20', location: 'Rio de Janeiro', price: 80 },
+  { id: '3', title: 'Teatro Musical', description: 'Espetáculo teatral emocionante', date: '2025-10-05', location: 'Belo Horizonte', price: 120 },
+  { id: '4', title: 'Stand Up Comedy Night', description: 'Risos garantidos com grandes nomes', date: '2025-08-28', location: 'Curitiba', price: 60 },
+  { id: '5', title: 'Corrida Noturna', description: 'Evento esportivo com experiência iluminada', date: '2025-09-02', location: 'Brasília', price: 90 },
+  { id: '6', title: 'Festival Eletrônico', description: 'Line-up internacional e nacionais consagrados', date: '2025-11-11', location: 'Florianópolis', price: 210 },
+  { id: '7', title: 'Orquestra Sinfônica', description: 'Concerto clássico inesquecível', date: '2025-09-30', location: 'Porto Alegre', price: 130 },
+  { id: '8', title: 'Feira Gastronômica', description: 'Sabores do Brasil em um só lugar', date: '2025-08-25', location: 'Recife', price: 40 },
+]
+
 async function fetchEvents(): Promise<Event[]> {
   return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        { id: '1', title: 'Festival de Música', description: 'Um incrível festival com os melhores artistas', date: '2025-09-15', location: 'São Paulo', price: 150 },
-        { id: '2', title: 'Show de Rock', description: 'Noite épica de rock nacional', date: '2025-08-20', location: 'Rio de Janeiro', price: 80 },
-        { id: '3', title: 'Teatro Musical', description: 'Espetáculo teatral emocionante', date: '2025-10-05', location: 'Belo Horizonte', price: 120 },
-        { id: '4', title: 'Stand Up Comedy Night', description: 'Risos garantidos com grandes nomes', date: '2025-08-28', location: 'Curitiba', price: 60 },
-        { id: '5', title: 'Corrida Noturna', description: 'Evento esportivo com experiência iluminada', date: '2025-09-02', location: 'Brasília', price: 90 },
-        { id: '6', title: 'Festival Eletrônico', description: 'Line-up internacional e nacionais consagrados', date: '2025-11-11', location: 'Florianópolis', price: 210 },
-        { id: '7', title: 'Orquestra Sinfônica', description: 'Concerto clássico inesquecível', date: '2025-09-30', location: 'Porto Alegre', price: 130 },
-        { id: '8', title: 'Feira Gastronômica', description: 'Sabores do Brasil em um só lugar', date: '2025-08-25', location: 'Recife', price: 40 },
-      ])
-    }, 800)
+    setTimeout(() => resolve(MOCK_EVENTS), 800)
   })
 }
 
 export function HomePage() {
   const { data: events, isLoading } = useQuery({ queryKey: ['events'], queryFn: fetchEvents })
+  
+  // Hero carousel state
   const heroSlides = (events || []).slice(0, 3)
   const [index, setIndex] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
   const intervalRef = useRef<number | null>(null)
 
+  // Search and filters state
+  const [search, setSearch] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('all')
+
+  // Secondary carousel refs
+  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const scrollAmount = 320
+
+  // Hero carousel handlers
   const next = useCallback(() => {
     setIndex(i => (heroSlides.length === 0 ? 0 : (i + 1) % heroSlides.length))
   }, [heroSlides.length])
+
   const prev = useCallback(() => {
     setIndex(i => (heroSlides.length === 0 ? 0 : (i - 1 + heroSlides.length) % heroSlides.length))
   }, [heroSlides.length])
 
+  // Secondary carousel handlers
+  const scrollLeft = () => scrollRef.current?.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
+  const scrollRight = () => scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+
+  // Auto-play effect
   useEffect(() => {
     if (!autoPlay || heroSlides.length <= 1) return
     intervalRef.current = window.setInterval(next, 5000)
@@ -82,15 +96,6 @@ export function HomePage() {
     { id: 'comedy', label: 'Stand Up Comedy' },
     { id: 'music', label: 'Festas e Shows' },
   ]
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [search, setSearch] = useState('')
-  // Filtros ainda não aplicam logicamente (placeholder)
-
-  // Carrossel de "próximos" (secundário) mantém estrutura existente -> reutilizar duplicatedEvents
-  const scrollRef = useRef<HTMLDivElement | null>(null)
-  const scrollAmount = 320 // px
-  const scrollLeft = () => scrollRef.current?.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
-  const scrollRight = () => scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' })
 
   return (
     <div className="min-h-screen">
@@ -104,9 +109,10 @@ export function HomePage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar artistas, eventos ou cidades"
-                className="flex-1 bg-transparent focus:outline-none text-sm md:text-base"
+                className="flex-1 bg-transparent focus:outline-none text-sm md:text-base placeholder:text-muted-foreground/60"
+                onKeyDown={(e) => e.key === 'Enter' && console.log('Pesquisar:', search)}
               />
-              <Button size="sm" className="rounded-full px-6">Pesquisar</Button>
+              <Button size="sm" className="rounded-full px-6 hover:scale-105 transition-transform">Pesquisar</Button>
             </div>
             {/* <div className="flex flex-wrap justify-center gap-2 md:gap-3">
               {categories.map(cat => (
@@ -179,10 +185,18 @@ export function HomePage() {
             {/* Nav Arrows */}
             {heroSlides.length > 1 && (
               <>
-                <button onClick={prev} aria-label="Anterior" className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background shadow">
+                <button 
+                  onClick={prev} 
+                  aria-label="Anterior" 
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background hover:scale-110 shadow transition-all duration-200"
+                >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button onClick={next} aria-label="Próximo" className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background shadow">
+                <button 
+                  onClick={next} 
+                  aria-label="Próximo" 
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background hover:scale-110 shadow transition-all duration-200"
+                >
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </>
@@ -194,7 +208,7 @@ export function HomePage() {
                   <button
                     key={i}
                     onClick={() => setIndex(i)}
-                    className={`h-2 w-2 rounded-full transition-all ${i === index ? 'bg-primary w-4' : 'bg-muted-foreground/30 hover:bg-muted-foreground/60'}`}
+                    className={`h-2 w-2 rounded-full transition-all duration-300 hover:scale-125 ${i === index ? 'bg-primary w-4' : 'bg-muted-foreground/30 hover:bg-muted-foreground/60'}`}
                     aria-label={`Ir para slide ${i + 1}`}
                   />
                 ))}
@@ -231,14 +245,14 @@ export function HomePage() {
                   <button
                     onClick={scrollLeft}
                     aria-label="Anterior"
-                    className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background shadow z-20"
+                    className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background hover:scale-110 shadow z-20 transition-all duration-200"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     onClick={scrollRight}
                     aria-label="Próximo"
-                    className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background shadow z-20"
+                    className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background hover:scale-110 shadow z-20 transition-all duration-200"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -246,10 +260,14 @@ export function HomePage() {
               )}
               <div
                 ref={scrollRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none py-2 px-1 md:px-4"
+                className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none py-2 px-1 md:px-4 scroll-smooth"
               >
-                {events.map((event) => (
-                  <div key={event.id} className="snap-start min-w-[250px] sm:min-w-[300px] max-w-[320px]">
+                {events.map((event, idx) => (
+                  <div 
+                    key={event.id} 
+                    className="snap-start min-w-[250px] sm:min-w-[300px] max-w-[320px] animate-fade-in"
+                    style={{ animationDelay: `${idx * 100}ms` }}
+                  >
                     <EventCard event={event} />
                   </div>
                 ))}
