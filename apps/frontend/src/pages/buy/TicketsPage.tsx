@@ -17,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { fetchTicketsByEvent, buyTicket } from '@/api/tickets'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface Event {
   id: string
@@ -48,70 +50,31 @@ interface CartItem {
 export function TicketsPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
+  const { user, isAuthenticated } = useAuth()
   const [event, setEvent] = useState<Event | null>(null)
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [timeRemaining, setTimeRemaining] = useState(15 * 60) // 15 minutos em segundos
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Simular dados (em produção, viria da API)
+  // Buscar dados reais da API
   useEffect(() => {
-    const mockEvent: Event = {
-      id: eventId || '1',
-      name: 'Taylor Swift | The Eras Tour',
-      date: '2025-12-15',
-      time: '20:00',
-      location: {
-        name: 'Allianz Parque',
-        address: 'Av. Francisco Matarazzo, 1705 - Água Branca, São Paulo - SP'
-      },
-      image: '/taylor-swift-eras.jpg'
-    }
-
-    const mockTicketTypes: TicketType[] = [
-      {
-        id: '1',
-        name: 'Pista Premium',
-        price: 450,
-        available: 150,
-        description: 'Área mais próxima do palco',
-        perks: ['Acesso prioritário', 'Bar exclusivo', 'Banheiros VIP'],
-        maxPerUser: 4
-      },
-      {
-        id: '2',
-        name: 'Pista',
-        price: 280,
-        available: 800,
-        description: 'Área em pé em frente ao palco',
-        perks: ['Experiência completa do show'],
-        maxPerUser: 6
-      },
-      {
-        id: '3',
-        name: 'Cadeira Superior',
-        price: 220,
-        available: 1200,
-        description: 'Assentos numerados na parte superior',
-        perks: ['Vista panorâmica', 'Assento garantido'],
-        maxPerUser: 8
-      },
-      {
-        id: '4',
-        name: 'Arquibancada',
-        price: 180,
-        available: 850,
-        description: 'Assentos numerados nas laterais',
-        perks: ['Boa visibilidade', 'Preço acessível'],
-        maxPerUser: 8
+    async function loadEventAndTickets() {
+      setIsLoading(true)
+      try {
+        // Buscar tipos de ingresso do evento
+        const tickets = await fetchTicketsByEvent(eventId!)
+        setTicketTypes(tickets)
+        // Se quiser buscar dados do evento, adapte aqui
+        // setEvent(await fetchEvent(eventId!))
+      } catch (error) {
+        // Trate erro
+        setTicketTypes([])
       }
-    ]
-
-    setTimeout(() => {
-      setEvent(mockEvent)
-      setTicketTypes(mockTicketTypes)
       setIsLoading(false)
-    }, 1000)
+    }
+    if (eventId) loadEventAndTickets()
   }, [eventId])
 
   // Timer para tempo restante de reserva
@@ -192,10 +155,31 @@ export function TicketsPage() {
     return cart.reduce((total, item) => total + item.quantity, 0)
   }
 
-  const handleCheckout = () => {
-    // Aqui seria a navegação para o checkout real
-    console.log('Processando compra:', cart)
-    // navigate(`/events/${eventId}/checkout`)
+  // Função para finalizar compra
+  const [purchaseError, setPurchaseError] = useState<string | null>(null)
+  const handleCheckout = async () => {
+    setPurchaseError(null)
+    if (!isAuthenticated || !user) {
+      navigate('/auth/login')
+      return
+    }
+    try {
+      const userId = user.id
+      for (const item of cart) {
+        // Log para debug
+        console.log('Comprando ticket:', { ticketTypeID: item.ticketId, userID: userId })
+        await buyTicket(item.ticketId, userId)
+      }
+      // Redirecione ou atualize estado após compra
+      // navigate(`/events/${eventId}/success`)
+    } catch (error: any) {
+      // Trate erro e mostre mensagem amigável
+      if (error?.response?.data?.message) {
+        setPurchaseError(error.response.data.message)
+      } else {
+        setPurchaseError('Não foi possível realizar a compra. Tente novamente.')
+      }
+    }
   }
 
   if (isLoading) {
@@ -216,6 +200,18 @@ export function TicketsPage() {
           <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
           <h1 className="text-xl font-semibold">Evento não encontrado</h1>
           <Button onClick={() => navigate('/events')}>Voltar aos Eventos</Button>
+        </div>
+      </div>
+    )
+  }
+
+  if (ticketTypes.length === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
+          <h1 className="text-xl font-semibold">Nenhum ingresso disponível para este evento</h1>
+          <Button onClick={() => navigate(`/events/${eventId}`)}>Voltar ao Evento</Button>
         </div>
       </div>
     )
@@ -380,6 +376,11 @@ export function TicketsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                {purchaseError && (
+                  <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 text-destructive text-sm mb-2">
+                    {purchaseError}
+                  </div>
+                )}
                 {cart.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4">
                     Nenhum ingresso selecionado
@@ -433,10 +434,16 @@ export function TicketsPage() {
                       onClick={handleCheckout}
                       className="w-full h-12 text-base font-semibold"
                       size="lg"
+                      disabled={!isAuthenticated}
                     >
                       <CreditCard className="h-5 w-5 mr-2" />
-                      Finalizar Compra
+                      {isAuthenticated ? 'Finalizar Compra' : 'Faça login para comprar'}
                     </Button>
+                    {errorMessage && (
+                      <div className="mt-4 text-destructive text-sm text-center">
+                        {errorMessage}
+                      </div>
+                    )}
                   </>
                 )}
               </CardContent>

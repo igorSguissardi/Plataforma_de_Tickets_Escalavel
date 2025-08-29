@@ -1,0 +1,249 @@
+{
+	"id": "f6620db6-85a5-431d-bce9-da53c3a24cf3",
+	"name": "tickets",
+	"timestamp": "2025-08-29T06:12:19.318Z",
+	"collection_id": "47545413-94691e7a-2225-49ed-b1e0-bcaf6b33ee4a",
+	"folder_id": 0,
+	"environment_id": "47545413-bbf6054f-98af-47e4-bdcd-9e11ace1437b",
+	"totalPass": 16,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2025-08-29T06:12:17.459Z",
+	"totalFail": 1,
+	"results": [
+		{
+			"id": "cdf8a355-16ee-4531-b067-b48457bff7d6",
+			"name": "create tickets",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/tickets/createTickets",
+			"time": 245,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status HTTP é 201 Created": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta é um array e contém o mesmo número de itens do request": true,
+				"Cada item retornado possui ticket_type_id e campos obrigatórios": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 201 Created": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta é um array e contém o mesmo número de itens do request": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Cada item retornado possui ticket_type_id e campos obrigatórios": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				245
+			],
+			"allTests": [
+				{
+					"Status HTTP é 201 Created": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta é um array e contém o mesmo número de itens do request": true,
+					"Cada item retornado possui ticket_type_id e campos obrigatórios": true
+				}
+			]
+		},
+		{
+			"id": "c9f375bf-1f16-4579-b5b4-60b44c73fd36",
+			"name": "buy ticket",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/tickets/buyTicket",
+			"time": 140,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": true,
+				"Corpo contém mensagem de sucesso": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Corpo contém mensagem de sucesso": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				140
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": true,
+					"Corpo contém mensagem de sucesso": true
+				}
+			]
+		},
+		{
+			"id": "0d0cdaaf-d5c8-4df4-af51-679ae57051f2",
+			"name": "get tickets of an event",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/tickets/tickets/event/event-123",
+			"time": 668,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": false,
+				"Resposta é um array de tickets": true,
+				"Todos os tickets retornados têm 'ticket_type' com event_id igual ao eventID na URL": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 0,
+					"fail": 1
+				},
+				"Resposta é um array de tickets": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Todos os tickets retornados têm 'ticket_type' com event_id igual ao eventID na URL": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				668
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": false,
+					"Resposta é um array de tickets": true,
+					"Todos os tickets retornados têm 'ticket_type' com event_id igual ao eventID na URL": true
+				}
+			]
+		},
+		{
+			"id": "f7380f32-8f3f-4403-9e8d-92c00d5d7f36",
+			"name": "get tickets of an user",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/tickets/tickets/user/:userID",
+			"time": 141,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta é um array e cada item tem ticket_id e ticket_type": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta é um array e cada item tem ticket_id e ticket_type": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				141
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta é um array e cada item tem ticket_id e ticket_type": true
+				}
+			]
+		},
+		{
+			"id": "2b18bf6e-e35e-4002-acc4-7c87f21410c0",
+			"name": "get ticket",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/tickets/tickets/560",
+			"time": 194,
+			"responseCode": {
+				"code": 202,
+				"name": "Accepted"
+			},
+			"tests": {
+				"Status HTTP é 202 Accepted": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta contém ticket_id igual ao id da URL e ticket_type": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 202 Accepted": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta contém ticket_id igual ao id da URL e ticket_type": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				194
+			],
+			"allTests": [
+				{
+					"Status HTTP é 202 Accepted": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta contém ticket_id igual ao id da URL e ticket_type": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 1388,
+	"collection": {
+		"requests": [
+			{
+				"id": "cdf8a355-16ee-4531-b067-b48457bff7d6",
+				"method": "POST"
+			},
+			{
+				"id": "c9f375bf-1f16-4579-b5b4-60b44c73fd36",
+				"method": "POST"
+			},
+			{
+				"id": "0d0cdaaf-d5c8-4df4-af51-679ae57051f2",
+				"method": "GET"
+			},
+			{
+				"id": "f7380f32-8f3f-4403-9e8d-92c00d5d7f36",
+				"method": "GET"
+			},
+			{
+				"id": "2b18bf6e-e35e-4002-acc4-7c87f21410c0",
+				"method": "GET"
+			}
+		]
+	}
+}

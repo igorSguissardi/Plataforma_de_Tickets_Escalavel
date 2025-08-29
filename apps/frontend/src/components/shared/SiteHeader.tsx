@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { Ticket } from 'lucide-react'
+import { Ticket, ShoppingCart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -9,13 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/hooks/useAuth'
-
-// Simulando um carrinho de compras simples até que tenhamos um contexto real
-const useCart = () => {
-  return {
-    items: [] // Mock vazio por enquanto - será substituído pelo carrinho real quando disponível
-  }
-}
+import { useCart } from '@/contexts/CartContext'
 
 export function SiteHeader() {
   const { items = [] } = useCart()
@@ -44,7 +39,7 @@ export function SiteHeader() {
 
         <nav className="flex items-center gap-1 flex-shrink-0">
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
-            <Link to="/">Home</Link>
+            <Link to="/home">Home</Link>
           </Button>
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/events">Eventos</Link>
@@ -54,6 +49,19 @@ export function SiteHeader() {
           </Button>
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/my-tickets">Meus Ingressos</Link>
+          </Button>
+
+          {/* Carrinho de compras */}
+          <Button asChild variant="ghost" className="hover:bg-primary/10 hover:text-primary relative mr-2">
+            <Link to="/cart" className="relative inline-flex items-center">
+              <ShoppingCart className="h-5 w-5 transition-colors" />
+              <span className="sr-only">Abrir carrinho</span>
+              {count > 0 && (
+                <Badge variant="destructive" className="absolute -top-2 -right-2 shadow-sm min-w-[1.25rem] h-5 flex items-center justify-center text-xs px-1">
+                  {count}
+                </Badge>
+              )}
+            </Link>
           </Button>
 
           {!user ? (
@@ -99,18 +107,6 @@ export function SiteHeader() {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-
-          {/* <Button asChild variant="ghost" className="hover:bg-muted/60 relative">
-            <Link to="/cart" className="relative inline-flex items-center">
-              <ShoppingCart className="h-5 w-5 hover:text-primary transition-colors" />
-              <span className="sr-only">Abrir carrinho</span>
-              {count > 0 && (
-                <Badge variant="secondary" size="sm" className="absolute -top-2 -right-2 shadow-sm">
-                  {count}
-                </Badge>
-              )}
-            </Link>
-          </Button> */}
         </nav>
       </div>
     </header>

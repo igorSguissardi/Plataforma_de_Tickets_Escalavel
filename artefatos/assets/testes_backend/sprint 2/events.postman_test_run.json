@@ -1,0 +1,200 @@
+{
+	"id": "71f4f12e-0fca-49ee-82f1-3b4e5dff28b3",
+	"name": "events",
+	"timestamp": "2025-08-29T06:24:19.336Z",
+	"collection_id": "47545413-3bf21c1b-2fe6-42b1-b55d-0ff554db566c",
+	"folder_id": 0,
+	"environment_id": "47545413-dfc8f581-093d-4295-955d-a0a5cb26d1ee",
+	"totalPass": 13,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2025-08-29T06:24:17.745Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "1d4f27c6-9125-42d8-b069-6debf4ac550d",
+			"name": "criar evento",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/events/event",
+			"time": 150,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status HTTP é 201 Created ou 200 OK": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta contém id do evento": true,
+				"Resposta contém campos obrigatórios (Name, Event_Date, Tickets)": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 201 Created ou 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta contém id do evento": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta contém campos obrigatórios (Name, Event_Date, Tickets)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				150
+			],
+			"allTests": [
+				{
+					"Status HTTP é 201 Created ou 200 OK": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta contém id do evento": true,
+					"Resposta contém campos obrigatórios (Name, Event_Date, Tickets)": true
+				}
+			]
+		},
+		{
+			"id": "00ea1701-eb7e-4276-8e2c-cae7b5d0ce07",
+			"name": "get event by id",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/events/events/49d4e015-ba96-4753-9858-6964555a256e",
+			"time": 123,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta contém dados do evento (Name, Event_Date, Location, Organizer, Tickets)": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta contém dados do evento (Name, Event_Date, Location, Organizer, Tickets)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				123
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta contém dados do evento (Name, Event_Date, Location, Organizer, Tickets)": true
+				}
+			]
+		},
+		{
+			"id": "083d599f-f556-4bdb-9791-ba5a05fc7d34",
+			"name": "all events",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/events/events",
+			"time": 284,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": true,
+				"Resposta é um array de eventos": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Resposta é um array de eventos": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				284
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": true,
+					"Resposta é um array de eventos": true
+				}
+			]
+		},
+		{
+			"id": "3763b354-5fef-454a-9fea-121774cc4c4d",
+			"name": "remove event by id",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/events/events/49d4e015-ba96-4753-9858-6964555a256e",
+			"time": 223,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK ou 204 No Content": true,
+				"Tempo de resposta <= 300ms": true,
+				"GET após DELETE retorna 404 Not Found (recurso removido)": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK ou 204 No Content": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				},
+				"GET após DELETE retorna 404 Not Found (recurso removido)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				223
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK ou 204 No Content": true,
+					"Tempo de resposta <= 300ms": true,
+					"GET após DELETE retorna 404 Not Found (recurso removido)": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 780,
+	"collection": {
+		"requests": [
+			{
+				"id": "1d4f27c6-9125-42d8-b069-6debf4ac550d",
+				"method": "POST"
+			},
+			{
+				"id": "00ea1701-eb7e-4276-8e2c-cae7b5d0ce07",
+				"method": "GET"
+			},
+			{
+				"id": "083d599f-f556-4bdb-9791-ba5a05fc7d34",
+				"method": "GET"
+			},
+			{
+				"id": "3763b354-5fef-454a-9fea-121774cc4c4d",
+				"method": "DELETE"
+			}
+		]
+	}
+}

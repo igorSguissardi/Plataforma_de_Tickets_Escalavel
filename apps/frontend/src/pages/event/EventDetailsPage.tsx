@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
+import { fetchEventById } from '@/api/events'
+import { fetchTicketsByEvent, buyTicket } from '@/api/tickets'
 import {
   Calendar,
   MapPin,
@@ -9,148 +11,124 @@ import {
   Ticket,
   Shield,
   AlertCircle,
+  ArrowLeft,
+  Heart,
+  Share2,
+  Plus,
+  Minus,
+  ShoppingCart,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-
-interface Event {
-  id: string
-  name: string
-  description: string
-  date: string
-  time: string
-  location: {
-    name: string
-    address: string
-    capacity: number
-  }
-  price: {
-    min: number
-    max: number
-  }
-  image: string
-  organizer: {
-    name: string
-    verified: boolean
-  }
-  genre: string
-  rating: number
-  totalSold: number
-  ticketsRemaining: number
-  isHighDemand: boolean
-  ageRating: string
-}
-
-interface TicketType {
-  id: string
-  name: string
-  price: number
-  available: number
-  description: string
-  perks: string[]
-}
+import type { Event as ApiEvent } from '@/api/events'
+import { useAuth } from '@/contexts/AuthContext'
+import { useCart } from '@/contexts/CartContext'
+import { format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 
 export function EventDetailsPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
-  const [event, setEvent] = useState<Event | null>(null)
-  const [ticketTypes, setTicketTypes] = useState<TicketType[]>([])
+  const { user, isAuthenticated } = useAuth()
+  const [event, setEvent] = useState<ApiEvent | null>(null)
+  const [ticketTypes, setTicketTypes] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [selectedTicket, setSelectedTicket] = useState<string | null>(null)
+  const [selectedTickets, setSelectedTickets] = useState<Record<string, number>>({})
+  const cart = useCart()
 
-  // Simular dados do evento (em produção, viria da API)
+  // Buscar dados do evento na API
   useEffect(() => {
-    const mockEvent: Event = {
-      id: eventId || '1',
-      name: 'Taylor Swift | The Eras Tour',
-      description: 'Prepare-se para uma experiência musical única! Taylor Swift retorna ao Brasil com sua aguardada turnê The Eras Tour, celebrando toda sua discografia em um show épico que passará por todas as suas "eras" musicais. Uma noite inesquecível com os maiores sucessos de uma das maiores artistas da atualidade.',
-      date: '2025-12-15',
-      time: '20:00',
-      location: {
-        name: 'Allianz Parque',
-        address: 'Av. Francisco Matarazzo, 1705 - Água Branca, São Paulo - SP',
-        capacity: 55000
-      },
-      price: {
-        min: 180,
-        max: 1200
-      },
-      image: '/taylor-swift-eras.jpg',
-      organizer: {
-        name: 'T4F Entertainment',
-        verified: true
-      },
-      genre: 'Pop',
-      rating: 4.9,
-      totalSold: 52000,
-      ticketsRemaining: 3000,
-      isHighDemand: true,
-      ageRating: 'Livre'
-    }
-
-    const mockTicketTypes: TicketType[] = [
-      {
-        id: '1',
-        name: 'Pista Premium',
-        price: 450,
-        available: 150,
-        description: 'Área mais próxima do palco',
-        perks: ['Acesso prioritário', 'Bar exclusivo', 'Banheiros VIP']
-      },
-      {
-        id: '2',
-        name: 'Pista',
-        price: 280,
-        available: 800,
-        description: 'Área em pé em frente ao palco',
-        perks: ['Experiência completa do show']
-      },
-      {
-        id: '3',
-        name: 'Cadeira Superior',
-        price: 220,
-        available: 1200,
-        description: 'Assentos numerados na parte superior',
-        perks: ['Vista panorâmica', 'Assento garantido']
-      },
-      {
-        id: '4',
-        name: 'Arquibancada',
-        price: 180,
-        available: 850,
-        description: 'Assentos numerados nas laterais',
-        perks: ['Boa visibilidade', 'Preço acessível']
+    async function loadEvent() {
+      setIsLoading(true)
+      try {
+        if (eventId) {
+          const data = await fetchEventById(eventId)
+          setEvent(data)
+          // Buscar tipos de ingresso reais
+          const tickets = await fetchTicketsByEvent(eventId)
+          setTicketTypes(tickets)
+        } else {
+          setEvent(null)
+          setTicketTypes([])
+        }
+      } catch (err) {
+        setEvent(null)
+        setTicketTypes([])
       }
-    ]
-
-    setTimeout(() => {
-      setEvent(mockEvent)
-      setTicketTypes(mockTicketTypes)
       setIsLoading(false)
-    }, 1000)
+    }
+    loadEvent()
   }, [eventId])
 
-  const handleBuyTickets = () => {
-    if (event?.isHighDemand) {
-      navigate(`/events/${eventId}/queue`)
-    } else {
-      navigate(`/events/${eventId}/tickets`)
-    }
+  const updateTicketQuantity = (ticketId: string, change: number) => {
+    setSelectedTickets(prev => {
+      const current = prev[ticketId] || 0
+      const newValue = Math.max(0, Math.min(10, current + change)) // Limite de 10 ingressos
+      if (newValue === 0) {
+        const { [ticketId]: _, ...rest } = prev
+        return rest
+      }
+      return { ...prev, [ticketId]: newValue }
+    })
   }
 
-  const formatPrice = (price: number) => {
-    return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const getTotalPrice = () => {
+    return ticketTypes.reduce((total, ticket) => {
+      const t = ticket.ticket_type || ticket
+      const quantity = selectedTickets[t.ticket_type_id] || 0
+      return total + (t.price * quantity)
+    }, 0)
+  }
+
+  const getTotalTickets = () => {
+    return Object.values(selectedTickets).reduce((sum, qty) => sum + qty, 0)
+  }
+
+  const handleAddToCart = () => {
+    if (!isAuthenticated) {
+      navigate('/auth/login')
+      return
+    }
+
+    // Adiciona cada tipo de ingresso selecionado ao carrinho
+    ticketTypes.forEach(ticket => {
+      const t = ticket.ticket_type || ticket
+      const quantity = selectedTickets[t.ticket_type_id]
+      if (quantity > 0) {
+        cart.addItem({
+          ticket_type_id: t.ticket_type_id,
+          sector: t.sector,
+          type: t.type,
+          price: t.price,
+          quantity,
+          event_id: t.event_id
+        })
+      }
+    })
+
+    // Redireciona diretamente para o carrinho
+    navigate('/cart')
   }
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('pt-BR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+    if (!dateString) return 'Data a definir'
+    try {
+      const date = parseISO(dateString)
+      return format(date, "EEEE, dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })
+    } catch {
+      return 'Data inválida'
+    }
+  }
+
+  const formatDateShort = (dateString: string) => {
+    if (!dateString) return 'Data a definir'
+    try {
+      const date = parseISO(dateString)
+      return format(date, "dd MMM yyyy", { locale: ptBR })
+    } catch {
+      return 'Data inválida'
+    }
   }
 
   if (isLoading) {
@@ -178,206 +156,281 @@ export function EventDetailsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="w-full px-0 sm:px-4 lg:px-12 py-6 sm:py-10">
-        {/* Breadcrumbs */}
-        <nav className="flex mb-4 sm:mb-6 text-xs sm:text-sm text-muted-foreground overflow-x-auto pb-1 max-w-7xl mx-auto">
-          <ol className="flex items-center space-x-2">
-            <li>
-              <Link to="/events" className="hover:text-foreground transition-colors whitespace-nowrap">
-                Eventos
-              </Link>
-            </li>
-            <li className="flex items-center space-x-2">
-              <span>/</span>
-              <span className="text-foreground whitespace-nowrap">{event.name}</span>
-            </li>
-          </ol>
-        </nav>
-
-        {/* Header */}
-        <div className="mb-6 sm:mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between max-w-7xl mx-auto">
-          <div className="space-y-2 sm:space-y-3 max-w-2xl">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">
-              {event.name}
-            </h1>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">{event.genre}</Badge>
-              {event.isHighDemand && (
-                <Badge className="bg-destructive/10 text-destructive border-destructive/20">
-                  Alta Demanda
-                </Badge>
-              )}
-              <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">{event.ageRating}</Badge>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4 text-sm text-muted-foreground mt-2">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" />
-                <span>{formatDate(event.date)}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-primary" />
-                <span>{event.time}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" />
-                <span>{event.location.name}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-primary" />
-                <span>{event.totalSold.toLocaleString('pt-BR')} vendidos</span>
-              </div>
-            </div>
-          </div>
-
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto">
+        {/* Header com navegação */}
+        <div className="flex items-center gap-4 mb-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/events')}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar aos eventos
+          </Button>
         </div>
 
-        {/* Grid principal */}
-        <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-          {/* Coluna principal */}
-          <div className="lg:col-span-2 space-y-8">
+        {/* Layout principal */}
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Coluna principal - Informações do evento */}
+          <div className="lg:col-span-2 space-y-6">
             {/* Imagem do evento */}
-            <Card className="overflow-hidden">
-              <div className="h-64 sm:h-80 w-full bg-muted bg-cover bg-center" style={{ backgroundImage: `url(${event.image})` }} />
-            </Card>
-
-            {/* Descrição */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Sobre o Evento</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground leading-relaxed">{event.description}</p>
-              </CardContent>
-            </Card>
-
-            {/* Tipos de ingresso */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Tipos de Ingresso</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {ticketTypes.map((ticket) => (
-                    <div
-                      key={ticket.id}
-                      className={`border rounded-lg p-4 cursor-pointer transition-all hover:shadow-md ${selectedTicket === ticket.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}
-                      onClick={() => setSelectedTicket(ticket.id)}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div>
-                          <h3 className="font-semibold text-foreground">{ticket.name}</h3>
-                          <p className="text-sm text-muted-foreground">{ticket.description}</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-lg font-bold text-foreground">{formatPrice(ticket.price)}</div>
-                          <div className="text-sm text-muted-foreground">{ticket.available} disponíveis</div>
-                        </div>
+            <div className="relative overflow-hidden rounded-2xl bg-muted shadow-lg">
+              <div 
+                className="h-64 sm:h-80 lg:h-96 w-full bg-cover bg-center" 
+                style={event.Image_URL ? { backgroundImage: `url(${event.Image_URL})` } : { backgroundColor: '#f3f4f6' }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                
+                {/* Conteúdo sobreposto */}
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <div className="space-y-4">
+                    {/* Badge do gênero */}
+                    <Badge className="bg-primary text-primary-foreground font-medium px-3 py-1">
+                      {event.Genre}
+                    </Badge>
+                    
+                    {/* Título do evento */}
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+                      {event.Name}
+                    </h1>
+                    
+                    {/* Informações rápidas */}
+                    <div className="flex flex-wrap gap-6 text-white/90">
+                      <div className="flex items-center gap-2 bg-black/20 rounded-full px-3 py-1 backdrop-blur-sm">
+                        <Calendar className="w-4 h-4" />
+                        <span className="text-sm font-medium">{formatDateShort(event.Event_Date)}</span>
                       </div>
-                      {ticket.perks.length > 0 && (
-                        <div className="mt-3 pt-3 border-t border-border">
-                          <div className="flex flex-wrap gap-2">
-                            {ticket.perks.map((perk, index) => (
-                              <Badge key={index} variant="outline" className="text-xs">{perk}</Badge>
-                            ))}
-                          </div>
+                      <div className="flex items-center gap-2 bg-black/20 rounded-full px-3 py-1 backdrop-blur-sm">
+                        <MapPin className="w-4 h-4" />
+                        <span className="text-sm font-medium">{event.Location?.Name}</span>
+                      </div>
+                      {event.Event_Date && (
+                        <div className="flex items-center gap-2 bg-black/20 rounded-full px-3 py-1 backdrop-blur-sm">
+                          <Clock className="w-4 h-4" />
+                          <span className="text-sm font-medium">
+                            {format(parseISO(event.Event_Date), "HH:mm", { locale: ptBR })}
+                          </span>
                         </div>
                       )}
                     </div>
-                  ))}
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+
+            {/* Informações detalhadas */}
+            <div className="space-y-6">
+              {/* Card principal com informações básicas */}
+              <Card className="border border-primary/20 shadow-lg bg-card">
+                <CardContent className="p-6">
+                  <div className="grid md:grid-cols-2 gap-8">
+                    {/* Data e Horário */}
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Calendar className="w-5 h-5 text-primary" />
+                        <h3 className="font-semibold text-foreground">Data e Horário</h3>
+                      </div>
+                      <div className="pl-7">
+                        <p className="text-foreground font-medium">{formatDate(event.Event_Date)}</p>
+                        {event.Event_Date && (
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {format(parseISO(event.Event_Date), "EEEE", { locale: ptBR })} • {format(parseISO(event.Event_Date), "HH:mm", { locale: ptBR })}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Local */}
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <MapPin className="w-5 h-5 text-primary" />
+                        <h3 className="font-semibold text-foreground">Local</h3>
+                      </div>
+                      <div className="pl-7">
+                        <p className="font-medium text-foreground">{event.Location?.Name}</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          {event.Location?.Address_street}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {event.Location?.Address_city} - {event.Location?.Address_state}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Informações adicionais em linha */}
+                  <div className="mt-6 pt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                      <div className="p-3 bg-primary/5 rounded-lg">
+                        <div className="flex items-center justify-center gap-2 mb-1">
+                          <Star className="w-4 h-4 text-primary" />
+                          <span className="text-sm font-medium">Categoria</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{event.Genre}</p>
+                      </div>
+                      
+                      <div className="p-3 bg-primary/5 rounded-lg">
+                        <div className="flex items-center justify-center gap-2 mb-1">
+                          <Users className="w-4 h-4 text-primary" />
+                          <span className="text-sm font-medium">Tipo</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">Evento público</p>
+                      </div>
+                      
+                      <div className="p-3 bg-primary/5 rounded-lg">
+                        <div className="flex items-center justify-center gap-2 mb-1">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <span className="text-sm font-medium">Duração</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">A definir</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Descrição do evento */}
+              <Card className="border border-primary/20 shadow-lg bg-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    📄 Sobre o Evento
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="prose prose-sm max-w-none">
+                    <p className="text-muted-foreground leading-relaxed text-base">
+                      {event.Description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Informações importantes */}
+            </div>
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar - Compra de ingressos */}
           <div className="space-y-6">
-            {/* Card de compra */}
-            <Card className="bg-card/90 backdrop-blur-sm border-border/50 shadow-lg">
-              <CardHeader>
+            <Card className="sticky top-6 border border-primary/20 shadow-lg bg-card">
+              <CardHeader className="pb-4 border-b border-border">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">Ingressos disponíveis</CardTitle>
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                    <span className="text-sm font-medium">{event.rating}</span>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    🎫 <span>Ingressos Disponíveis</span>
+                  </CardTitle>
+                  <div className="flex gap-1">
                   </div>
                 </div>
               </CardHeader>
+              
               <CardContent className="space-y-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-foreground">{formatPrice(event.price.min)} - {formatPrice(event.price.max)}</div>
-                  <p className="text-sm text-muted-foreground">{event.ticketsRemaining.toLocaleString('pt-BR')} ingressos restantes</p>
-                </div>
-
-                <Button onClick={handleBuyTickets} className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90" size="lg">
-                  <Ticket className="h-5 w-5 mr-2" />
-                  {event.isHighDemand ? 'Entrar na Fila' : 'Comprar Ingressos'}
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Informações do local */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Local do Evento</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <h3 className="font-semibold text-foreground">{event.location.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{event.location.address}</p>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Capacidade:</span>
-                  <span className="font-medium">{event.location.capacity.toLocaleString('pt-BR')} pessoas</span>
-                </div>
-                <Button variant="outline" className="w-full">Ver no Mapa</Button>
-              </CardContent>
-            </Card>
-
-            {/* Organizador */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Organizador</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                    <Users className="h-5 w-5 text-muted-foreground" />
+                {ticketTypes.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Ticket className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                    <p>Ingressos não disponíveis no momento</p>
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-foreground">{event.organizer.name}</span>
-                      {event.organizer.verified && (
-                        <Badge variant="secondary" className="text-xs">
-                          <Shield className="h-3 w-3 mr-1" />
-                          Verificado
-                        </Badge>
-                      )}
+                ) : (
+                  <>
+                    {/* Lista de tipos de ingresso */}
+                    <div className="space-y-4">
+                      {ticketTypes.map((ticket: any, idx) => {
+                        const t = ticket.ticket_type || ticket;
+                        const ticketId = t.ticket_type_id || `ticket-${idx}`;
+                        const quantity = selectedTickets[ticketId] || 0;
+                        
+                        return (
+                          <div key={ticketId} className="border border-border rounded-lg p-4 hover:border-primary/50 transition-colors">
+                            {/* Header do ingresso */}
+                            <div className="flex justify-between items-start mb-4">
+                              <div className="flex-1">
+                                <h4 className="font-semibold text-foreground text-base">{t.type}</h4>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-sm text-muted-foreground">Setor {t.sector}</span>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-xl font-bold text-primary">
+                                  R$ {t.price?.toFixed ? t.price.toFixed(2) : t.price}
+                                </p>
+                                <p className="text-xs text-muted-foreground">por ingresso</p>
+                              </div>
+                            </div>
+                            
+                            {/* Seletor de quantidade */}
+                            <div className="flex items-center justify-between bg-muted/30 rounded-lg p-3">
+                              <span className="text-sm font-medium text-foreground">Quantidade:</span>
+                              <div className="flex items-center gap-3">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateTicketQuantity(ticketId, -1)}
+                                  disabled={quantity === 0}
+                                  className="w-8 h-8 p-0 rounded-full"
+                                >
+                                  <Minus className="w-3 h-3" />
+                                </Button>
+                                <span className="w-8 text-center font-semibold text-base">{quantity}</span>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => updateTicketQuantity(ticketId, 1)}
+                                  disabled={quantity >= 10}
+                                  className="w-8 h-8 p-0 rounded-full"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+                            
+                            {/* Subtotal do item */}
+                            {quantity > 0 && (
+                              <div className="mt-3 pt-3 border-t border-border">
+                                <div className="flex justify-between items-center">
+                                  <span className="text-sm text-muted-foreground">Subtotal:</span>
+                                  <span className="font-semibold text-foreground">
+                                    R$ {(t.price * quantity).toFixed(2)}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
 
-            {/* Informações importantes */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Informações Importantes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3 text-sm">
-                  <div>
-                    <span className="font-medium text-foreground">Classificação:</span>
-                    <span className="text-muted-foreground ml-2">{event.ageRating}</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-foreground">Portões abrem:</span>
-                    <span className="text-muted-foreground ml-2">18:00</span>
-                  </div>
-                  <div>
-                    <span className="font-medium text-foreground">Política de troca:</span>
-                    <span className="text-muted-foreground ml-2">Não permitida</span>
-                  </div>
-                </div>
+                    {/* Resumo da compra */}
+                    {getTotalTickets() > 0 && (
+                      <div className="border-t pt-4 mt-6">
+                        <div className="bg-primary/5 rounded-lg p-4 space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="font-medium text-foreground">Total de ingressos:</span>
+                            <Badge variant="secondary" className="font-semibold">
+                              {getTotalTickets()} {getTotalTickets() === 1 ? 'ingresso' : 'ingressos'}
+                            </Badge>
+                          </div>
+                          <div className="flex justify-between items-center text-lg border-t pt-3">
+                            <span className="font-semibold text-foreground">Valor Total:</span>
+                            <span className="font-bold text-primary text-2xl">
+                              R$ {getTotalPrice().toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Botão de compra */}
+                    <Button
+                      onClick={handleAddToCart}
+                      disabled={getTotalTickets() === 0}
+                      className="w-full h-12 text-base font-semibold bg-primary hover:bg-primary/90 shadow-md mt-4"
+                      size="lg"
+                    >
+                      <ShoppingCart className="w-5 h-5 mr-2" />
+                      {getTotalTickets() === 0 ? 'Selecione seus ingressos' : `Adicionar ao Carrinho (${getTotalTickets()})`}
+                    </Button>
+
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

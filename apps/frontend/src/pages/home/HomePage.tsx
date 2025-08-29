@@ -1,288 +1,371 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { fetchEvents } from '@/api/events'
+import type { Event } from '@/api/events'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { Search, MapPin, CalendarDays, ArrowRight, Ticket, Music, Trophy, Clapperboard, UtensilsCrossed } from 'lucide-react'
+import { format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 
-interface Event {
-  id: string
-  title: string
-  description: string
-  date: string
-  location: string
-  price: number
-  image?: string
-}
-
-function EventCard({ event }: { event: Event }) {
+// Card de evento em destaque para o hero
+function HeroEventCard({ event }: { event: Event }) {
+  const dateStr = event.Event_Date ? format(parseISO(event.Event_Date), "dd MMM", { locale: ptBR }) : 'Data em breve'
+  
   return (
-    <div className="group border border-border rounded-lg p-4 sm:p-6 space-y-4 hover:shadow-lg hover:border-primary/20 transition-all duration-300 bg-card cursor-pointer">
-      <div className="h-40 sm:h-48 rounded-lg bg-muted flex items-center justify-center text-sm text-muted-foreground group-hover:bg-muted/80 transition-colors">
-        Imagem
-      </div>
-      <div className="space-y-2">
-        <h3 className="font-semibold text-base sm:text-lg line-clamp-2 group-hover:text-primary transition-colors">{event.title}</h3>
-        <p className="text-muted-foreground text-sm line-clamp-2">{event.description}</p>
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-          <span className="text-xs sm:text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('pt-BR')}</span>
-          <span className="font-semibold text-sm sm:text-base text-primary">R$ {event.price.toFixed(2)}</span>
+    <div className="group relative h-[320px] rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-primary/30 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl">
+      <img 
+        src={event.Image_URL || '/concert-stage.png'}
+        alt={event.Name}
+        className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+        onError={(e) => {
+          if (e.currentTarget.src !== '/concert-stage.png') {
+            e.currentTarget.src = '/concert-stage.png';
+          }
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+      
+      {/* Badge */}
+      {event.Genre && (
+        <div className="absolute top-4 left-4 bg-primary/90 backdrop-blur-md text-primary-foreground text-xs font-medium px-3 py-1.5 rounded-full border border-white/20">
+          {event.Genre}
+        </div>
+      )}
+      
+      {/* Conteúdo */}
+      <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+        <div className="space-y-3">
+          <h3 className="text-xl font-bold line-clamp-2 group-hover:text-primary-foreground/90 transition-colors">
+            {event.Name}
+          </h3>
+          <div className="flex items-center gap-4 text-sm text-white/80">
+            <div className="flex items-center gap-1.5">
+              <CalendarDays className="h-4 w-4" />
+              <span>{dateStr}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-4 w-4" />
+              <span className="truncate">{event.Location?.Name || 'Local a definir'}</span>
+            </div>
+          </div>
+          <Button asChild size="sm" className="w-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 hover:scale-105 transition-all duration-300">
+            <Link to={`/events/${event.Id}`}>
+              Ver Detalhes
+            </Link>
+          </Button>
         </div>
       </div>
-      <Button asChild className="w-full group-hover:bg-primary group-hover:text-primary-foreground" size="sm" variant="outline">
-        <Link to={`/events/${event.id}`}>Ver Detalhes</Link>
-      </Button>
     </div>
   )
 }
 
-const MOCK_EVENTS: Event[] = [
-  { id: '1', title: 'Festival de Música', description: 'Um incrível festival com os melhores artistas', date: '2025-09-15', location: 'São Paulo', price: 150 },
-  { id: '2', title: 'Show de Rock', description: 'Noite épica de rock nacional', date: '2025-08-20', location: 'Rio de Janeiro', price: 80 },
-  { id: '3', title: 'Teatro Musical', description: 'Espetáculo teatral emocionante', date: '2025-10-05', location: 'Belo Horizonte', price: 120 },
-  { id: '4', title: 'Stand Up Comedy Night', description: 'Risos garantidos com grandes nomes', date: '2025-08-28', location: 'Curitiba', price: 60 },
-  { id: '5', title: 'Corrida Noturna', description: 'Evento esportivo com experiência iluminada', date: '2025-09-02', location: 'Brasília', price: 90 },
-  { id: '6', title: 'Festival Eletrônico', description: 'Line-up internacional e nacionais consagrados', date: '2025-11-11', location: 'Florianópolis', price: 210 },
-  { id: '7', title: 'Orquestra Sinfônica', description: 'Concerto clássico inesquecível', date: '2025-09-30', location: 'Porto Alegre', price: 130 },
-  { id: '8', title: 'Feira Gastronômica', description: 'Sabores do Brasil em um só lugar', date: '2025-08-25', location: 'Recife', price: 40 },
-]
-
-async function fetchEvents(): Promise<Event[]> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(MOCK_EVENTS), 800)
-  })
+// Card moderno de categoria
+function CategoryCard({ icon: Icon, title, description, href, color }: { 
+  icon: any, 
+  title: string, 
+  description: string, 
+  href: string,
+  color: string 
+}) {
+  return (
+    <Link 
+      to={href}
+      className="group relative p-6 rounded-2xl border border-border/50 bg-card hover:border-primary/30 transition-all duration-500 hover:scale-105 hover:shadow-xl"
+    >
+      <div className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${color} mb-4 group-hover:scale-110 transition-transform duration-300`}>
+        <Icon className="h-6 w-6 text-white" />
+      </div>
+      <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">{title}</h3>
+      <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
+      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <ArrowRight className="h-5 w-5 text-primary" />
+      </div>
+    </Link>
+  )
 }
 
-export function HomePage() {
-  const { data: events, isLoading } = useQuery({ queryKey: ['events'], queryFn: fetchEvents })
+// Componente do cartão de evento moderno
+function ModernEventCard({ event }: { event: Event }) {
+  const dateStr = event.Event_Date ? format(parseISO(event.Event_Date), "dd MMM", { locale: ptBR }) : 'Data em breve'
+  const hourStr = event.Event_Date ? format(parseISO(event.Event_Date), "HH:mm", { locale: ptBR }) : ''
   
-  // Hero carousel state
-  const heroSlides = (events || []).slice(0, 3)
-  const [index, setIndex] = useState(0)
-  const [autoPlay, setAutoPlay] = useState(true)
-  const intervalRef = useRef<number | null>(null)
-
-  // Search and filters state
-  const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-
-  // Secondary carousel refs
-  const scrollRef = useRef<HTMLDivElement | null>(null)
-  const scrollAmount = 320
-
-  // Hero carousel handlers
-  const next = useCallback(() => {
-    setIndex(i => (heroSlides.length === 0 ? 0 : (i + 1) % heroSlides.length))
-  }, [heroSlides.length])
-
-  const prev = useCallback(() => {
-    setIndex(i => (heroSlides.length === 0 ? 0 : (i - 1 + heroSlides.length) % heroSlides.length))
-  }, [heroSlides.length])
-
-  // Secondary carousel handlers
-  const scrollLeft = () => scrollRef.current?.scrollBy({ left: -scrollAmount, behavior: 'smooth' })
-  const scrollRight = () => scrollRef.current?.scrollBy({ left: scrollAmount, behavior: 'smooth' })
-
-  // Auto-play effect
-  useEffect(() => {
-    if (!autoPlay || heroSlides.length <= 1) return
-    intervalRef.current = window.setInterval(next, 5000)
-    return () => { if (intervalRef.current) window.clearInterval(intervalRef.current) }
-  }, [autoPlay, heroSlides.length, next])
-
-  const categories = [
-    { id: 'all', label: 'Qualquer lugar' },
-    { id: 'sports', label: 'Esportes' },
-    { id: 'comedy', label: 'Stand Up Comedy' },
-    { id: 'music', label: 'Festas e Shows' },
-  ]
-
   return (
-    <div className="min-h-screen">
-      {/* Top Search & Filters */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-6">
-        <div className="max-w-5xl mx-auto space-y-4">
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-full flex items-center gap-2 bg-card border border-border/60 rounded-full pl-6 pr-2 py-2 shadow-sm">
-              <Search className="h-5 w-5 text-muted-foreground" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar artistas, eventos ou cidades"
-                className="flex-1 bg-transparent focus:outline-none text-sm md:text-base placeholder:text-muted-foreground/60"
-                onKeyDown={(e) => e.key === 'Enter' && console.log('Pesquisar:', search)}
-              />
-              <Button size="sm" className="rounded-full px-6 hover:scale-105 transition-transform">Pesquisar</Button>
+    <div className="group w-full rounded-2xl border border-border/50 bg-card overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/30 transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02]">
+      <div className="relative h-48 bg-muted overflow-hidden">
+        <img 
+          src={event.Image_URL || '/concert-stage.png'}
+          alt={event.Name}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+          onError={(e) => {
+            if (e.currentTarget.src !== '/concert-stage.png') {
+              e.currentTarget.src = '/concert-stage.png';
+            }
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+        
+        {/* Badge de gênero */}
+        {event.Genre && (
+          <div className="absolute top-3 left-3 bg-gradient-to-r from-primary via-primary to-primary/80 text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-md shadow-lg border border-white/20">
+            <span className="truncate">{event.Genre}</span>
+          </div>
+        )}
+        
+        {/* Data no canto inferior */}
+        <div className="absolute bottom-3 left-3 right-3">
+          <div className="flex items-center justify-between">
+            <div className="text-white text-sm flex items-center gap-2 bg-black/30 backdrop-blur-sm rounded-full px-3 py-1">
+              <CalendarDays className="h-3.5 w-3.5" />
+              <span className="font-medium">{dateStr}{hourStr && ` • ${hourStr}`}</span>
             </div>
-            {/* <div className="flex flex-wrap justify-center gap-2 md:gap-3">
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-4 md:px-5 py-2 rounded-full text-xs md:text-sm font-medium border transition-colors ${selectedCategory === cat.id ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border hover:bg-muted'}`}
-                >
-                  {cat.id === 'all' && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {cat.label}</span>}
-                  {cat.id !== 'all' && cat.label}
-                </button>
-              ))}
-            </div> */}
           </div>
         </div>
       </div>
+      
+      <div className="p-5 space-y-4 flex flex-col h-[160px]">
+        <h3 className="font-bold text-base leading-tight line-clamp-2 group-hover:text-primary transition-colors duration-300">
+          {event.Name}
+        </h3>
+        
+        <div className="flex items-start gap-2 text-sm text-muted-foreground flex-1">
+          <MapPin className="h-4 w-4 text-primary/70 flex-shrink-0 mt-0.5" />
+          <span className="line-clamp-2 leading-relaxed">{event.Location?.Name || 'Local a definir'}</span>
+        </div>
+        
+        <div className="flex items-center gap-3 pt-2">
+          <Button asChild size="sm" className="flex-1 h-10 text-sm font-semibold bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary/80 hover:to-primary/70 rounded-xl shadow-md hover:shadow-lg transition-all duration-300">
+            <Link to={`/events/${event.Id}`}>
+              Ver Detalhes
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
-      {/* Main Carousel */}
-      <section className="relative mt-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto relative">
-          <div
-            className="relative h-[400px] md:h-[460px] lg:h-[520px] overflow-hidden rounded-xl md:rounded-2xl border border-border bg-muted"
-            onMouseEnter={() => setAutoPlay(false)}
-            onMouseLeave={() => setAutoPlay(true)}
-          >
-            {/* Slides */}
-            <div className="absolute inset-0 flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${index * 100}%)`, width: `${heroSlides.length * 100}%` }}>
-              {isLoading && (
-                <div className="w-full flex items-center justify-center"><Skeleton className="h-full w-full rounded-none" /></div>
-              )}
-              {!isLoading && heroSlides.length === 0 && (
-                <div className="w-full flex items-center justify-center flex-col gap-4 text-muted-foreground">
-                  <p className="text-sm">Nenhum evento encontrado.</p>
-                  <Button asChild><Link to="/events">Ver eventos</Link></Button>
+export function HomePage() {
+  const { data: events, isLoading, isError } = useQuery({ queryKey: ['events'], queryFn: fetchEvents })
+  const [search, setSearch] = useState('')
+
+  const heroEvents = events?.slice(0, 4) || []
+  const featuredEvents = events?.slice(4, 10) || []
+
+  // Dados das categorias
+  const categories = [
+    {
+      icon: Music,
+      title: "Shows & Festivais",
+      description: "Os melhores shows e festivais de música da cidade",
+      href: "/events?category=music",
+      color: "bg-gradient-to-br from-purple-500 to-pink-600"
+    },
+    {
+      icon: Trophy,
+      title: "Esportes",
+      description: "Jogos, campeonatos e eventos esportivos",
+      href: "/events?category=sports",
+      color: "bg-gradient-to-br from-green-500 to-emerald-600"
+    },
+    {
+      icon: Clapperboard,
+      title: "Teatro & Arte",
+      description: "Peças teatrais, exposições e eventos culturais",
+      href: "/events?category=theater",
+      color: "bg-gradient-to-br from-blue-500 to-cyan-600"
+    },
+    {
+      icon: UtensilsCrossed,
+      title: "Gastronomia",
+      description: "Festivais gastronômicos e experiências culinárias",
+      href: "/events?category=food",
+      color: "bg-gradient-to-br from-orange-500 to-red-600"
+    }
+  ]
+
+  return (
+    <div className="min-h-screen bg-background">
+      <main className="max-w-7xl mx-auto">
+        
+        {/* Hero Section modernizado */}
+        <section className="px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+          <div className="text-center space-y-8">
+            <div className="space-y-6">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-black bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent tracking-tight">
+                Descubra Eventos Incríveis
+              </h1>
+              <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light leading-relaxed">
+                Conecte-se com experiências únicas, shows inesquecíveis e momentos especiais na sua cidade
+              </p>
+            </div>
+            
+            {/* Barra de busca elegante */}
+            <div className="max-w-2xl mx-auto">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/10 rounded-2xl blur-xl opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
+                <div className="relative bg-background/80 backdrop-blur-sm border-2 border-border/50 rounded-2xl p-3 shadow-xl">
+                  <div className="flex items-center gap-3">
+                    <Search className="h-5 w-5 text-muted-foreground ml-3" />
+                    <Input
+                      type="text"
+                      placeholder="Buscar eventos, artistas ou locais..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="border-0 bg-transparent text-base placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0 h-12 flex-1"
+                    />
+                    <Button 
+                      size="lg" 
+                      className="rounded-xl px-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300 shrink-0"
+                      onClick={() => console.log('Buscar:', search)}
+                    >
+                      Buscar
+                    </Button>
+                  </div>
                 </div>
-              )}
-              {!isLoading && heroSlides.map(ev => (
-                <div key={ev.id} className="w-full flex-shrink-0 relative">
-                  <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/20 to-background/80" />
-                  <div className="absolute inset-0 flex flex-col md:flex-row items-end md:items-center justify-start md:justify-between p-6 md:p-10 gap-6">
-                    <div className="max-w-xl space-y-4 md:space-y-6">
-                      <div className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-medium shadow">
-                        Lançamento
-                      </div>
-                      <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-                        {ev.title}
-                      </h2>
-                      <p className="hidden sm:block text-sm md:text-base text-muted-foreground line-clamp-3">{ev.description}</p>
-                      <div className="flex flex-wrap gap-4 text-xs md:text-sm text-muted-foreground/90">
-                        <span>{new Date(ev.date).toLocaleDateString('pt-BR')}</span>
-                        <span>• {ev.location}</span>
-                        <span>• A partir de R$ {ev.price.toFixed(2)}</span>
-                      </div>
-                      <div className="flex gap-3 pt-2">
-                        <Button asChild size="lg" className="rounded-full px-8">
-                          <Link to={`/evento/${ev.id}`}>Ver ingressos</Link>
-                        </Button>
-                        <Button asChild variant="outline" size="lg" className="rounded-full px-8">
-                          <Link to="/events">Mais eventos</Link>
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="hidden md:flex w-full md:w-[380px] lg:w-[440px] xl:w-[500px] h-48 md:h-full bg-muted rounded-lg border border-border items-center justify-center text-sm text-muted-foreground">
-                      Imagem / Banner
-                    </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Grid de eventos em destaque no hero */}
+        {!isLoading && heroEvents.length > 0 && (
+          <section className="px-4 sm:px-6 lg:px-8 pb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {heroEvents.map((event: Event, index) => (
+                <div key={event.Id} className="animate-fade-in" style={{ animationDelay: `${index * 150}ms` }}>
+                  <HeroEventCard event={event} />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        
+
+        {/* Quick Actions modernos */}
+        <section className="px-4 sm:px-6 lg:px-8 pb-12">
+          <div className="bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 rounded-3xl p-8 text-center space-y-6">
+            <div className="space-y-3">
+              <h2 className="text-2xl md:text-3xl font-bold">Pronto para começar?</h2>
+              <p className="text-muted-foreground text-lg">Descubra todos os eventos disponíveis ou acesse seus ingressos</p>
+            </div>
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Button asChild size="lg" className="rounded-full px-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300">
+                <Link to="/events">
+                  <Ticket className="h-4 w-4 mr-2" />
+                  Ver Todos os Eventos
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="rounded-full border-2 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300">
+                <Link to="/my-tickets">
+                  <ArrowRight className="h-4 w-4 mr-2" />
+                  Meus Ingressos
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Mais eventos */}
+        {featuredEvents.length > 0 && (
+          <section className="px-4 sm:px-6 lg:px-8 pb-16 space-y-10">
+            <div className="text-center space-y-4">
+              <h2 className="text-3xl md:text-4xl font-bold">Mais Eventos para Você</h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Outras opções incríveis que podem interessar você
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredEvents.map((event: Event, index) => (
+                <div key={event.Id} className="animate-fade-in" style={{ animationDelay: `${index * 100}ms` }}>
+                  <ModernEventCard event={event} />
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center">
+              <Button asChild size="lg" className="rounded-full px-12 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300">
+                <Link to="/events">
+                  Ver Todos os Eventos
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        )}
+
+        {/* Loading State */}
+        {isLoading && (
+          <section className="px-4 sm:px-6 lg:px-8 pb-16">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-[320px] rounded-2xl border border-border/50 bg-card overflow-hidden">
+                  <Skeleton className="h-full w-full" />
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="border border-border/50 rounded-2xl overflow-hidden bg-card">
+                  <Skeleton className="h-48 w-full" />
+                  <div className="p-5 space-y-4">
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-10 w-full rounded-xl" />
                   </div>
                 </div>
               ))}
             </div>
-            {/* Nav Arrows */}
-            {heroSlides.length > 1 && (
-              <>
-                <button 
-                  onClick={prev} 
-                  aria-label="Anterior" 
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background hover:scale-110 shadow transition-all duration-200"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button 
-                  onClick={next} 
-                  aria-label="Próximo" 
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/80 backdrop-blur border border-border flex items-center justify-center hover:bg-background hover:scale-110 shadow transition-all duration-200"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </>
-            )}
-            {/* Dots */}
-            {heroSlides.length > 1 && (
-              <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-                {heroSlides.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setIndex(i)}
-                    className={`h-2 w-2 rounded-full transition-all duration-300 hover:scale-125 ${i === index ? 'bg-primary w-4' : 'bg-muted-foreground/30 hover:bg-muted-foreground/60'}`}
-                    aria-label={`Ir para slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+          </section>
+        )}
 
-          
-        </div>
-      </section>
-
-      {/* Próximos lançamentos (carrossel lateral) */}
-      <section id="eventos" className="px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12">
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold">Próximos lançamentos</h2>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-              Prepare-se para a abertura de vendas e entre na fila no horário certo.
-            </p>
-          </div>
-          {isLoading && (
-            <div className="grid gap-4 sm:gap-6 lg:gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-64 w-full rounded-lg" />
-              <Skeleton className="h-64 w-full rounded-lg" />
-              <Skeleton className="h-64 w-full rounded-lg" />
-            </div>
-          )}
-          {!isLoading && events && events.length > 0 && (
-            <div className="relative">
-              {events.length > 3 && (
-                <>
-                  <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-background/0 z-10" />
-                  <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-background/0 z-10" />
-                  <button
-                    onClick={scrollLeft}
-                    aria-label="Anterior"
-                    className="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background hover:scale-110 shadow z-20 transition-all duration-200"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    onClick={scrollRight}
-                    aria-label="Próximo"
-                    className="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-background/90 backdrop-blur border border-border items-center justify-center hover:bg-background hover:scale-110 shadow z-20 transition-all duration-200"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </>
-              )}
-              <div
-                ref={scrollRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none py-2 px-1 md:px-4 scroll-smooth"
-              >
-                {events.map((event, idx) => (
-                  <div 
-                    key={event.id} 
-                    className="snap-start min-w-[250px] sm:min-w-[300px] max-w-[320px] animate-fade-in"
-                    style={{ animationDelay: `${idx * 100}ms` }}
-                  >
-                    <EventCard event={event} />
-                  </div>
-                ))}
+        {/* Empty State modernizado */}
+        {!isLoading && !isError && (!events || events.length === 0) && (
+          <section className="px-4 sm:px-6 lg:px-8 pb-16">
+            <div className="text-center py-20">
+              <div className="max-w-lg mx-auto">
+                <div className="w-20 h-20 bg-gradient-to-br from-muted to-muted/50 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <Ticket className="w-10 h-10 text-muted-foreground" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3">Nenhum evento disponível</h3>
+                <p className="text-muted-foreground mb-8 text-lg leading-relaxed">
+                  Não há eventos cadastrados no momento. Volte em breve para descobrir experiências incríveis!
+                </p>
+                <Button asChild size="lg" className="rounded-full px-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <Link to="/events">Explorar Eventos</Link>
+                </Button>
               </div>
             </div>
-          )}
-          {!isLoading && (!events || events.length === 0) && (
-            <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-8 sm:p-12 text-center">
-              <h3 className="text-lg font-semibold">Nenhum evento disponível</h3>
-              <p className="text-sm text-muted-foreground mt-2">Não há eventos cadastrados no momento.</p>
-              <Button asChild className="mt-4"><Link to="/events">Ver eventos</Link></Button>
+          </section>
+        )}
+
+        {/* Error State modernizado */}
+        {isError && (
+          <section className="px-4 sm:px-6 lg:px-8 pb-16">
+            <div className="text-center py-20">
+              <div className="max-w-lg mx-auto">
+                <div className="w-20 h-20 bg-gradient-to-br from-destructive/10 to-destructive/5 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <Search className="w-10 h-10 text-destructive" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3">Erro ao carregar eventos</h3>
+                <p className="text-muted-foreground mb-8 text-lg leading-relaxed">Não foi possível carregar os eventos. Tente novamente.</p>
+                <Button 
+                  onClick={() => window.location.reload()} 
+                  size="lg"
+                  className="rounded-full px-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg hover:shadow-xl transition-all duration-300"
+                >
+                  Tentar novamente
+                </Button>
+              </div>
             </div>
-          )}
-        </div>
-      </section>
+          </section>
+        )}
+      </main>
     </div>
   )
 }
