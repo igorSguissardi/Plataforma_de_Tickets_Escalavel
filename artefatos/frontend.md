@@ -230,7 +230,7 @@ npm run build && aws s3 sync dist/ s3://pulsestage-frontend-prod --delete
 </div>
 
 **URL de Acesso:**
-🔗 **LACKING LINK (IT WILL BE EC2 SO LATER WE NEED TO UPDATE THE DOCS)**
+🔗 **[Acesse a aplicação em produção](http://meu-projeto-dev-frontend-77dca42a.s3-website-us-east-1.amazonaws.com/)**
 
 ## 7. Demonstração em Vídeo
 
