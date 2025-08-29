@@ -44,7 +44,7 @@ export function SiteHeader() {
 
         <nav className="flex items-center gap-1 flex-shrink-0">
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
-            <Link to="/">Home</Link>
+            <Link to="/home">Home</Link>
           </Button>
           <Button asChild variant="ghost" className="hidden sm:inline-flex hover:bg-primary/10 hover:text-primary transition-all duration-200">
             <Link to="/events">Eventos</Link>

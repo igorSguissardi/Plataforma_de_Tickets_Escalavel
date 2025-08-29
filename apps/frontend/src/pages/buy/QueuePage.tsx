@@ -78,6 +78,12 @@ export function QueuePage() {
     return () => clearInterval(interval)
   }, [queueInfo, eventId, navigate])
 
+  useEffect(() => {
+    if (eventId) {
+      navigate(`/events/${eventId}/tickets`)
+    }
+  }, [eventId, navigate])
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
