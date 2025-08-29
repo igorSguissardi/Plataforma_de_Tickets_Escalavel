@@ -10,14 +10,20 @@ import (
 	"gorm.io/gorm"
 )
 
+// TicketUseCase representa a camada de regras de negócio para manipulação de tickets.
+// Ele utiliza o repositório para persistir e recuperar dados do banco.
 type TicketUseCase struct {
 	ticketRepository repository.TicketRepository
 }
 
+// NewTicketUseCase cria uma nova instância de TicketUseCase com o repositório injetado.
 func NewTicketUseCase(ticketRepo repository.TicketRepository) TicketUseCase {
 	return TicketUseCase{ticketRepository: ticketRepo}
 }
 
+// CreateTickets cria múltiplos tickets a partir de uma lista de TicketCreateDTO.
+// Cada tipo de ticket recebe um TicketTypeID (UUID) único, e todos os tickets de
+// uma mesma requisição compartilham esse ID. Retorna os tickets criados.
 func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]models.Ticket, error) {
 	total := 0
 	for _, d := range ticketDTO {
@@ -53,7 +59,7 @@ func (eu *TicketUseCase) CreateTickets(ticketDTO []dto.TicketCreateDTO) ([]model
 	return createdTickets, nil
 }
 
-// Função para buscar todos os tickets de um evento
+// GetTicketsByEventID busca todos os tickets associados a um evento específico.
 func (eu *TicketUseCase) GetTicketsByEventID(eventID string) ([]models.Ticket, error) {
 	tickets, err := eu.ticketRepository.GetTicketsByEventID(eventID)
 	if err != nil {
@@ -63,8 +69,9 @@ func (eu *TicketUseCase) GetTicketsByEventID(eventID string) ([]models.Ticket, e
 	return tickets, nil
 }
 
-// GetTicketTypesByEventID retorna a lista de tipos de ticket (TicketTypeID e metadados)
-// para um evento, agregando por TicketTypeID.
+// GetTicketTypesByEventID retorna a lista de tipos de ticket (TicketTypeInfo) de um evento.
+// Faz a agregação por TicketTypeID, evitando duplicação e retornando apenas os metadados
+// de cada tipo de ingresso.
 func (eu *TicketUseCase) GetTicketTypesByEventID(eventID string) ([]dto.TicketTypeInfo, error) {
 	tickets, err := eu.ticketRepository.GetTicketsByEventID(eventID)
 	if err != nil {
@@ -94,7 +101,7 @@ func (eu *TicketUseCase) GetTicketTypesByEventID(eventID string) ([]dto.TicketTy
 	return res, nil
 }
 
-// Função para buscar todos os tickets de um usuário
+// GetTicketsByUserID busca todos os tickets associados a um usuário específico.
 func (eu *TicketUseCase) GetTicketsByUserID(userID string) ([]models.Ticket, error) {
 	tickets, err := eu.ticketRepository.GetTicketsByUserID(userID)
 	if err != nil {
@@ -104,7 +111,7 @@ func (eu *TicketUseCase) GetTicketsByUserID(userID string) ([]models.Ticket, err
 	return tickets, nil
 }
 
-// Função para buscar um ticket por ID
+// GetTicketByID busca um ticket específico pelo seu ID.
 func (eu *TicketUseCase) GetTicketByID(id uint) (models.Ticket, error) {
 	ticket, err := eu.ticketRepository.GetTicketByID(id)
 	if err != nil {
@@ -114,6 +121,10 @@ func (eu *TicketUseCase) GetTicketByID(id uint) (models.Ticket, error) {
 	return ticket, nil
 }
 
+// BuyTicket realiza a compra de um ticket de um determinado tipo (TicketTypeID).
+// Ele busca um ticket disponível, bloqueia a linha no banco (via transação) e
+// atualiza o status para "sold" atribuindo ao usuário. Caso não haja ingressos
+// disponíveis, retorna erro.
 func (eu *TicketUseCase) BuyTicket(ticketTypeID string, userID string) error {
 	ticket, err := eu.ticketRepository.FindAvailableTicket(ticketTypeID, "available")
 	if err != nil {
