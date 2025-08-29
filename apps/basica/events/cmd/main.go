@@ -5,7 +5,6 @@ import (
 	dbconnection "events/db_connection"
 	"events/repository"
 	"events/usecase"
-	"fmt"
 
 	"github.com/gin-gonic/gin"
 )
@@ -43,22 +42,14 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	dbConnection, err := dbconnection.ConnectDB()
-	if err != nil {
-		panic(err)
-	}
-	EventRepository := repository.NewEventRepository(dbConnection, dynamoClient)
-	LocationRepository := repository.NewLocationRepository(dbConnection)
-	OrganizerRepository := repository.NewOrganizerRepository(dbConnection)
-	LocationUsecase := usecase.NewLocationUsecase(LocationRepository)
-	OrganizerUsecase := usecase.NewOrganizerUsecase(OrganizerRepository)
-	EventUsecase := usecase.NewEventUsecase(EventRepository, LocationUsecase, OrganizerUsecase)
-	EventController := controller.NewEventController(EventUsecase)
 
+	EventRepository := repository.NewEventRepository(dynamoClient)
+	EventUsecase := usecase.NewEventUsecase(EventRepository)
+	EventController := controller.NewEventController(EventUsecase)
+	server.POST("/upload", EventController.UploadFile)
+	server.DELETE("/events/:id", EventController.DeleteEvent)
+	server.GET("/events", EventController.ListAllEvent)
 	server.POST("/event", EventController.CreateEvent)
 	server.GET("/events/:id", EventController.FindEventById)
-	server.GET("/events", EventController.ListAllEvent)
-	fmt.Println(dbConnection)
-	// dbConnection.AutoMigrate(&model.Event{}, &model.Location{}, &model.Organizer{})
 	server.Run(":8000")
 }

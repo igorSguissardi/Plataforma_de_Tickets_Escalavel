@@ -18,6 +18,13 @@ export interface Organizer {
   Contact_Phone: string;
 }
 
+export interface TicketTypeDTO {
+  Sector: string;
+  Type: string;
+  Price: number;
+  Quantity: number;
+}
+
 export interface EventCreationDTO {
   Name: string;
   Description: string;
@@ -26,10 +33,11 @@ export interface EventCreationDTO {
   Genre: string;
   Location: Location;
   Organizer: Organizer;
+  Tickets: TicketTypeDTO[];
 }
 
 export interface Event {
-  ID: number;
+  Id: string;
   Name: string;
   Description: string;
   Event_Date: string; // ISO date string format
