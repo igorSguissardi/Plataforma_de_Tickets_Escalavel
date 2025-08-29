@@ -1,0 +1,15 @@
+services:
+  tickets_service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tickets_service
+    container_name: tickets_service
+    ports:
+      - "8000:8000"
+    networks:
+      - project-network
+
+networks:
+  project-network:
+    external: true

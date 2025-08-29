@@ -1,0 +1,108 @@
+{
+	"id": "abeae958-ea28-4876-973a-4c3b2b14d629",
+	"name": "auth",
+	"timestamp": "2025-08-29T07:04:31.813Z",
+	"collection_id": "47545413-34ff3753-9500-4189-a6d4-e0bf8eda9333",
+	"folder_id": 0,
+	"environment_id": "47545413-9591c57c-3c2d-43da-b569-b63394ad1355",
+	"totalPass": 5,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2025-08-29T07:04:30.666Z",
+	"totalFail": 1,
+	"results": [
+		{
+			"id": "67b165a1-f990-4da3-a463-9ba5d133ae0b",
+			"name": "registrar",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/auth//registrar",
+			"time": 410,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status HTTP é 201 Created": true,
+				"Tempo de resposta <= 300ms": false,
+				"Mensagem de criação presente": true,
+				"Retornou user_id (UUID)": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 201 Created": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 0,
+					"fail": 1
+				},
+				"Mensagem de criação presente": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Retornou user_id (UUID)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				410
+			],
+			"allTests": [
+				{
+					"Status HTTP é 201 Created": true,
+					"Tempo de resposta <= 300ms": false,
+					"Mensagem de criação presente": true,
+					"Retornou user_id (UUID)": true
+				}
+			]
+		},
+		{
+			"id": "1d8ab75e-5cbb-4a5f-a1a4-858cb39cb0c9",
+			"name": "get usuários",
+			"url": "http://ec2-54-242-236-31.compute-1.amazonaws.com/auth//usuarios/e4fc61b7-71e7-4e1e-9aa1-84433d41f5a6",
+			"time": 125,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status HTTP é 200 OK": true,
+				"Tempo de resposta <= 300ms": true
+			},
+			"testPassFailCounts": {
+				"Status HTTP é 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Tempo de resposta <= 300ms": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"Status HTTP é 200 OK": true,
+					"Tempo de resposta <= 300ms": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 535,
+	"collection": {
+		"requests": [
+			{
+				"id": "67b165a1-f990-4da3-a463-9ba5d133ae0b",
+				"method": "POST"
+			},
+			{
+				"id": "1d8ab75e-5cbb-4a5f-a1a4-858cb39cb0c9",
+				"method": "GET"
+			}
+		]
+	}
+}
