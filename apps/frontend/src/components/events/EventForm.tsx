@@ -24,7 +24,7 @@ export function EventForm() {
   const [tickets, setTickets] = useState<TicketTypeDTO[]>([]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { register, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm<EventCreationDTO>({
+  const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm<EventCreationDTO>({
     defaultValues: {
       Name: '',Description: '',Event_Date: '',Image_URL: '',Genre: '',
       Location: { Name: '', Address_street: '', Address_city: '', Address_state: '', Address_zipcode: '', Phone: '' },

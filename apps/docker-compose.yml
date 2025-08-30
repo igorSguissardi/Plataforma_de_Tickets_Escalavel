@@ -1,21 +1,21 @@
 services:
   auth:
     build:
-      context: ./basica/auth/service
+      context: ./backend/auth/service
       dockerfile: auth-dev.dockerfile
     ports:
       - "8084:8084"
     env_file:
-      - ./basica/auth/service/.env
+      - ./backend/auth/service/.env
     volumes:
-      - ./basica/auth/service:/app
+      - ./backend/auth/service:/app
     restart: unless-stopped
     networks:
       - project-network
 
   events_service:
     build:
-      context: ./basica/events
+      context: ./backend/events
       dockerfile: Dockerfile
     image: events_service
     container_name: events_service

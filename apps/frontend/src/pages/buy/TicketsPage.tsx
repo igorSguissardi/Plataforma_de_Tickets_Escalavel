@@ -2,35 +2,20 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { 
   ArrowLeft,
-  Calendar,
-  MapPin,
-  Clock,
-  Minus,
-  Plus,
-  CreditCard,
-  Shield,
-  Ticket,
   Timer,
   AlertCircle,
-  ChevronRight
+  ChevronRight,
+  Minus,
+  Plus,
+  Ticket,
+  Shield,
+  CreditCard
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { fetchTicketsByEvent, buyTicket } from '@/api/tickets'
 import { useAuth } from '@/contexts/AuthContext'
-
-interface Event {
-  id: string
-  name: string
-  date: string
-  time: string
-  location: {
-    name: string
-    address: string
-  }
-  image: string
-}
 
 interface TicketType {
   id: string
@@ -51,12 +36,11 @@ export function TicketsPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
-  const [event, setEvent] = useState<Event | null>(null)
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [timeRemaining, setTimeRemaining] = useState(15 * 60) // 15 minutos em segundos
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [errorMessage] = useState<string | null>(null)
 
   // Buscar dados reais da API
   useEffect(() => {
@@ -105,15 +89,15 @@ export function TicketsPage() {
     return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   }
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('pt-BR', { 
-      weekday: 'long', 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })
-  }
+  // const formatDate = (dateString: string) => {
+  //   const date = new Date(dateString)
+  //   return date.toLocaleDateString('pt-BR', { 
+  //     weekday: 'long', 
+  //     year: 'numeric', 
+  //     month: 'long', 
+  //     day: 'numeric' 
+  //   })
+  // }
 
   const getQuantity = (ticketId: string) => {
     return cart.find(item => item.ticketId === ticketId)?.quantity || 0
@@ -193,18 +177,6 @@ export function TicketsPage() {
     )
   }
 
-  if (!event) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
-          <h1 className="text-xl font-semibold">Evento não encontrado</h1>
-          <Button onClick={() => navigate('/events')}>Voltar aos Eventos</Button>
-        </div>
-      </div>
-    )
-  }
-
   if (ticketTypes.length === 0) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -240,7 +212,7 @@ export function TicketsPage() {
                   </Link>
                   <ChevronRight className="h-4 w-4" />
                   <Link to={`/events/${eventId}`} className="hover:text-foreground transition-colors">
-                    {event.name}
+                    {eventId}
                   </Link>
                   <ChevronRight className="h-4 w-4" />
                   <span className="text-foreground">Ingressos</span>
@@ -271,21 +243,7 @@ export function TicketsPage() {
             <CardContent className="pt-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex-1">
-                  <h2 className="font-semibold text-lg text-foreground">{event.name}</h2>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground mt-2">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-primary" />
-                      <span>{formatDate(event.date)}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-primary" />
-                      <span>{event.time}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-primary" />
-                      <span>{event.location.name}</span>
-                    </div>
-                  </div>
+                  <h2 className="font-semibold text-lg text-foreground">{eventId}</h2>
                 </div>
               </div>
             </CardContent>
