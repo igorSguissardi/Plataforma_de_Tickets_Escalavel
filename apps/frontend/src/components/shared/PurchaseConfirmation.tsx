@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle, Download, Eye, ArrowRight } from 'lucide-react'
+import { CheckCircle, Download, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -53,7 +53,7 @@ export function PurchaseConfirmation({ isOpen, onClose, tickets, total }: Purcha
 
           {/* Lista de ingressos */}
           <div className="space-y-2">
-            {tickets.slice(0, showTickets ? tickets.length : 2).map((ticket, index) => (
+            {tickets.slice(0, showTickets ? tickets.length : 2).map((ticket) => (
               <div key={ticket.id} className="flex justify-between items-center py-2 px-3 bg-muted/20 rounded-md">
                 <div>
                   <p className="text-sm font-medium">{ticket.type}</p>
