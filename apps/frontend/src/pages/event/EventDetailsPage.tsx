@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { fetchEventById } from '@/api/events'
-import { fetchTicketsByEvent, buyTicket } from '@/api/tickets'
+import { fetchTicketsByEvent } from '@/api/tickets'
 import {
   Calendar,
   MapPin,
@@ -9,11 +9,8 @@ import {
   Users,
   Star,
   Ticket,
-  Shield,
   AlertCircle,
   ArrowLeft,
-  Heart,
-  Share2,
   Plus,
   Minus,
   ShoppingCart,
@@ -30,7 +27,7 @@ import { ptBR } from 'date-fns/locale'
 export function EventDetailsPage() {
   const { eventId } = useParams()
   const navigate = useNavigate()
-  const { user, isAuthenticated } = useAuth()
+  const { isAuthenticated } = useAuth()
   const [event, setEvent] = useState<ApiEvent | null>(null)
   const [ticketTypes, setTicketTypes] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)

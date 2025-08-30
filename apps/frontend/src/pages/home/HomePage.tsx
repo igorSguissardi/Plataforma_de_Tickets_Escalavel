@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Link } from 'react-router-dom'
-import { Search, MapPin, CalendarDays, ArrowRight, Ticket, Music, Trophy, Clapperboard, UtensilsCrossed } from 'lucide-react'
+import { Search, MapPin, CalendarDays, ArrowRight, Ticket } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 
@@ -59,31 +59,6 @@ function HeroEventCard({ event }: { event: Event }) {
         </div>
       </div>
     </div>
-  )
-}
-
-// Card moderno de categoria
-function CategoryCard({ icon: Icon, title, description, href, color }: { 
-  icon: any, 
-  title: string, 
-  description: string, 
-  href: string,
-  color: string 
-}) {
-  return (
-    <Link 
-      to={href}
-      className="group relative p-6 rounded-2xl border border-border/50 bg-card hover:border-primary/30 transition-all duration-500 hover:scale-105 hover:shadow-xl"
-    >
-      <div className={`inline-flex h-12 w-12 items-center justify-center rounded-xl ${color} mb-4 group-hover:scale-110 transition-transform duration-300`}>
-        <Icon className="h-6 w-6 text-white" />
-      </div>
-      <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">{title}</h3>
-      <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
-      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        <ArrowRight className="h-5 w-5 text-primary" />
-      </div>
-    </Link>
   )
 }
 
@@ -153,38 +128,6 @@ export function HomePage() {
 
   const heroEvents = events?.slice(0, 4) || []
   const featuredEvents = events?.slice(4, 10) || []
-
-  // Dados das categorias
-  const categories = [
-    {
-      icon: Music,
-      title: "Shows & Festivais",
-      description: "Os melhores shows e festivais de música da cidade",
-      href: "/events?category=music",
-      color: "bg-gradient-to-br from-purple-500 to-pink-600"
-    },
-    {
-      icon: Trophy,
-      title: "Esportes",
-      description: "Jogos, campeonatos e eventos esportivos",
-      href: "/events?category=sports",
-      color: "bg-gradient-to-br from-green-500 to-emerald-600"
-    },
-    {
-      icon: Clapperboard,
-      title: "Teatro & Arte",
-      description: "Peças teatrais, exposições e eventos culturais",
-      href: "/events?category=theater",
-      color: "bg-gradient-to-br from-blue-500 to-cyan-600"
-    },
-    {
-      icon: UtensilsCrossed,
-      title: "Gastronomia",
-      description: "Festivais gastronômicos e experiências culinárias",
-      href: "/events?category=food",
-      color: "bg-gradient-to-br from-orange-500 to-red-600"
-    }
-  ]
 
   return (
     <div className="min-h-screen bg-background">
