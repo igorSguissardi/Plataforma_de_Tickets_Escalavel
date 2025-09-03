@@ -1,0 +1,8 @@
+POST http://localhost:3001/subscription
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwidXNlcl9pZCI6IjczNzI0MmU1LWU0MzktNDFjMC04NTZkLWVlZjM0ZGNmMTYyMSIsImV4cCI6MTc1NjkyMzg4OH0.wlN3IQs1b6mpX5KC9dq70NYebnJeyuK4Z7lCGD5KFRg
+
+{
+  "amount": 2000,
+  "currency": "usd"
+}
