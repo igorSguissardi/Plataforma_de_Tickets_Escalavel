@@ -5,9 +5,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CreatePaymentIntentUseCase } from 'src/aplication/use-cases/create-payment-intent.use-cases';
 import { PaymentGateway } from 'src/aplication/ports/payment.gateway';
 import { StripePaymentGateway } from 'src/infraestructure/gateways/stripe-payment.gateway';
+import { HandleSuccessfulPaymentUseCase } from 'src/aplication/use-cases/handler-succes-use-cases';
+import { SqsModule } from 'src/sqs.module';
+import { SubscriptionWebhookHandler } from 'src/infraestructure/gateways/stripe-webhook.gateway';
 
 @Module({
   imports: [
+    SqsModule,
     StripeModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -25,6 +29,8 @@ import { StripePaymentGateway } from 'src/infraestructure/gateways/stripe-paymen
   controllers: [SubscriptionController],
   providers: [
     CreatePaymentIntentUseCase,
+    HandleSuccessfulPaymentUseCase,
+    SubscriptionWebhookHandler,
     {
       provide: PaymentGateway,
       useClass: StripePaymentGateway
