@@ -3,10 +3,12 @@ package main
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
+	"events/middlewares"
 	"events/repository"
 	"events/usecase"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 )
 
 // main é a função de entrada para o microsserviço de eventos.
@@ -36,6 +38,7 @@ func main() {
 	server := gin.Default()
 
 	// Adiciona middleware CORS
+	_ = godotenv.Load()
 	server.Use(CORSMiddleware())
 
 	dynamoClient, err := dbconnection.ConnectDynamoDB()
@@ -46,10 +49,18 @@ func main() {
 	EventRepository := repository.NewEventRepository(dynamoClient)
 	EventUsecase := usecase.NewEventUsecase(EventRepository)
 	EventController := controller.NewEventController(EventUsecase)
-	server.POST("/upload", EventController.UploadFile)
-	server.DELETE("/events/:id", EventController.DeleteEvent)
+
+	// Public
 	server.GET("/events", EventController.ListAllEvent)
-	server.POST("/event", EventController.CreateEvent)
 	server.GET("/events/:id", EventController.FindEventById)
+
+	// Protected
+	protected := server.Group("/")
+	protected.Use(middlewares.AuthenticationMiddleware)
+	{
+		protected.POST("/upload", EventController.UploadFile)
+		protected.POST("/event", EventController.CreateEvent)
+		protected.DELETE("/events/:id", EventController.DeleteEvent)
+	}
 	server.Run(":8000")
 }

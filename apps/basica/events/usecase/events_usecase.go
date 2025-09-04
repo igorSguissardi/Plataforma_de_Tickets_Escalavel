@@ -36,7 +36,8 @@ func NewEventUsecase(EventRepository repository.EventRepository) EventUsecase {
 // Ele verifica se o evento já existe, cria a localização e o organizador associados,
 // salva o evento e retorna um DTO de resposta.
 func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error) {
-	events, _ := eu.EventRepository.FindEventByNameAndDate(event.Name, event.Event_Date)
+	normalized := event.Event_Date.UTC().Truncate(time.Second)
+	events, _ := eu.EventRepository.FindEventByNameAndDate(event.Name, normalized)
 	if len(events) > 0 {
 		return dto.EventResponseDTO{}, fmt.Errorf("evento já existe")
 	}
@@ -48,7 +49,7 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 		Id:          event_id,
 		Name:        event.Name,
 		Description: event.Description,
-		Event_Date:  event.Event_Date,
+		Event_Date:  normalized,
 		Image_URL:   event.Image_URL,
 		Genre:       event.Genre,
 		Location:    event.Location,
@@ -124,6 +125,7 @@ func (eu *EventUsecase) CreateEvent(event dto.EventCreationDTO) (dto.EventRespon
 
 	return eventResponse, nil
 }
+
 // GetEventById busca um evento pelo seu ID.
 // Ele recupera o evento e, em seguida, busca os detalhes da localização e do organizador associados
 // para montar o DTO de resposta.
@@ -154,7 +156,8 @@ func (eu *EventUsecase) GetAllEvent() ([]dto.EventResponseDTO, error) {
 	if err != nil {
 		return []dto.EventResponseDTO{}, err
 	}
-	var eventResponses []dto.EventResponseDTO
+	// Initialize as empty slice (non-nil) so JSON encodes as [] instead of null
+	eventResponses := make([]dto.EventResponseDTO, 0, len(events))
 	for _, event := range events {
 		eventResponse := dto.EventResponseDTO{
 			Id:          event.Id,
