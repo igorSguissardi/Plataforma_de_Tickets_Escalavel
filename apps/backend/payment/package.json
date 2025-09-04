@@ -20,6 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@aws-sdk/client-sqs": "^3.879.0",
     "@golevelup/nestjs-stripe": "^0.9.3",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",
@@ -28,6 +29,7 @@
     "@nestjs/mapped-types": "*",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11.0.1",
+    "@ssut/nestjs-sqs": "^3.0.1",
     "passport-jwt": "^4.0.1",
     "raw-body": "^3.0.0",
     "reflect-metadata": "^0.2.2",
