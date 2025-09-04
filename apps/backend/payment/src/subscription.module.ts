@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { SubscriptionController } from 'src/infraestructure/http/subscription.controller';
-import { StripeModule} from '@golevelup/nestjs-stripe';
+import { StripeModule } from '@golevelup/nestjs-stripe';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CreatePaymentIntentUseCase } from 'src/aplication/use-cases/create-payment-intent.use-cases';
 import { PaymentGateway } from 'src/aplication/ports/payment.gateway';
@@ -33,8 +33,8 @@ import { SubscriptionWebhookHandler } from 'src/infraestructure/gateways/stripe-
     SubscriptionWebhookHandler,
     {
       provide: PaymentGateway,
-      useClass: StripePaymentGateway
-    }
+      useClass: StripePaymentGateway,
+    },
   ],
 })
 export class SubscriptionModule {}

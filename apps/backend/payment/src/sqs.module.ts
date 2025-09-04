@@ -14,9 +14,7 @@ import { SqsGateway } from 'src/infraestructure/gateways/sqs-gateway';
         producers: [
           {
             name: configService.get<string>('SQS_PRODUCER_NAME') ?? 'nome',
-            queueUrl:
-              configService.get<string>('SQS_QUEUE_URL') ??
-              'url',
+            queueUrl: configService.get<string>('SQS_QUEUE_URL') ?? 'url',
             region: configService.get<string>('SQS_REGION') ?? 'us-east-1',
           },
         ],
