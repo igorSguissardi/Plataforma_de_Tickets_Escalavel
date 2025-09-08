@@ -5,6 +5,7 @@ import (
 	"errors"
 	"events/model"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -79,37 +80,57 @@ func (er *EventRepository) FindEventById(id string) (model.Event, error) {
 
 // FindEventByNameAndDate busca eventos por nome e data.
 func (er *EventRepository) FindEventByNameAndDate(name string, date time.Time) ([]model.Event, error) {
-	fmt.Println("opa")
-	input := &dynamodb.QueryInput{
-		TableName: aws.String("events"),
-		IndexName: aws.String("Name-Event_Date-index"),
-		KeyConditions: map[string]types.Condition{
-			"Name": {
-				ComparisonOperator: types.ComparisonOperatorEq,
-				AttributeValueList: []types.AttributeValue{
-					&types.AttributeValueMemberS{Value: name},
-				},
-			},
-			"Event_Date": {
-				ComparisonOperator: types.ComparisonOperatorEq,
-				AttributeValueList: []types.AttributeValue{
-					&types.AttributeValueMemberS{Value: date.Format(time.RFC3339)},
-				},
-			},
+	norm := date.UTC().Truncate(time.Second).Format(time.RFC3339)
+
+	qi := &dynamodb.QueryInput{
+		TableName:              aws.String("events"),
+		IndexName:              aws.String("Name-Event_Date-index"),
+		KeyConditionExpression: aws.String("#N = :name AND Event_Date = :date"),
+		ExpressionAttributeNames: map[string]string{
+			"#N": "Name",
 		},
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":name": &types.AttributeValueMemberS{Value: name},
+			":date": &types.AttributeValueMemberS{Value: norm},
+		},
+		Limit: aws.Int32(1),
 	}
 
-	resp, err := er.dynamoClient.Query(context.TODO(), input)
+	resp, err := er.dynamoClient.Query(context.TODO(), qi)
 	if err != nil {
+		if strings.Contains(err.Error(), "ValidationException") {
+			si := &dynamodb.ScanInput{
+				TableName:                aws.String("events"),
+				FilterExpression:         aws.String("#N = :name AND Event_Date = :date"),
+				ExpressionAttributeNames: map[string]string{"#N": "Name"},
+				ExpressionAttributeValues: map[string]types.AttributeValue{
+					":name": &types.AttributeValueMemberS{Value: name},
+					":date": &types.AttributeValueMemberS{Value: norm},
+				},
+				Limit: aws.Int32(1),
+			}
+			sresp, serr := er.dynamoClient.Scan(context.TODO(), si)
+			if serr != nil {
+				return nil, serr
+			}
+			var events []model.Event
+			for _, item := range sresp.Items {
+				var event model.Event
+				if uerr := attributevalue.UnmarshalMap(item, &event); uerr != nil {
+					return nil, uerr
+				}
+				events = append(events, event)
+			}
+			return events, nil
+		}
 		return nil, err
 	}
 
 	var events []model.Event
 	for _, item := range resp.Items {
 		var event model.Event
-		err := attributevalue.UnmarshalMap(item, &event)
-		if err != nil {
-			return nil, err
+		if uerr := attributevalue.UnmarshalMap(item, &event); uerr != nil {
+			return nil, uerr
 		}
 		events = append(events, event)
 	}
