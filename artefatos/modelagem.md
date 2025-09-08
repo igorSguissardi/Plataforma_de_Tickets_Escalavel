@@ -280,4 +280,353 @@ Os casos de uso priorizam a experiência em picos (fila, reserva e compra) e os 
 
 ---
 
+# Modelagem do Sistema — Casos de Uso do **Organizador** (PulseStage)
+
+Este artefato modela o comportamento do sistema sob a ótica do **organizador** de eventos (estilo completo de Cockburn). Inclui **PlantUML** funcional e descrições completas para copiar/colar no VS Code.
+
+---
+
+## 1. Diagrama de Casos de Uso (Organizador)
+
+![Diagrama de Casos de Uso — Organizador](./../assets/modelagem/organizador_uml.png)
+
+---
+
+## 2. Catálogo de Casos de Uso (descrições completas)
+
+As seções seguem **Cockburn**: *Escopo; Nível; Atores; Interessados e interesses; Pré‑condições; Pós‑condições; Fluxo Básico; Fluxos alternativos/exceções; Requisitos especiais; Lista de variantes; Frequência; Problemas em aberto*.
+
+### 2.0 **UC-00 — Autenticar-se**
+
+**Escopo**: Sistema PulseStage  
+**Nível**: Sub-função   
+**Atores**: Organizador     
+**Interessados e interesses**:  
+
+* **Organizador**: acessar o painel com segurança e rapidez.
+* **Empresa**: proteger dados e permissões.
+
+**Pré-condições:** Conta de organizador existente.
+**Pós-condições:** Sessão autenticada; token JWT emitido com perfil/roles.
+
+**Fluxo básico:**
+
+* Organizador abre a página de login.
+
+* Informa **e-mail** e **senha**.
+
+* Sistema valida **credenciais**.
+
+* (Opcional) Sistema solicita **2FA**.
+
+* Sistema emite **JWT** e redireciona ao painel.
+
+**Extensões:**  
+3a. Credenciais inválidas: informar erro e oferecer recuperação de acesso.  
+4a. 2FA falhou/expirou: permitir reenviar código; registrar tentativa.  
+3b. Conta bloqueada/inativa: solicitar verificação adicional.   
+
+**Requisitos especiais:** rate-limit para login, captcha adaptativo, suporte a 2FA, logs de auditoria, RBAC/ABAC.   
+**Lista de variantes:** SSO (Google/Microsoft), magic link/passwordless, recuperação por e-mail/SMS.    
+**Frequência:** Alta.   
+**Problemas em aberto:** política de senha e exigência de 2FA por papel.    
+
+### 2.1 **UC‑O1 — Criar/Editar Evento**
+
+**Escopo:** Sistema PulseStage  
+**Nível:** Objetivo do usuário  
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** cadastrar eventos com rapidez, sem inconsistências.
+* **Empresa:** catálogo íntegro; eventos bem descritos aumentam conversão.
+
+**Pré‑condições:** Organizador autenticado (UC‑O0).
+**Pós‑condições:** Evento salvo em rascunho ou atualizado com nova versão.
+
+**Fluxo básico:**
+
+1. Organizador acessa “Meus eventos” e escolhe **Criar** ou **Editar**.
+2. Sistema exibe formulário (título, local, datas, imagem, descrição, políticas).
+3. Organizador preenche/edita campos obrigatórios.
+4. Sistema valida dados e salva **rascunho**.
+5. Sistema sugere **Configurar Tipos/Lotes** (UC‑O2).
+
+**Alternativos/exceções:**  
+3a. Campo obrigatório ausente/arquivo inválido → sistema destaca campos e impede salvar.    
+4a. Conflito de edição concorrente → sistema solicita recarregar e mesclar. 
+4b. Erro de gravação → sistema mantém rascunho local e oferece tentar novamente.    
+
+**Requisitos especiais:** versionamento; autosave; validação de imagem (dimensão/tamanho).  
+**Variantes:** importação por template; clonagem de evento. 
+**Frequência:** Alta (pré‑lançamento).  
+**Problemas em aberto:** regras por tipo de evento (multi‑dia etc.).    
+
+---
+
+### 2.2 **UC‑O2 — Configurar Tipos/Lotes de Ingresso**
+
+**Escopo:** PulseStage  
+**Nível:** Sub‑função   
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** controle de estoque, preços, limites e janelas.
+* **Empresa:** evitar overselling e incoerências de preço.
+
+**Pré‑condições:** Evento em rascunho/existente; autenticado.
+**Pós‑condições:** Tipos/lotes criados/atualizados, regras persistidas.
+
+**Fluxo básico:**
+
+1. Organizador abre **Tipos/Lotes** do evento.
+2. Sistema lista tipos existentes e opção **Adicionar lote**.
+3. Organizador define **nome**, **estoque**, **preço**, **período**, **limites por CPF**, **meia/inteira**.
+4. Sistema valida coerência (ex.: períodos não sobrepostos).
+5. Sistema salva e atualiza resumo do evento.
+
+**Alternativos/exceções:**  
+3a. Estoque total < reservas existentes → bloquear e orientar ajuste.   
+3b. Períodos sobrepostos → sugerir correção automática. 
+4a. Quota inválida → informar regra (ex.: máx. 4 ingressos/CPF).    
+5a. Há vendas em andamento → criar **novo lote** em vez de alterar o antigo.    
+
+**Requisitos especiais:** integridade transacional; idempotência ao salvar. 
+**Variantes:** cupons/parcelamento; taxas repassadas ou absorvidas. 
+**Frequência:** Média.  
+**Problemas em aberto:** comprovação de meia/PCD.   
+
+---
+
+### 2.3 **UC‑O3 — Publicar/Despublicar Evento**
+
+**Escopo:** PulseStage  
+**Nível:** Objetivo do usuário  
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** abrir/fechar vendas no momento certo.
+* **Empresa:** evitar páginas “mortas” e preservar reputação.
+
+**Pré‑condições:** Evento válido; ao publicar, possuir ao menos um lote ativo (UC‑O2).
+**Pós‑condições:** Estado alterado para **Publicado** (ou **Não listado/Despublicado**).
+
+**Fluxo básico:**
+
+1. Organizador solicita **Publicar**.
+2. Sistema executa pré‑check (campos obrigatórios, lotes ativos, datas).
+3. Sistema grava **Publicado** e torna o evento visível na vitrine.
+4. (Opcional) Recomenda **Configurar Fila Virtual** (UC‑O4).
+
+**Alternativos/exceções:**  
+2a. Pré‑check falhou → listar pendências e impedir publicação.  
+3a. Janela futura → agendar publicação automática.  
+3b. **Despublicar** → ocultar o evento e pausar vendas. 
+
+**Requisitos especiais:** auditoria; publicação agendada; rollback.     
+**Variantes:** “Não listado” (link direto).     
+**Frequência:** Média.      
+**Problemas em aberto:** sync com marketplaces externos.    
+
+---
+
+### 2.4 **UC‑O4 — Configurar Fila Virtual**
+
+**Escopo:** PulseStage  
+**Nível:** Sub‑função   
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** controlar picos e garantir justiça.
+* **Empresa:** proteger disponibilidade e UX sob alta carga.
+
+**Pré‑condições:** Evento publicado ou em pré‑lançamento; autenticado.
+**Pós‑condições:** Regras de fila aplicadas ao evento.
+
+**Fluxo básico:**
+
+1. Abrir **Fila Virtual** do evento.
+2. Definir capacidade simultânea, janela de abertura e priorização.
+3. Configurar mensagens de espera e ETA.
+4. Salvar e ativar política.
+
+**Alternativos/exceções:**  
+2a. Parâmetros inválidos → normalizar limites mínimos/máximos.  
+4a. Ativação muito próxima da abertura → alertar risco e pedir confirmação. 
+
+**Requisitos especiais:** atualização ≤ 10s; antifraude/bot.    
+**Variantes:** “wave releases”; fila por lote.  
+**Frequência:** Média (lançamentos).    
+**Problemas em aberto:** critérios de prioridade auditáveis.    
+
+---
+
+### 2.5 **UC‑O5 — Acompanhar Vendas (Dashboard)**
+
+**Escopo:** PulseStage  
+**Nível:** Objetivo do usuário  
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** visão em tempo real de vendas, receita, conversão e estoque.
+* **Empresa:** transparência e redução de chamados.
+
+**Pré‑condições:** Evento existente; autenticado.
+**Pós‑condições:** Nenhuma — consulta realizada.
+
+**Fluxo básico:**
+
+1. Abrir **Dashboard** do evento.
+2. Exibir KPIs (vendidos/estoque, receita, aprovação, funil).
+3. Filtrar por lote, data, canal.
+4. Atualizar visualizações.
+5. (Opcional) Ir para **Exportar** (UC‑O6), **Reembolsos** (UC‑O7) ou **Comunicados** (UC‑O9).
+
+**Alternativos/exceções:**  
+2a. Latência de dados → indicar último refresh e oferecer “Atualizar”.  
+3a. Filtro inválido → resetar e informar.   
+
+**Requisitos especiais:** p95 < 2s; paginação; agregações consistentes.     
+**Variantes:** tempo real via WebSocket; snapshots por hora.    
+**Frequência:** Alta.   
+**Problemas em aberto:** granularidade por origem/UTM.  
+
+---
+
+### 2.6 **UC‑O6 — Exportar Relatórios**
+
+**Escopo:** PulseStage  
+**Nível:** Sub‑função   
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Organizador:** conciliação financeira e prestação de contas.
+* **Financeiro:** formatos compatíveis com ERP/BI.
+
+**Pré‑condições:** Acesso ao dashboard (UC‑O5).
+**Pós‑condições:** Arquivo gerado e disponível.
+
+**Fluxo básico:**
+
+1. Selecionar tipo de exportação (vendas, financeiro, check‑in).
+2. Definir período/filtros/formato (CSV, XLSX, PDF).
+3. Processar e disponibilizar arquivo.
+4. Baixar ou enviar por e‑mail.
+
+**Alternativos/exceções:**  
+3a. Volume alto → processamento assíncrono e notificação quando pronto.     
+3b. Falha de geração → registrar erro e permitir reprocesso.    
+
+**Requisitos especiais:** anonimização de PII (LGPD); timezone.     
+**Variantes:** entrega em S3/Drive; webhooks.   
+**Frequência:** Média semanal/mensal.   
+**Problemas em aberto:** modelos contábeis por país.    
+
+---
+
+### 2.7 **UC‑O7 — Gerenciar Reembolsos/Trocas**
+
+**Escopo:** PulseStage  
+**Nível:** Objetivo do usuário  
+**Atores:** Organizador     
+**Interessados e interesses:**  
+
+* **Comprador:** solução ágil.
+* **Organizador/Empresa:** reduzir chargebacks e manter confiança.
+
+**Pré‑condições:** Venda existente; políticas definidas; autenticado.
+**Pós‑condições:** Solicitação registrada; estado atualizado; integração com **Gateway de Pagamentos** quando aplicável.
+
+**Fluxo básico:**
+
+1. Abrir **Reembolsos/Trocas**.
+2. Buscar venda por pedido/CPF/e‑mail.
+3. Ver elegibilidade conforme política.
+4. Selecionar **Reembolsar** (total/parcial) ou **Gerar troca**.
+5. Registrar solicitação e acionar **Gateway**.
+6. Atualizar status e registrar auditoria.
+
+**Alternativos/exceções:**      
+3a. Ineligível (fora de prazo) → informar política e bloquear.      
+5a. Gateway fora do ar → deixar **pendente** e agendar retentativas com idempotência.       
+6a. Divergência contábil → marcar para revisão manual.      
+
+**Requisitos especiais:** trilhas de auditoria; idempotência; reconciliação.        
+**Variantes:** voucher em vez de estorno; retenção de taxa.     
+**Frequência:** Baixa, porém sensível.      
+**Problemas em aberto:** automação por SLA.     
+
+---
+
+### 2.8 **UC‑O8 — Gerenciar Equipe e Permissões**
+
+**Escopo:** PulseStage      
+**Nível:** Sub‑função       
+**Atores:** Organizador     
+**Interessados e interesses:**      
+
+* **Organizador:** delegar gestão com segurança.
+* **Empresa:** governança e rastreabilidade.
+
+**Pré‑condições:** Autenticado; ser “owner” do evento.
+**Pós‑condições:** Usuários convidados/roles atualizados.
+
+**Fluxo básico:**
+
+1. Acessar **Equipe** do evento.
+2. Convidar por e‑mail e definir **papel** (owner, editor, financeiro, check‑in).
+3. Sistema envia convite e registra pendente.
+4. Convidado aceita; sistema ativa permissão.
+
+**Alternativos/exceções:**      
+3a. E‑mail rejeitado → reenviar/alterar.        
+4a. Convite expirado → regenerar link.      
+4b. Conflito de papéis → política de “mínimo privilégio”.       
+
+**Requisitos especiais:** RBAC/ABAC; auditoria.     
+**Variantes:** equipes por organização vs por evento.       
+**Frequência:** Média no início.        
+**Problemas em aberto:** herança de permissões.     
+
+---
+
+### 2.9 **UC‑O9 — Enviar Comunicados aos Compradores**
+
+**Escopo:** PulseStage      
+**Nível:** Objetivo do usuário      
+**Atores:** Organizador     
+**Interessados e interesses:**      
+
+* **Compradores:** informações úteis (alterações, logística).
+* **Organizador/Empresa:** reduzir no‑shows e suporte.
+
+**Pré‑condições:** Evento com vendas; autenticado.
+**Pós‑condições:** Comunicação registrada e enviada via **Serviço de Notificações**.
+
+**Fluxo básico:**
+
+1. Abrir **Comunicados**.
+2. Segmentar público (todos, lote X, data Y, status Z).
+3. Redigir mensagem (assunto, corpo, anexos/links).
+4. Validar e mostrar estimativa de alcance.
+5. Confirmar envio.
+6. Despachar para o serviço de notificações e exibir relatório de entregas.
+
+**Alternativos/exceções:**      
+4a. Conteúdo inválido (URL proibida/HTML malformado) → bloquear e orientar.     
+6a. Falha parcial de entrega → retentativas e relatório de bounce.      
+
+**Requisitos especiais:** opt‑out; limites anti‑spam; logs.     
+**Variantes:** e‑mail, SMS, push; envio imediato vs agendado.       
+**Frequência:** Média.      
+**Problemas em aberto:** templates aprovados e A/B.     
+
+---
+
+## 3. Observações finais
+
+* UC‑O1→O4 cobrem preparação e abertura; UC‑O5→O7 operação e pós‑venda; UC‑O8/UC‑O9 governança e comunicação.
+* Fluxos contemplam **pré‑condições**, **exceções** e **RNFs** (idempotência, auditoria, desempenho, antifraude).
+
+
 <sup>Fonte: Material produzido pelos autores (2025)</sup>
