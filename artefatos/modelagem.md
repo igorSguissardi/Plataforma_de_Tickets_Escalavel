@@ -69,7 +69,7 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 4a. Perda de sessão: Sistema reata posição por token seguro; se impossível, informa e reencaminha ao início.  
 5a. Notificação falha: Sistema mantém polling a cada 10 s.
 
-**Requisitos especiais:** Suportar 100.000 usuários; atualização ≤ 10 s; antifraude/bot.  
+**Requisitos especiais:** Suportar 50.000 usuários; atualização ≤ 10 s; antifraude/bot.  
 **Lista de variantes:** Prioridade (premium/ordem de chegada); cálculo de ETA por throughput histórico.  
 **Frequência de ocorrência:** Média (lançamentos).  
 **Problemas em aberto:** Critérios de prioridade; transparência anti‑bot.
@@ -110,7 +110,7 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 8a. Falha de confirmação após débito: Sistema registra como “pendente” e reconcilia via webhook; usuário informado.  
 9a. Falha no envio de e‑mail: Sistema enfileira para reenvio e disponibiliza download em “Meus Ingressos”.
 
-**Requisitos especiais:** p95 ≤ 30 s no pagamento; reserva 10 min; idempotência; controle transacional contra overselling; logs de auditoria.  
+**Requisitos especiais:** p95 ≤ 1 min no pagamento; reserva 30 min; idempotência; controle transacional contra overselling; logs de auditoria.  
 **Lista de variantes:** Pix/cartão/boleto; cupons por regra; parcelamento.  
 **Frequência de ocorrência:** Média.  
 **Problemas em aberto:** Compra em grupo; sincronização multi‑dispositivo em tempo real.
@@ -139,7 +139,7 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 **Extensões:**  
 3a. Excede limite por usuário: Sistema bloqueia e informa regra.  
 4a. Disponibilidade mudou: Sistema sincroniza estoque e ajusta itens.  
-5a. Carrinho expira (10 min de reserva): Sistema remove reservas e notifica.  
+5a. Carrinho expira (30 min de reserva): Sistema remove reservas e notifica.  
 5b. Edição concorrente em outro dispositivo: Sistema pergunta qual estado manter.
 
 **Requisitos especiais:** Persistência 30 min; sincronização; versionamento otimista.  
@@ -171,7 +171,6 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 **Extensões:**  
 2a. Nenhum ingresso: Sistema exibe estado vazio e sugere eventos.  
 5a. Falha de download: Sistema oferece reenvio por e‑mail/novo link.  
-5b. Modo offline: Sistema exibe versão armazenada em cache (quando disponível).
 
 **Requisitos especiais:** Ordenação cronológica; QR Code válido; opção offline.  
 **Lista de variantes:** Formatos de arquivo (PDF/PKPass).  
@@ -201,12 +200,8 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 
 **Extensões:**  
 3a. Credenciais inválidas: Sistema informa erro e oferece recuperação (UC7).  
-3b. Rate limiting: Após 5 tentativas/min, solicitar CAPTCHA e aguardar.  
 4a. Conta bloqueada: Solicitar verificação adicional.  
-5a. Necessário 2FA (variante): Solicitar código e concluir login.
 
-**Requisitos especiais:** p95 ≤ 3 s; hashing seguro; revogação/refresh.  
-**Lista de variantes:** Social login; 2FA; “lembrar‑me”.  
 **Frequência:** Alta (diária).  
 **Problemas em aberto:** Detecção de login suspeito.
 
@@ -241,7 +236,6 @@ As descrições abaixo seguem a estrutura: Escopo; Nível; Atores; Interessados 
 7a. Senha fraca/igual à anterior: Sistema solicita nova senha forte.
 
 **Requisitos especiais:** Token expira em 1 h; trilhas de auditoria; proteção contra brute‑force.  
-**Lista de variantes:** Recuperação via SMS; perguntas de segurança.  
 **Frequência:** Baixa.  
 **Problemas em aberto:** Políticas de complexidade por contexto.
 
