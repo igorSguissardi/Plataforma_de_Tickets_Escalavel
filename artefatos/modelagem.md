@@ -3,7 +3,7 @@
 <div align="center">
   <sub>Figura x – Diagram de Classe UML - Email Sender</sub>
 
-  <img src="assets/modelagem/Diagram-de-Classe-UML-mail-sender.jpg" alt="Diagram de Classe UML - Email Sender" border="0">
+  <img src="assets/modelagem/diag-class-email-sender.jpg" width="80" alt="Diagram de Classe UML - Email Sender" border="0">
 
   <sup>Fonte: Material produzido pelos autores (2025).</sup>
 </div>
