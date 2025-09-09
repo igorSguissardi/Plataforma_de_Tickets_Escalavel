@@ -7,6 +7,7 @@ from fastapi.security import HTTPBearer
 from db.db import create_tables
 from contextlib import asynccontextmanager
 from config import settings
+from metrics import PrometheusMiddleware, start_cpu_monitoring, get_metrics
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,6 +21,11 @@ async def lifespan(app: FastAPI):
     print("Creating tables...")
     create_tables()
     print("Tables created.")
+    
+    # Start CPU monitoring for metrics
+    start_cpu_monitoring()
+    print("🔍 Prometheus metrics initialized")
+    
     yield
 
 # Criar uma instância do aplicativo FastAPI
@@ -80,6 +86,12 @@ app.add_middleware(
     CORSMiddleware,
     **cors_settings
 )
+
+# IMPORTANTE: Middleware do Prometheus
+app.add_middleware(PrometheusMiddleware)
+
+# IMPORTANTE: Endpoint de métricas para o Prometheus  
+app.get("/metrics")(get_metrics)
 
 app.include_router(Login_routers)
 

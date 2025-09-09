@@ -3,10 +3,12 @@ package main
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
+	"events/metrics"
 	"events/repository"
 	"events/usecase"
 
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 // main é a função de entrada para o microsserviço de eventos.
@@ -37,6 +39,12 @@ func main() {
 
 	// Adiciona middleware CORS
 	server.Use(CORSMiddleware())
+	
+	// IMPORTANTE: Middleware do Prometheus para métricas - Requisito do professor
+	server.Use(metrics.PrometheusMiddleware())
+	
+	// Inicia monitoramento de CPU
+	metrics.StartCPUMonitoring()
 
 	dynamoClient, err := dbconnection.ConnectDynamoDB()
 	if err != nil {
@@ -46,6 +54,10 @@ func main() {
 	EventRepository := repository.NewEventRepository(dynamoClient)
 	EventUsecase := usecase.NewEventUsecase(EventRepository)
 	EventController := controller.NewEventController(EventUsecase)
+	
+	// IMPORTANTE: Endpoint de métricas para o Prometheus - Requisito do professor
+	server.GET("/metrics", gin.WrapH(promhttp.Handler()))
+	
 	server.POST("/upload", EventController.UploadFile)
 	server.DELETE("/events/:id", EventController.DeleteEvent)
 	server.GET("/events", EventController.ListAllEvent)
