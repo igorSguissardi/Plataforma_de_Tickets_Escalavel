@@ -56,6 +56,7 @@ func main() {
 	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID) // Buscar tipos de ticket por evento
 	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)         // Buscar tickets por usuário
 	server.GET("/tickets/:id", TicketController.GetTicketByID)                        // Buscar ticket por ID
+	server.GET("/tickets/ticketTypeId/:ticketTypeId", TicketController.GetTicketsByTicketTypeId)  // Busca por todos os ingressos de um TicketTypeId
 
 	// Rotas protegidas por autenticação
 	authorized := server.Group("/")

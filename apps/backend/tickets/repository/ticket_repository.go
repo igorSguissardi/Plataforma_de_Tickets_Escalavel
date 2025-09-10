@@ -94,3 +94,14 @@ func (ur *TicketRepository) GetTicketByID(id uint) (models.Ticket, error) {
 	}
 	return ticket, nil
 }
+
+// GetTicketsByTicketTypeId busca todos os tickets associados a um determinado TicketTypeID.
+// Retorna a lista de tickets encontrados ou erro caso a consulta falhe.
+func (ur *TicketRepository) GetTicketsByTicketTypeId(ticketTypeID string) ([]models.Ticket, error) {
+	var tickets []models.Ticket
+	if err := ur.dbconnection.Where("ticket_type_id = ?", ticketTypeID).Find(&tickets).Error; err != nil {
+		return nil, err
+	}
+
+	return tickets, nil
+}

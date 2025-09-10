@@ -181,3 +181,28 @@ func (ec *TicketController) GetTicketByID(c *gin.Context) {
 	}
 	c.JSON(http.StatusAccepted, ticket)
 }
+
+// GetTicketsByTicketTypeId retorna todos os tickets associados a um determinado tipo de ticket (TicketTypeID).
+//
+// Parâmetros de rota:
+//   - ticketTypeId: identificador único do tipo de ticket.
+//
+// Responses:
+//   - 200: lista de tickets encontrados.
+//   - 404: nenhum ticket encontrado para o TicketTypeID informado.
+//   - 500: erro interno ao buscar tickets.
+func (ec *TicketController) GetTicketsByTicketTypeId(c *gin.Context) {
+	typeIdParam := c.Param("ticketTypeId")
+
+	tickets, err := ec.TicketUseCase.GetTicketsByTicketTypeId(typeIdParam)
+	if err != nil {
+		if err.Error() == "no tickets for this TicketTypeId" {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, tickets)
+}
