@@ -188,13 +188,13 @@ func (ec *TicketController) GetTicketByID(c *gin.Context) {
 //   - ticketTypeId: identificador único do tipo de ticket.
 //
 // Responses:
-//   - 200: lista de tickets encontrados.
+//   - 200: Número de tickets encontrados.
 //   - 404: nenhum ticket encontrado para o TicketTypeID informado.
 //   - 500: erro interno ao buscar tickets.
 func (ec *TicketController) GetTicketsByTicketTypeId(c *gin.Context) {
 	typeIdParam := c.Param("ticketTypeId")
 
-	tickets, err := ec.TicketUseCase.GetTicketsByTicketTypeId(typeIdParam)
+	count, err := ec.TicketUseCase.GetTicketsByTicketTypeId(typeIdParam)
 	if err != nil {
 		if err.Error() == "no tickets for this TicketTypeId" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
@@ -204,5 +204,5 @@ func (ec *TicketController) GetTicketsByTicketTypeId(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, tickets)
+	c.JSON(http.StatusOK, gin.H{"available_tickets": count})
 }

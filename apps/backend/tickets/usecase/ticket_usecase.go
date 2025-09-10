@@ -145,13 +145,13 @@ func (eu *TicketUseCase) BuyTicket(ticketTypeID string, userID string) error {
 // GetTicketsByTicketTypeId busca todos os tickets associados a um determinado TicketTypeID.
 // Retorna a lista de tickets correspondentes ou um erro caso nenhum seja encontrado
 // ou ocorra uma falha durante a consulta.
-func (eu *TicketUseCase) GetTicketsByTicketTypeId(ticketTypeId string) ([]models.Ticket, error) {
-	tickets, err := eu.ticketRepository.GetTicketsByTicketTypeId(ticketTypeId)
+func (eu *TicketUseCase) GetTicketsByTicketTypeId(ticketTypeId string) (int, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByTicketTypeId(ticketTypeId, "available")
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("no tickets for this TicketTypeId")
+			return 0, errors.New("no tickets for this TicketTypeId")
 		}
-		return nil, err
+		return 0, err
 	}
-	return tickets, nil
+	return len(tickets), nil
 }
