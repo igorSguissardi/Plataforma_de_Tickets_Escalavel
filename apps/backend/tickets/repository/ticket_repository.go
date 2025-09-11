@@ -36,7 +36,7 @@ func (ur *TicketRepository) CreateTickets(tickets []models.Ticket) ([]models.Tic
 // GetTicketsByEventID busca todos os tickets associados a um evento específico.
 func (ur *TicketRepository) GetTicketsByEventID(eventID string) ([]models.Ticket, error) {
 	var tickets []models.Ticket
-	if err := ur.dbconnection.Where("event_id = ?", eventID).Find(&tickets).Error; err != nil {
+	if err := ur.dbconnection.Select("id", "ticket_type_id", "status").Where("event_id = ?", eventID).Find(&tickets).Error; err != nil {
 		return nil, err
 	}
 	return tickets, nil
