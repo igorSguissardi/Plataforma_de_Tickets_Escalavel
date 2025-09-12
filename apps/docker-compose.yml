@@ -3,6 +3,7 @@ services:
     build:
       context: ./backend/auth/service
       dockerfile: auth-dev.dockerfile
+    container_name: auth
     ports:
       - "8084:8084"
     env_file:
@@ -21,9 +22,10 @@ services:
     container_name: events_service
     ports:
       - "8000:8000"
+    restart: unless-stopped
     networks:
       - project-network
-    
+
   tickets_service:
     build:
       context: ./backend/tickets
@@ -32,11 +34,13 @@ services:
     container_name: ticket_service
     ports:
       - "8001:8001"
+    restart: unless-stopped
     networks:
       - project-network
 
   nginx:
     image: nginx:latest
+    container_name: nginx
     ports:
       - "80:80"
     volumes:
@@ -45,6 +49,7 @@ services:
       - auth
       - events_service
       - tickets_service
+    restart: unless-stopped
     networks:
       - project-network
 
@@ -56,14 +61,37 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/etc/prometheus/console_libraries
+      - --web.console.templates=/etc/prometheus/consoles
+      - --storage.tsdb.retention.time=200h
+      - --web.enable-lifecycle
+    restart: unless-stopped
     networks:
       - project-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin   # change later or use .env
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - project-network
+
+volumes:
+  grafana-data:
 
 networks:
   project-network:
