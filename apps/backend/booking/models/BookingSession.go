@@ -15,6 +15,11 @@ type BookingSession struct {
 	User_Id    string
 	Event_Id   string
 	Expires_At time.Time
-	Tickets    []string
+	Tickets    []TicketsInfo
 	Created_At time.Time
+}
+
+type TicketsInfo struct {
+	Ticket_Type_Id string
+	Ticket_Id      string
 }

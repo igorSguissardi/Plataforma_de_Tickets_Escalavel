@@ -178,3 +178,22 @@ func (eu *TicketUseCase) GetInventoryByEvent(eventID string) ([]dto.InventoryIte
 
 	return res, nil
 }
+
+// ReleaseTicket libera um ingresso (por ID) retornando-o ao status 'available'.
+func (eu *TicketUseCase) ReleaseTicket(ticketID uint) error {
+	// Verifica existência
+	ticket, err := eu.ticketRepository.GetTicketByID(ticketID)
+	if err != nil {
+		return err
+	}
+
+	// Se já disponível, nada a fazer
+	if ticket.Status == "available" {
+		return nil
+	}
+
+	if err := eu.ticketRepository.ReleaseTicket(ticketID); err != nil {
+		return err
+	}
+	return nil
+}

@@ -51,5 +51,6 @@ func main() {
 	fmt.Println(usecase.FindTicket(order))
 	server.POST("/session", controller.CreateSession)
 	server.POST("/remove-from-cart", controller.RemoveFromCart)
+	server.POST("/checkout/:sessionID", controller.Checkout)
 	server.Run(":8000")
 }

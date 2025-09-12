@@ -36,13 +36,13 @@ func (bc *BookingController) CreateSession(ctx *gin.Context) {
 
 func (bc *BookingController) AddToCart(ctx *gin.Context) {
 	type payload struct {
-		Ticket_Type_Id string
-		User_Id        string
-		Session_Id     string
+		Ticket_Type_Id string `json:"ticket_type_id"`
+		User_Id        string `json:"user_id"`
+		Session_Id     string `json:"session_id"`
 	}
 
 	var cartPayload payload
-	err := ctx.ShouldBindBodyWithJSON(&cartPayload)
+	err := ctx.ShouldBindJSON(&cartPayload)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -56,20 +56,35 @@ func (bc *BookingController) AddToCart(ctx *gin.Context) {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	ctx.JSON(http.StatusAccepted, gin.H{"message": "ingresso adicionado ao carrinho", "data": cartPayload})
+	ctx.JSON(http.StatusAccepted, gin.H{"message": "ingresso adicionado ao carrinho"})
 }
 
 func (bc *BookingController) RemoveFromCart(ctx *gin.Context) {
-	var ticket dto.CartDTO
-	err := ctx.ShouldBindBodyWithJSON(&ticket)
+	type payload struct {
+		Ticket_Id  string `json:"ticket_id"`
+		User_Id    string `json:"user_id"`
+		Session_Id string `json:"session_id"`
+	}
+	var ticket payload
+	err := ctx.ShouldBindJSON(&ticket)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	err = bc.BookingUsecase.RemoveFromCart(ticket.Ticket_Type_Id, ticket.Session_Id)
+	err = bc.BookingUsecase.RemoveFromCart(ticket.Ticket_Id, ticket.Session_Id)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	ctx.JSON(http.StatusAccepted, gin.H{"message": "ingresso removido do carrinho", "data": ticket})
+	ctx.JSON(http.StatusAccepted, gin.H{"message": "ingresso removido do carrinho"})
+}
+
+func (bc *BookingController) Checkout(ctx *gin.Context) {
+	sessionID := ctx.Param("sessionID")
+	resp, err := bc.BookingUsecase.Checkout(sessionID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"payment_response": resp})
 }
