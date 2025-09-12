@@ -63,7 +63,8 @@ func (ur *TicketRepository) FindAvailableTicket(ticket_type_id, status string) (
 
 // BuyTicket realiza a compra de um ticket, atualizando o status para "sold"
 // e associando o usuário. Utiliza transação e locking para evitar race conditions.
-func (ur *TicketRepository) BuyTicket(ticket models.Ticket, userId string) error {
+func (ur *TicketRepository) ReserveTicket(ticket models.Ticket, userId string) (uint, error) {
+	var id uint
 	err := ur.dbconnection.Transaction(func(tx *gorm.DB) error {
 		var t models.Ticket
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
@@ -80,10 +81,15 @@ func (ur *TicketRepository) BuyTicket(ticket models.Ticket, userId string) error
 		if res.RowsAffected == 0 {
 			return gorm.ErrRecordNotFound
 		}
+
+		id = t.ID
 		return nil
 	})
 
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
 }
 
 // GetTicketByID busca um ticket específico pelo seu ID.

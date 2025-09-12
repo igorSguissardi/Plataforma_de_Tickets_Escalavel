@@ -3,10 +3,10 @@ package main
 import (
 	"tickets/controllers"
 	dbconnection "tickets/db_connection"
+	"tickets/middlewares"
 	"tickets/models"
 	"tickets/repository"
 	"tickets/usecase"
-	"tickets/middlewares"
 
 	"github.com/gin-gonic/gin"
 )
@@ -36,7 +36,6 @@ func main() {
 	// Adiciona middleware CORS
 	server.Use(CORSMiddleware())
 
-
 	// Conecta ao banco de dados PostgreSQL
 	db, err := dbconnection.ConnectDB()
 	if err != nil {
@@ -52,17 +51,18 @@ func main() {
 	db.AutoMigrate(&models.Ticket{})
 
 	// Rotas HTTP para gerenciamento de tickets
-	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)       // Buscar tickets por evento
-	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID) // Buscar tipos de ticket por evento
-	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)         // Buscar tickets por usuário
-	server.GET("/tickets/:id", TicketController.GetTicketByID)                        // Buscar ticket por ID
-	server.GET("/tickets/ticketTypeId/:ticketTypeId", TicketController.GetTicketsByTicketTypeId)  // Busca por todos os ingressos de um TicketTypeId
+	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)                  // Buscar tickets por evento
+	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID)        // Buscar tipos de ticket por evento
+	server.GET("/tickets/inventory/:eventID", TicketController.GetInventoryByEvent)              // Inventário por evento (disponibilidade por ticket_type_id)
+	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)                     // Buscar tickets por usuário
+	server.GET("/tickets/:id", TicketController.GetTicketByID)                                   // Buscar ticket por ID
+	server.GET("/tickets/ticketTypeId/:ticketTypeId", TicketController.GetTicketsByTicketTypeId) // Busca por todos os ingressos de um TicketTypeId
 
 	// Rotas protegidas por autenticação
 	authorized := server.Group("/")
 	authorized.Use(middlewares.AuthenticationMiddleware)
-	authorized.POST("/buyTicket", TicketController.BuyTicket)             // Realizar compra de ticket    
-	authorized.POST("/createTickets", TicketController.CreateTickets)     // Criar múltiplos tickets
+	authorized.POST("/buyTicket", TicketController.BuyTicket)         // Realizar compra de ticket
+	authorized.POST("/createTickets", TicketController.CreateTickets) // Criar múltiplos tickets
 
 	// Inicia o servidor na porta 8001
 	server.Run(":8001")
