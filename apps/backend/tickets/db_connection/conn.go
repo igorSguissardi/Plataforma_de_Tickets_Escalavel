@@ -40,5 +40,7 @@ func ConnectDB() (*gorm.DB, error) {
 		host, user, password, dbname, port, sslmode,
 	)
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	fmt.Println("teste")
+
 	return db, err
 }

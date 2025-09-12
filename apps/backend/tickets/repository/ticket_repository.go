@@ -74,7 +74,7 @@ func (ur *TicketRepository) ReserveTicket(ticket models.Ticket, userId string) (
 		}
 
 		res := tx.Model(&t).Where("status = ?", "available").
-			Updates(map[string]interface{}{"user_id": userId, "status": "sold"})
+			Updates(map[string]interface{}{"user_id": userId, "status": "reserved"})
 		if res.Error != nil {
 			return res.Error
 		}
@@ -110,4 +110,33 @@ func (ur *TicketRepository) GetTicketsByTicketTypeId(ticketTypeID string, status
 	}
 
 	return tickets, nil
+}
+
+// ReleaseTicket volta um ingresso reservado/vendido para disponível, removendo o user_id.
+func (ur *TicketRepository) ReleaseTicket(ticketID uint) error {
+	err := ur.dbconnection.Transaction(func(tx *gorm.DB) error {
+		var t models.Ticket
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("id = ?", ticketID).
+			First(&t).Error; err != nil {
+			return err
+		}
+
+		// Só libera se não estiver já disponível
+		if t.Status == "available" {
+			return nil
+		}
+
+		// Atualiza para disponível e remove associação com usuário
+		res := tx.Model(&t).Updates(map[string]interface{}{"user_id": "", "status": "available"})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return nil
+	})
+
+	return err
 }

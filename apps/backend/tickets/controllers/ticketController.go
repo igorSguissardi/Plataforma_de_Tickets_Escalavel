@@ -222,3 +222,20 @@ func (ec *TicketController) GetInventoryByEvent(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, items)
 }
+
+// ReleaseTicketHandler libera um ticket reservado/vendido de volta para disponível.
+func (ec *TicketController) ReleaseTicket(c *gin.Context) {
+	idParam := c.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
+		return
+	}
+
+	if err := ec.TicketUseCase.ReleaseTicket(uint(id)); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "ticket released to available"})
+}

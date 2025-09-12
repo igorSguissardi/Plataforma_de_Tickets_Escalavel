@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"tickets/controllers"
 	dbconnection "tickets/db_connection"
 	"tickets/middlewares"
@@ -49,7 +50,7 @@ func main() {
 
 	// Cria a tabela de tickets se não existir
 	db.AutoMigrate(&models.Ticket{})
-
+	fmt.Println("TESTE")
 	// Rotas HTTP para gerenciamento de tickets
 	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)                  // Buscar tickets por evento
 	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID)        // Buscar tipos de ticket por evento
@@ -61,9 +62,9 @@ func main() {
 	// Rotas protegidas por autenticação
 	authorized := server.Group("/")
 	authorized.Use(middlewares.AuthenticationMiddleware)
-	authorized.POST("/buyTicket", TicketController.BuyTicket)         // Realizar compra de ticket
-	authorized.POST("/createTickets", TicketController.CreateTickets) // Criar múltiplos tickets
-
+	authorized.POST("/buyTicket", TicketController.BuyTicket)               // Realizar compra de ticket
+	authorized.POST("/createTickets", TicketController.CreateTickets)       // Criar múltiplos tickets
+	authorized.POST("/tickets/:id/release", TicketController.ReleaseTicket) // Liberar ticket para available
 	// Inicia o servidor na porta 8001
 	server.Run(":8001")
 }
