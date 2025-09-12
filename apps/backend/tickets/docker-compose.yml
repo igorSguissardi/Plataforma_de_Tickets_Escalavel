@@ -6,7 +6,7 @@ services:
     image: tickets_service
     container_name: tickets_service
     ports:
-      - "8000:8000"
+      - "8001:8001"
     networks:
       - project-network
 

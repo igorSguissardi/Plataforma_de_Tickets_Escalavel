@@ -3,7 +3,6 @@
 package controllers
 
 import (
-	"errors"
 	"net/http"
 	"tickets/dto"
 	"tickets/usecase"
@@ -64,15 +63,16 @@ func (ec *TicketController) CreateTickets(c *gin.Context) {
 //   - 400: erro de binding no JSON.
 //   - 404: nenhum ticket disponível para o tipo solicitado.
 //   - 500: erro interno ao processar a compra.
-func (ec *TicketController) BuyTicket(c *gin.Context) {
+func (ec *TicketController) ReserveTicket(c *gin.Context) {
 	var order dto.Order
 	if err := c.ShouldBindJSON(&order); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := ec.TicketUseCase.BuyTicket(order.TicketTypeID, order.UserID); err != nil {
-		if err == errors.New("no available ticket") {
+	id, err := ec.TicketUseCase.ReserveTicket(order.TicketTypeID, order.UserID)
+	if err != nil {
+		if err.Error() == "no available ticket" {
 			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 			return
 		}
@@ -80,7 +80,7 @@ func (ec *TicketController) BuyTicket(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "compra realizada com sucesso"})
+	c.JSON(http.StatusOK, gin.H{"message": "compra realizada com sucesso", "ticket_id": id})
 }
 
 // GetTicketsByEventID retorna todos os tickets associados a um evento específico.
@@ -180,4 +180,45 @@ func (ec *TicketController) GetTicketByID(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusAccepted, ticket)
+}
+
+// GetTicketsByTicketTypeId retorna todos os tickets associados a um determinado tipo de ticket (TicketTypeID).
+//
+// Parâmetros de rota:
+//   - ticketTypeId: identificador único do tipo de ticket.
+//
+// Responses:
+//   - 200: Número de tickets encontrados.
+//   - 404: nenhum ticket encontrado para o TicketTypeID informado.
+//   - 500: erro interno ao buscar tickets.
+func (ec *TicketController) GetTicketsByTicketTypeId(c *gin.Context) {
+	typeIdParam := c.Param("ticketTypeId")
+
+	count, err := ec.TicketUseCase.GetTicketsByTicketTypeId(typeIdParam)
+	if err != nil {
+		if err.Error() == "no tickets for this TicketTypeId" {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"available_tickets": count})
+}
+
+// BuyTicket mantém compatibilidade com o nome usado nas rotas; delega para ReserveTicket.
+func (ec *TicketController) BuyTicket(c *gin.Context) {
+	ec.ReserveTicket(c)
+}
+
+// GetInventoryByEvent retorna o inventário (contagem disponível por ticket_type_id) para um evento.
+func (ec *TicketController) GetInventoryByEvent(c *gin.Context) {
+	eventID := c.Param("eventID")
+	items, err := ec.TicketUseCase.GetInventoryByEvent(eventID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, items)
 }
