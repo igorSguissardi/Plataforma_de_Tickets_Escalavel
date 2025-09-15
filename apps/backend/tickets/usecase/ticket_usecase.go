@@ -125,18 +125,74 @@ func (eu *TicketUseCase) GetTicketByID(id uint) (models.Ticket, error) {
 // Ele busca um ticket disponível, bloqueia a linha no banco (via transação) e
 // atualiza o status para "sold" atribuindo ao usuário. Caso não haja ingressos
 // disponíveis, retorna erro.
-func (eu *TicketUseCase) BuyTicket(ticketTypeID string, userID string) error {
+func (eu *TicketUseCase) ReserveTicket(ticketTypeID string, userID string) (uint, error) {
 	ticket, err := eu.ticketRepository.FindAvailableTicket(ticketTypeID, "available")
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return errors.New("no available ticket")
+			return 0, errors.New("no available ticket")
 		}
-		return err
+		return 0, err
 	}
 	if ticket == (models.Ticket{}) || ticket.ID == 0 {
-		return errors.New("no available ticket")
+		return 0, errors.New("no available ticket")
 	}
-	if err := eu.ticketRepository.BuyTicket(ticket, userID); err != nil {
+	id, err := eu.ticketRepository.ReserveTicket(ticket, userID)
+	if err != nil {
+		return 0, err
+	}
+	return id, nil
+}
+
+// GetTicketsByTicketTypeId busca todos os tickets associados a um determinado TicketTypeID.
+// Retorna a lista de tickets correspondentes ou um erro caso nenhum seja encontrado
+// ou ocorra uma falha durante a consulta.
+func (eu *TicketUseCase) GetTicketsByTicketTypeId(ticketTypeId string) (int, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByTicketTypeId(ticketTypeId, "available")
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return 0, errors.New("no tickets for this TicketTypeId")
+		}
+		return 0, err
+	}
+	return len(tickets), nil
+}
+
+// GetInventoryByEvent retorna a contagem de ingressos disponíveis por TicketTypeID para um evento.
+func (eu *TicketUseCase) GetInventoryByEvent(eventID string) ([]dto.InventoryItemDTO, error) {
+	tickets, err := eu.ticketRepository.GetTicketsByEventID(eventID)
+	if err != nil {
+		return nil, err
+	}
+
+	counts := make(map[string]int)
+	for _, t := range tickets {
+		if t.Status == "available" {
+			counts[t.TicketTypeID]++
+		}
+	}
+
+	res := make([]dto.InventoryItemDTO, 0, len(counts))
+	for k, v := range counts {
+		res = append(res, dto.InventoryItemDTO{TicketTypeID: k, AvailableCount: v})
+	}
+
+	return res, nil
+}
+
+// ReleaseTicket libera um ingresso (por ID) retornando-o ao status 'available'.
+func (eu *TicketUseCase) ReleaseTicket(ticketID uint) error {
+	// Verifica existência
+	ticket, err := eu.ticketRepository.GetTicketByID(ticketID)
+	if err != nil {
+		return err
+	}
+
+	// Se já disponível, nada a fazer
+	if ticket.Status == "available" {
+		return nil
+	}
+
+	if err := eu.ticketRepository.ReleaseTicket(ticketID); err != nil {
 		return err
 	}
 	return nil

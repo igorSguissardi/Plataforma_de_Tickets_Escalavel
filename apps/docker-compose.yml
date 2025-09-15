@@ -3,6 +3,7 @@ services:
     build:
       context: ./backend/auth/service
       dockerfile: auth-dev.dockerfile
+    container_name: auth
     ports:
       - "8084:8084"
     env_file:
@@ -21,9 +22,10 @@ services:
     container_name: events_service
     ports:
       - "8000:8000"
+    restart: unless-stopped
     networks:
       - project-network
-    
+
   tickets_service:
     build:
       context: ./backend/tickets
@@ -32,11 +34,51 @@ services:
     container_name: ticket_service
     ports:
       - "8001:8001"
+    restart: unless-stopped
+    networks:
+      - project-network
+
+  booking_service:
+    build:
+      context: ./backend/booking
+      dockerfile: Dockerfile
+    image: booking_service
+    container_name: booking_service
+    ports:
+      - "8002:8002"
+    environment:
+      - PAYMENT_SERVICE_URL=http://nginx/payment/checkout
+    networks:
+      - project-network
+    depends_on:
+      - redis
+      - tickets_service
+
+  payment_service:
+    build:
+      context: ./backend/payment
+      dockerfile: Dockerfile
+    image: payment_service
+    container_name: payment_service
+    ports:
+      - "9000:3001"
+    env_file:
+      - ./backend/payment/.env
+    restart: unless-stopped
+    networks:
+      - project-network
+
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - "6379:6379"
     networks:
       - project-network
 
   nginx:
     image: nginx:latest
+    container_name: nginx
     ports:
       - "80:80"
     volumes:
@@ -44,8 +86,58 @@ services:
     depends_on:
       - auth
       - events_service
+      - tickets_service
+      - booking_service
+      - payment_service
+      - redis
+      - prometheus
+      - grafana
+    restart: unless-stopped
     networks:
       - project-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - --web.external-url=/prometheus/
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/etc/prometheus/console_libraries
+      - --web.console.templates=/etc/prometheus/consoles
+      - --storage.tsdb.retention.time=200h
+      - --web.enable-lifecycle
+    restart: unless-stopped
+    networks:
+      - project-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - project-network
+
+volumes:
+  grafana-data:
 
 networks:
   project-network:

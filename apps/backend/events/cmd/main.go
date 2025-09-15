@@ -7,6 +7,8 @@ import (
 	"events/usecase"
 
 	"github.com/gin-gonic/gin"
+	// Prometheus handler
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 // main é a função de entrada para o microsserviço de eventos.
@@ -37,6 +39,9 @@ func main() {
 
 	// Adiciona middleware CORS
 	server.Use(CORSMiddleware())
+
+	// Expondo métricas Prometheus
+	server.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	dynamoClient, err := dbconnection.ConnectDynamoDB()
 	if err != nil {

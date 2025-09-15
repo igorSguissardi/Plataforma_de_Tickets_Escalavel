@@ -1,0 +1,5 @@
+# Ignora tudo neste diretório exceto main.tf e este próprio arquivo
+*
+!.gitignore
+!main.tf
+!user_data_backend.sh
