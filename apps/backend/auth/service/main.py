@@ -7,6 +7,8 @@ from fastapi.security import HTTPBearer
 from db.db import create_tables
 from contextlib import asynccontextmanager
 from config import settings
+# Prometheus instrumentation
+from prometheus_fastapi_instrumentator import Instrumentator
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -20,6 +22,10 @@ async def lifespan(app: FastAPI):
     print("Creating tables...")
     create_tables()
     print("Tables created.")
+
+    # Instrumenta métricas Prometheus e expõe em /metrics
+    Instrumentator().instrument(app).expose(app, include_in_schema=False, endpoint="/metrics")
+
     yield
 
 # Criar uma instância do aplicativo FastAPI

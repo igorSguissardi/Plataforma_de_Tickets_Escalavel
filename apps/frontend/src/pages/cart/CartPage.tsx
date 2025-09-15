@@ -3,13 +3,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ShoppingCart, ArrowLeft, Trash2, Plus, Minus, CreditCard, Shield } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { useBooking } from '@/contexts/BookingContext';
 import { buyTicket } from '@/api/tickets';
+import { checkout } from '@/api/booking';
 import { useAuth } from '@/contexts/AuthContext';
 import { useState } from 'react';
 
 export function CartPage() {
   const navigate = useNavigate();
   const { items, removeItem, clearCart, addItem } = useCart();
+  const { currentSession, clearSession } = useBooking();
   const { user, isAuthenticated } = useAuth();
   const [isBuying, setIsBuying] = useState(false);
   const [buyError, setBuyError] = useState<string | null>(null);
@@ -38,24 +41,59 @@ export function CartPage() {
       navigate('/auth/login');
       return;
     }
+    
     setIsBuying(true);
+    
     try {
-      for (const item of items) {
-        for (let i = 0; i < item.quantity; i++) {
-          await buyTicket(item.ticket_type_id, user.id);
+      // Verificar se há uma sessão de booking ativa
+      if (currentSession && currentSession.Id) {
+        console.log('Usando sessão de booking para checkout:', currentSession.Id);
+        
+        // Fazer checkout via booking service
+        const bookingResponse = await checkout(currentSession.Id);
+        console.log('Resposta do booking checkout:', bookingResponse);
+        
+        // A resposta do booking já contém o payment_response do serviço de pagamento
+        const paymentResponse = JSON.parse(bookingResponse.payment_response);
+        
+        if (paymentResponse.clientSecret) {
+          console.log('Checkout realizado com sucesso via booking!');
+          
+          // Limpar sessão e carrinho
+          clearSession();
+          clearCart();
+          
+          // Redirecionar para página de sucesso
+          const totalTickets = getTotalItems();
+          const totalPrice = getTotalPrice();
+          navigate(`/purchase-success?tickets=${totalTickets}&total=${totalPrice.toFixed(2)}&method=booking`);
+        } else {
+          throw new Error('Payment response inválido');
         }
+        
+      } else {
+        console.log('Sem sessão ativa, usando fluxo tradicional de tickets');
+        
+        // Fluxo tradicional: comprar tickets individualmente
+        for (const item of items) {
+          for (let i = 0; i < item.quantity; i++) {
+            await buyTicket(item.ticket_type_id, user.id);
+          }
+        }
+        
+        // Limpa o carrinho e redireciona para página de sucesso
+        const totalTickets = getTotalItems();
+        const totalPrice = getTotalPrice();
+        clearCart();
+        
+        // Redireciona para página de sucesso com parâmetros
+        navigate(`/purchase-success?tickets=${totalTickets}&total=${totalPrice.toFixed(2)}&method=direct`);
       }
-      
-      // Limpa o carrinho e redireciona para página de sucesso
-      const totalTickets = getTotalItems();
-      const totalPrice = getTotalPrice();
-      clearCart();
-      
-      // Redireciona para página de sucesso com parâmetros
-      navigate(`/purchase-success?tickets=${totalTickets}&total=${totalPrice.toFixed(2)}&event=Evento Incrível`);
     } catch (err: any) {
-      setBuyError('Erro ao finalizar compra. Tente novamente.');
+      console.error('Erro no checkout:', err);
+      setBuyError(err.message || 'Erro ao finalizar compra. Tente novamente.');
     }
+    
     setIsBuying(false);
   }
 
@@ -80,9 +118,19 @@ export function CartPage() {
           <h1 className="text-3xl font-bold flex items-center gap-3 mb-2">
             <ShoppingCart className="w-8 h-8 text-primary" />
             Meu Carrinho
+            {currentSession && (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                Sessão Ativa
+              </span>
+            )}
           </h1>
           <p className="text-muted-foreground">
             {items.length === 0 ? 'Seu carrinho está vazio' : `${getTotalItems()} ${getTotalItems() === 1 ? 'ingresso selecionado' : 'ingressos selecionados'}`}
+            {currentSession && (
+              <span className="block text-xs mt-1 text-green-600">
+                Sessão expira em: {new Date(currentSession.Expires_At).toLocaleTimeString('pt-BR')}
+              </span>
+            )}
           </p>
         </div>
 
@@ -216,7 +264,7 @@ export function CartPage() {
                       ) : (
                         <>
                           <CreditCard className="w-5 h-5 mr-2" />
-                          Finalizar Compra
+                          {currentSession ? 'Finalizar Compra (Sessão)' : 'Finalizar Compra'}
                         </>
                       )}
                     </Button>

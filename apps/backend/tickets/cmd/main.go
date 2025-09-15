@@ -1,19 +1,46 @@
 package main
 
 import (
+	"fmt"
 	"tickets/controllers"
 	dbconnection "tickets/db_connection"
+	"tickets/middlewares"
 	"tickets/models"
 	"tickets/repository"
 	"tickets/usecase"
 
 	"github.com/gin-gonic/gin"
+	// Prometheus handler
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
+
+// CORSMiddleware configura CORS para permitir requisições do frontend
+func CORSMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
+
+		if c.Request.Method == "OPTIONS" {
+			c.AbortWithStatus(204)
+			return
+		}
+
+		c.Next()
+	}
+}
 
 // main inicializa o servidor web, configura as rotas e conecta ao banco de dados.
 func main() {
 	// Cria uma instância do servidor Gin
 	server := gin.Default()
+
+	// Adiciona middleware CORS
+	server.Use(CORSMiddleware())
+
+	// Expondo métricas Prometheus
+	server.GET("/metrics", gin.WrapH(promhttp.Handler()))
 
 	// Conecta ao banco de dados PostgreSQL
 	db, err := dbconnection.ConnectDB()
@@ -28,15 +55,22 @@ func main() {
 
 	// Cria a tabela de tickets se não existir
 	db.AutoMigrate(&models.Ticket{})
-
+	fmt.Println("TESTE")
 	// Rotas HTTP para gerenciamento de tickets
-	server.POST("/createTickets", TicketController.CreateTickets)                     // Criar múltiplos tickets
-	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)       // Buscar tickets por evento
-	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID) // Buscar tipos de ticket por evento
-	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)         // Buscar tickets por usuário
-	server.GET("/tickets/:id", TicketController.GetTicketByID)                        // Buscar ticket por ID
-	server.POST("/buyTicket", TicketController.BuyTicket)                              // Realizar compra de ticket
+	server.GET("/tickets/event/:eventID", TicketController.GetTicketsByEventID)                  // Buscar tickets por evento
+	server.GET("/tickets/event/:eventID/types", TicketController.GetTicketTypesByEventID)        // Buscar tipos de ticket por evento
+	server.GET("/tickets/inventory/:eventID", TicketController.GetInventoryByEvent)              // Inventário por evento (disponibilidade por ticket_type_id)
+	server.GET("/tickets/user/:userID", TicketController.GetTicketsByUserID)                     // Buscar tickets por usuário
+	server.GET("/tickets/:id", TicketController.GetTicketByID)                                   // Buscar ticket por ID
+	server.GET("/tickets/ticketTypeId/:ticketTypeId", TicketController.GetTicketsByTicketTypeId) // Busca por todos os ingressos de um TicketTypeId
 
+	// Rotas protegidas por autenticação
+	authorized := server.Group("/")
+	authorized.Use(middlewares.AuthenticationMiddleware)
+	// Estas serão rotas protegidas, na próxima sprint estarão funcionando com o middleware
+	server.POST("/reserveTicket", TicketController.ReserveTicket)               // Realizar compra de ticket
+	server.POST("/createTickets", TicketController.CreateTickets)       // Criar múltiplos tickets
+	server.POST("/tickets/:id/release", TicketController.ReleaseTicket) // Liberar ticket para available
 	// Inicia o servidor na porta 8001
 	server.Run(":8001")
 }

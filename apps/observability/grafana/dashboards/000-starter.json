@@ -1,0 +1,31 @@
+{
+  "title": "PulseStage — Starter",
+  "uid": "pulsestage-starter",
+  "schemaVersion": 38,
+  "version": 1,
+  "editable": true,
+  "time": { "from": "now-1h", "to": "now" },
+  "tags": ["starter","prometheus"],
+  "templating": {
+    "list": [
+      { "type":"datasource","name":"DS_PROMETHEUS","label":"Prometheus","query":"prometheus",
+        "current":{"selected":true,"text":"Prometheus","value":"Prometheus"} },
+      { "type":"query","name":"job","label":"Job","datasource":"${DS_PROMETHEUS}",
+        "query":"label_values(up, job)","refresh":1,"includeAll":true,"multi":true }
+    ]
+  },
+  "panels": [
+    { "type":"stat","title":"Targets UP","gridPos":{"h":6,"w":6,"x":0,"y":0},
+      "datasource":"${DS_PROMETHEUS}","targets":[{"expr":"sum(up)","refId":"A"}],
+      "options":{"reduceOptions":{"calcs":["lastNotNull"]}} },
+    { "type":"stat","title":"Targets DOWN","gridPos":{"h":6,"w":6,"x":6,"y":0},
+      "datasource":"${DS_PROMETHEUS}","targets":[{"expr":"sum(1 - up)","refId":"A"}],
+      "options":{"reduceOptions":{"calcs":["lastNotNull"]}} },
+    { "type":"timeseries","title":"UP by job","gridPos":{"h":9,"w":12,"x":0,"y":6},
+      "datasource":"${DS_PROMETHEUS}",
+      "targets":[{"expr":"sum by (job) (up{job=~\"$job\"})","refId":"A"}] },
+    { "type":"timeseries","title":"Scrape duration (max by job)","gridPos":{"h":9,"w":12,"x":0,"y":15},
+      "datasource":"${DS_PROMETHEUS}",
+      "targets":[{"expr":"max by (job) (scrape_duration_seconds{job=~\"$job\"})","refId":"A"}] }
+  ]
+}

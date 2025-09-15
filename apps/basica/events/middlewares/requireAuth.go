@@ -1,6 +1,7 @@
 package middlewares
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -10,9 +11,11 @@ import (
 	"github.com/golang-jwt/jwt"
 )
 
-var jwtSecret = os.Getenv("JWT_SECRET")
-
 func ValidateJWTToken(tokenString string) (jwt.MapClaims, error) {
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		return nil, fmt.Errorf("JWT_SECRET not configured")
+	}
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, jwt.ErrSignatureInvalid
@@ -34,15 +37,28 @@ func AuthenticationMiddleware(c *gin.Context) {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Authorization header is missing"})
 		return
 	}
-
-	tokenString := strings.Split(authHeader, "Bearer ")[1]
-
-	_, err := ValidateJWTToken(tokenString)
-
-	if err != nil {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
+	if !strings.HasPrefix(authHeader, "Bearer ") {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Authorization header must start with 'Bearer '"})
 		return
 	}
+	tokenString := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer "))
+	if tokenString == "" {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Bearer token is empty"})
+		return
+	}
+
+	claims, err := ValidateJWTToken(tokenString)
+
+	if err != nil {
+		status := http.StatusUnauthorized
+		if err.Error() == "JWT_SECRET not configured" {
+			status = http.StatusInternalServerError
+		}
+		c.AbortWithStatusJSON(status, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.Set("jwt_claims", claims)
 
 	c.Next()
 }

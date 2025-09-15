@@ -73,7 +73,7 @@ Após clicar no botão, você será direcionado para o Codespaces do GitHub.
 
 Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas:
 
-- apps/backend/tickets
+- apps/fullstack/backend/tickets
 
 ```
 DB_HOST=CREDENCIAIS DO SEU BANCO DE DADOS
@@ -84,7 +84,7 @@ DB_PORT=CREDENCIAIS DO SEU BANCO DE DADOS
 DB_SSLMODE=CREDENCIAIS DO SEU BANCO DE DADOS
 ```
 
-- apps/backend/basica/auth
+- apps/fullstack/backend/basica/auth
 
 ```
 # Banco de Dados
@@ -138,7 +138,7 @@ LOG_LEVEL=INFO
 LOG_FORMAT=%(asctime)s - %(name)s - %(levelname)s - %(message)s
 ```
 
-- apps/backend/basica/events
+- apps/fullstack/backend/basica/events
 
 ```
 AWS_ACCESS_KEY_ID=DADOS DO DYNAMO NA AWS

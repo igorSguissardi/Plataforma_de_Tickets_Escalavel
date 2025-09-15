@@ -49,8 +49,8 @@ func (ec *EventController) CreateEvent(ctx *gin.Context) {
 
 	event, err := ec.EventUsecase.CreateEvent(eventDTO)
 	fmt.Println(err)
-	if err != nil && err.Error() == "esse evento já existe" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "esse evento já existe"})
+	if err != nil && err.Error() == "evento já existe" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "evento já existe"})
 		return
 	} else if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "erro ao criar evento"})
