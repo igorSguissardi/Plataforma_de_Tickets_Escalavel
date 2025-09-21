@@ -424,8 +424,8 @@ resource "aws_launch_template" "backend" {
     }
   }
 
-  # Usa arquivo local de bootstrap
-  user_data = base64encode(file("user_data_backend.sh"))
+  # Usa arquivo local de bootstrap (usar filebase64 com path.module para ser robusto)
+  user_data = filebase64("${path.module}/user_data_backend.sh")
 
   lifecycle {
     ignore_changes = [user_data]
