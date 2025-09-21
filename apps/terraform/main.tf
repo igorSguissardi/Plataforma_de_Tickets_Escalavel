@@ -162,6 +162,10 @@ resource "aws_security_group" "rds" {
   # Não precisa de regras de egress explícitas para RDS
   # O RDS gerencia isso automaticamente
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = {
     Name = "${var.project_name}-${var.environment}-rds-sg"
     Type = "RDS"
@@ -217,6 +221,10 @@ resource "aws_db_subnet_group" "main" {
   name       = "${var.project_name}-${var.environment}-db-subnet-group"
   subnet_ids = slice(data.aws_subnets.default.ids, 0, min(4, length(data.aws_subnets.default.ids)))
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = {
     Name = "${var.project_name}-${var.environment}-db-subnet-group"
   }
@@ -259,6 +267,11 @@ resource "aws_db_instance" "postgresql" {
   
   # Usar o parameter group padrão
   # parameter_group_name = aws_db_parameter_group.postgresql.name
+
+  depends_on = [
+    aws_db_subnet_group.main,
+    aws_security_group.rds
+  ]
   
   tags = {
     Name        = "${var.project_name}-${var.environment}-postgresql"
