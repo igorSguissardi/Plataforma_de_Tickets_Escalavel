@@ -1,31 +1,163 @@
 {
-  "title": "PulseStage — Starter",
-  "uid": "pulsestage-starter",
+  "title": "PulseStage — Starter + Events",
+  "uid": "pulsestage-events",
   "schemaVersion": 38,
-  "version": 1,
+  "version": 2,
   "editable": true,
   "time": { "from": "now-1h", "to": "now" },
-  "tags": ["starter","prometheus"],
+  "tags": ["starter", "prometheus", "events"],
   "templating": {
     "list": [
-      { "type":"datasource","name":"DS_PROMETHEUS","label":"Prometheus","query":"prometheus",
-        "current":{"selected":true,"text":"Prometheus","value":"Prometheus"} },
-      { "type":"query","name":"job","label":"Job","datasource":"${DS_PROMETHEUS}",
-        "query":"label_values(up, job)","refresh":1,"includeAll":true,"multi":true }
+      {
+        "type": "datasource",
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus",
+        "query": "prometheus",
+        "current": { "selected": true, "text": "Prometheus", "value": "Prometheus" }
+      },
+      {
+        "type": "query",
+        "name": "job",
+        "label": "Job",
+        "datasource": "${DS_PROMETHEUS}",
+        "query": "label_values(up, job)",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true
+      }
     ]
   },
   "panels": [
-    { "type":"stat","title":"Targets UP","gridPos":{"h":6,"w":6,"x":0,"y":0},
-      "datasource":"${DS_PROMETHEUS}","targets":[{"expr":"sum(up)","refId":"A"}],
-      "options":{"reduceOptions":{"calcs":["lastNotNull"]}} },
-    { "type":"stat","title":"Targets DOWN","gridPos":{"h":6,"w":6,"x":6,"y":0},
-      "datasource":"${DS_PROMETHEUS}","targets":[{"expr":"sum(1 - up)","refId":"A"}],
-      "options":{"reduceOptions":{"calcs":["lastNotNull"]}} },
-    { "type":"timeseries","title":"UP by job","gridPos":{"h":9,"w":12,"x":0,"y":6},
-      "datasource":"${DS_PROMETHEUS}",
-      "targets":[{"expr":"sum by (job) (up{job=~\"$job\"})","refId":"A"}] },
-    { "type":"timeseries","title":"Scrape duration (max by job)","gridPos":{"h":9,"w":12,"x":0,"y":15},
-      "datasource":"${DS_PROMETHEUS}",
-      "targets":[{"expr":"max by (job) (scrape_duration_seconds{job=~\"$job\"})","refId":"A"}] }
+    {
+      "type": "stat",
+      "title": "Targets UP",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "sum(up)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat",
+      "title": "Targets DOWN",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "sum(1 - up)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "timeseries",
+      "title": "UP by job",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 6 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "sum by (job) (up{job=~\"$job\"})", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Scrape duration (max by job)",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 15 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "max by (job) (scrape_duration_seconds{job=~\"$job\"})", "refId": "A" }]
+    },
+    {
+      "type": "stat",
+      "title": "Total de requisições",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 24 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "sum(http_requests_total)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat",
+      "title": "Erros de banco",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 24 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [{ "expr": "sum(db_errors_total)", "refId": "A" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "timeseries",
+      "title": "Requisições por endpoint e método",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 30 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "sum by (path, method) (rate(http_requests_total[5m]))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Duração média das requisições",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 39 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        {
+          "expr": "rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "pie",
+      "title": "Proporção de métodos HTTP",
+      "gridPos": { "h": 8, "w": 8, "x": 12, "y": 0 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "sum by (method) (rate(http_requests_total[5m]))", "refId": "A" }
+      ],
+      "options": { "legend": { "displayMode": "table" } }
+    },
+    {
+      "type": "heatmap",
+      "title": "Heatmap de duração das requisições",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 8 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "histogram_quantile(0.5, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, path))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Endpoints mais acessados",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 17 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "topk(10, sum by (path) (rate(http_requests_total[5m])))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Latência p95",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 25 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Latência p99",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 25 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "gauge",
+      "title": "Requisições por segundo",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 31 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "sum(rate(http_requests_total[1m]))", "refId": "A" }
+      ]
+    },
+    {
+      "type": "barchart",
+      "title": "Erros por tipo",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 37 },
+      "datasource": "${DS_PROMETHEUS}",
+      "targets": [
+        { "expr": "sum by (path, method) (increase(db_errors_total[5m]))", "refId": "A" }
+      ]
+    }
   ]
 }

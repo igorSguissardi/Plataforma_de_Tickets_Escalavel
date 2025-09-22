@@ -11,8 +11,54 @@ import (
 	"github.com/gin-gonic/gin"
 	// Add Prometheus HTTP handler
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/prometheus/client_golang/prometheus"
+    "github.com/prometheus/client_golang/prometheus/promauto"
+
+    "time"
 )
 
+var (
+    httpRequestsTotal = promauto.NewCounterVec(
+        prometheus.CounterOpts{
+            Name: "http_requests_total",
+            Help: "Total de requisições recebidas por endpoint e método",
+        },
+        []string{"path", "method"},
+    )
+
+    httpRequestDuration = promauto.NewHistogramVec(
+        prometheus.HistogramOpts{
+            Name:    "http_request_duration_seconds",
+            Help:    "Duração das requisições HTTP",
+            Buckets: prometheus.DefBuckets,
+        },
+        []string{"path", "method"},
+    )
+
+    dbErrors = promauto.NewCounter(
+        prometheus.CounterOpts{
+            Name: "db_errors_total",
+            Help: "Número total de erros no banco",
+        },
+    )
+)
+
+// Middleware para medir tempo e contar requests
+func MetricsMiddleware() gin.HandlerFunc {
+    return func(c *gin.Context) {
+        start := time.Now()
+        c.Next()
+        duration := time.Since(start).Seconds()
+
+        path := c.FullPath()
+        if path == "" {
+            path = "unmatched"
+        }
+
+        httpRequestsTotal.WithLabelValues(path, c.Request.Method).Inc()
+        httpRequestDuration.WithLabelValues(path, c.Request.Method).Observe(duration)
+    }
+}
 // main é a função de entrada para o microsserviço de eventos.
 // Ela inicializa a conexão com o banco de dados, configura as dependências (repositórios, casos de uso, controladores),
 // define as rotas da API e inicia o servidor HTTP.
@@ -41,6 +87,7 @@ func main() {
 
 	// Adiciona middleware CORS
 	server.Use(CORSMiddleware())
+	server.Use(MetricsMiddleware())
 
 	// Expondo métricas Prometheus
 	server.GET("/metrics", gin.WrapH(promhttp.Handler()))
