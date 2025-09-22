@@ -115,27 +115,25 @@ services:
     networks:
       - project-network
 
+
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana-oss:latest
     container_name: grafana
     ports:
       - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana # Volume para persistir dados
+      - ./observability/grafana/provisioning/:/etc/grafana/provisioning/
+      - ./observability/grafana/dashboards/:/etc/grafana/dashboards/
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
-      - GF_SERVER_SERVE_FROM_SUB_PATH=true
-    volumes:
-      - grafana-data:/var/lib/grafana
-      - ./observability/grafana/provisioning:/etc/grafana/provisioning
-      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
-    depends_on:
-      - prometheus
+      - GF_SERVER_ROOT_URL=http://localhost/grafana # Essencial para acesso via sub-path
     restart: unless-stopped
     networks:
       - project-network
-
+    depends_on:
+      - prometheus
 volumes:
   grafana-data:
 
