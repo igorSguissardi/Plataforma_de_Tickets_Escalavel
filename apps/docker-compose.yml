@@ -133,6 +133,23 @@ services:
       - project-network
     depends_on:
       - prometheus
+
+
+  # Para teste estou rodando o Localstack para rodar a aws de forma local
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,dynamodb,rds,lambda,cloudwatch,secretsmanager
+      - DEBUG=1
+      - DATA_DIR=/tmp/localstack/data
+      - PERSISTENCE=1
+    volumes:
+    - "./localstack:/var/lib/localstack"
+    - "/var/run/docker.sock:/var/run/docker.sock"
+
 volumes:
   grafana-data:
 
