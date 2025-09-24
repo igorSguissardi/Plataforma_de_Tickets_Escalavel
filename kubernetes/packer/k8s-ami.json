@@ -1,0 +1,66 @@
+{
+  "variables": {
+    "aws_region": "us-east-1",
+    "ami_name": "k8s-gold-ami-{{timestamp}}",
+    "instance_type": "t3.micro",
+    "source_ami": "ami-0ac80df6eff0e70b5"
+  },
+  "builders": [
+    {
+      "type": "amazon-ebs",
+      "region": "{{user `aws_region`}}",
+      "instance_type": "{{user `instance_type`}}",
+      "source_ami": "{{user `source_ami`}}",
+      "ssh_username": "ubuntu",
+      "ami_name": "{{user `ami_name`}}",
+      "associate_public_ip_address": true
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "shell",
+      "inline": [
+        "set -eux",
+        "export DEBIAN_FRONTEND=noninteractive",
+        "apt-get update -y",
+        "apt-get upgrade -y",
+        "apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https",
+
+        "# Install containerd",
+        "mkdir -p /etc/apt/keyrings",
+        "curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg",
+        "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable\" | tee /etc/apt/sources.list.d/docker.list > /dev/null",
+        "apt-get update -y",
+        "apt-get install -y containerd.io",
+        "mkdir -p /etc/containerd",
+        "containerd config default > /etc/containerd/config.toml",
+        "systemctl restart containerd",
+
+        "# Disable swap",
+        "swapoff -a",
+        "sed -i '/ swap / s/^/#/' /etc/fstab",
+
+        "# sysctl params required by k8s",
+        "cat <<EOF >/etc/sysctl.d/k8s.conf\nnet.bridge.bridge-nf-call-ip6tables = 1\nnet.bridge.bridge-nf-call-iptables = 1\nnet.ipv4.ip_forward = 1\nEOF",
+        "sysctl --system",
+
+        "# Install kubernetes apt repo",
+        "curl -fsSLo /usr/share/keyrings/kubernetes-archive-keyring.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg",
+        "echo \"deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://apt.kubernetes.io/ kubernetes-xenial main\" | tee /etc/apt/sources.list.d/kubernetes.list",
+        "apt-get update -y",
+        "apt-get install -y kubelet kubeadm kubectl",
+        "apt-mark hold kubelet kubeadm kubectl",
+
+        "# Install AWS CLI and SSM agent",
+        "apt-get install -y awscli",
+        "snap install amazon-ssm-agent --classic || true",
+        "systemctl enable snap.amazon-ssm-agent.amazon-ssm-agent.service || true",
+
+        "# Clean up",
+        "apt-get autoremove -y",
+        "apt-get clean",
+        "rm -rf /var/lib/apt/lists/*"
+      ]
+    }
+  ]
+}
