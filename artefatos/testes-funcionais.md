@@ -37,3 +37,31 @@ Os testes unitários foram desenvolvidos para verificar o funcionamento correto 
 <!-- Descrição do teste unitário 7 -->
 
 ## Testes de integração
+
+Os testes de integração foram realizados para garantir que diferentes módulos do sistema funcionem corretamente quando integrados. Esses testes verificam a interação entre componentes e a troca de dados entre eles.
+
+Dentro dessa modalidade, dois tipos de testes são ideiais para garantir a qualidade do sistema:
+
+- **Teste de integração com o banco de dados**: Verifica se o sistema consegue se comunicar corretamente com o banco de dados, realizando operações como leitura, escrita, atualização e exclusão de dados.
+- **Teste de integração front-backend**: Garante que a interface do usuário (frontend) interaja corretamente com o servidor (backend), assegurando que as requisições e respostas sejam tratadas adequadamente.
+
+### Teste de integração 1: Reserva para compra de ingressos (RF2)
+
+<!-- Descrição do teste de integração 1 -->
+
+### Teste de integração 2: Autenticação (RF4)
+
+<!-- Descrição do teste de integração 2 -->
+
+### Teste de integração 3: Pesquisa de eventos (RF5)
+
+<!-- Descrição do teste de integração 3 -->
+
+### Teste de integração 4: Filtrar por tipo de evento (RF6)
+
+<!-- Descrição do teste de integração 4 -->
+
+## Testes de microserviços
+
+Os testes de microserviços foram realizados para garantir que o deploy dos microserviços funcione corretamente. Esses testes incluem a verificação de endpoints e a verificação de saúde dos serviços via o serviço CloudWatch da AWS.
+
