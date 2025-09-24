@@ -1,0 +1,29 @@
+# Ignore Terraform local state and caches
+.terraform/
+
+# Local state files
+*.tfstate
+*.tfstate.backup
+terraform.tfstate*
+.terraform.tfstate.lock.info
+
+# Crash log
+crash.log
+
+# Ignore override files that are local-only
+override.tf
+override.tf.json
+*_override.tf
+
+# Sensitive variable files
+*.tfvars
+*.tfvars.json
+terraform.tfvars
+
+# CLI plan output
+tfplan
+
+# Ignore Terraform plugin directories in nested modules
+**/.terraform/*
+
+# Note: keep .terraform.lock.hcl under version control for dependency locking
