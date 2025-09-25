@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Clock, Users, Shield, Star, Timer, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -41,7 +41,8 @@ const queueClient = {
 
 export function QueuePage() {
   const { user } = useAuth()
-  const { eventId } = useParams()
+  const [searchParams] = useSearchParams()
+  const eventId = searchParams.get('eventId')
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
