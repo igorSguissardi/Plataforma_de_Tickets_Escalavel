@@ -14,23 +14,155 @@ Os testes unitários foram desenvolvidos para verificar o funcionamento correto 
 
 ### Teste unitário 2: Comprar ingressos (RF2)
 
-<!-- Descrição do teste unitário 2 -->
+Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_buy_tickets.go`
+
+#### Objetivo
+Verificar se o sistema permite a compra/reserva de ingressos corretamente, incluindo validação de disponibilidade, atualização de status e associação ao usuário.
+
+#### Pré-condições
+- Docker instalado e em execução
+- Dependências Go instaladas (testify, testcontainers, gorm)
+
+#### Procedimento de Teste
+1. Criar ingressos disponíveis para um evento
+2. Reservar ingresso para um usuário específico
+3. Verificar se o ingresso foi reservado corretamente
+4. Validar atualização do inventário após compra
+5. Testar cenários de erro (ingressos esgotados)
+
+#### Resultados Esperados
+- Ingressos são reservados com sucesso quando disponíveis
+- Status muda para "reserved" e UserID é associado
+- Inventário é atualizado corretamente
+- Erro retornado quando não há ingressos disponíveis
+
+#### Execução
+```bash
+cd apps/backend/tickets
+go test ./tests -run TestBuyTicket -v
+```
 
 ### Teste unitário 3: Visualizar ingressos (RF3)
 
-<!-- Descrição do teste unitário 3 -->
+Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_view_tickets.go`
+
+#### Objetivo
+Verificar se o sistema permite visualizar ingressos corretamente por usuário, evento ou ID específico, incluindo filtros e estados diferentes dos ingressos.
+
+#### Pré-condições
+- Docker instalado e em execução
+- Dependências Go instaladas (testify, testcontainers, gorm)
+
+#### Procedimento de Teste
+1. Criar ingressos para diferentes eventos e usuários
+2. Buscar ingressos por ID de usuário
+3. Buscar ingressos por ID de evento
+4. Buscar ingresso específico por ID
+5. Verificar agregação de tipos de ingresso por evento
+
+#### Resultados Esperados
+- Ingressos são listados corretamente por usuário
+- Ingressos são listados corretamente por evento
+- Busca por ID retorna ingresso específico
+- Tipos de ingresso são agregados sem duplicação
+
+#### Execução
+```bash
+cd apps/backend/tickets
+go test ./tests -run TestViewTickets -v
+```
 
 ### Teste unitário 4: Autenticação (RF4)
 
-<!-- Descrição do teste unitário 4 -->
+Caminho do arquivo do teste: `apps\backend\auth\service\tests\unit_test_authentication.py`
+
+#### Objetivo
+Verificar se o sistema realiza autenticação de usuários corretamente, incluindo geração de tokens JWT, validação de credenciais e tratamento de diferentes cenários de erro.
+
+#### Pré-condições
+- PostgreSQL disponível (localhost:5432)
+- Dependências Python instaladas (pytest, sqlalchemy, fastapi)
+
+#### Procedimento de Teste
+1. Criar usuários de teste (regular, admin, inativo)
+2. Testar autenticação com credenciais válidas
+3. Testar falhas com senha incorreta
+4. Testar falhas com usuário inexistente ou inativo
+5. Validar estrutura e conteúdo dos tokens JWT
+6. Testar autenticações simultâneas
+
+#### Resultados Esperados
+- Usuários válidos são autenticados com sucesso
+- Tokens JWT contêm todos os campos obrigatórios
+- Falhas apropriadas para credenciais inválidas
+- Comportamento consistente em autenticações simultâneas
+
+#### Execução
+```bash
+cd apps/backend/auth/service
+python -m pytest tests/unit_test_authentication.py -v
+```
 
 ### Teste unitário 5: Escolher tipo de ingresso (RF7)
 
-<!-- Descrição do teste unitário 5 -->
+Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_choose_ticket_type.go`
+
+#### Objetivo
+Verificar se o sistema permite escolher e reservar diferentes tipos de ingresso disponíveis para um evento, incluindo agregação de tipos e controle de inventário.
+
+#### Pré-condições
+- Docker instalado e em execução
+- Dependências Go instaladas (testify, testcontainers, gorm)
+
+#### Procedimento de Teste
+1. Criar múltiplos tipos de ingresso para um evento
+2. Listar tipos disponíveis (agregados por TicketTypeID)
+3. Selecionar e reservar tipo específico
+4. Verificar atualização do inventário por tipo
+5. Testar cenários com tipos esgotados
+
+#### Resultados Esperados
+- Tipos de ingresso são listados sem duplicação
+- Reserva funciona corretamente por tipo selecionado
+- Inventário é atualizado por tipo de ingresso
+- Tipos únicos mesmo com múltiplos ingressos
+
+#### Execução
+```bash
+cd apps/backend/tickets
+go test ./tests -run TestChoose -v
+```
 
 ### Teste unitário 6: Cadastrar usuário (RF8)
 
-<!-- Descrição do teste unitário 6 -->
+Caminho do arquivo do teste: `apps\backend\auth\service\tests\unit_test_user_registration.py`
+
+#### Objetivo
+Verificar se o sistema permite registrar novos usuários corretamente, incluindo validações de dados, unicidade de email/CPF e diferentes tipos de usuário.
+
+#### Pré-condições
+- PostgreSQL disponível (localhost:5432)
+- Dependências Python instaladas (pytest, sqlalchemy, fastapi)
+
+#### Procedimento de Teste
+1. Criar usuários com diferentes configurações (regular, admin, completo, mínimo)
+2. Testar validações de email e CPF únicos
+3. Testar diferentes formatos de email válidos/inválidos
+4. Verificar hash de senhas e persistência de dados
+5. Testar criação em lote e geração de IDs únicos
+
+#### Resultados Esperados
+- Usuários são criados com dados corretos
+- Validações impedem duplicação de email/CPF
+- Senhas são hasheadas adequadamente
+- IDs únicos são gerados para cada usuário
+- Estados padrão são aplicados corretamente
+
+#### Execução
+```bash
+cd apps/backend/auth/service
+python -m pytest tests/unit_test_user_registration.py -v
+```
 
 ### Teste unitário 7: Enviar ingresso por e-mail (RF9)
 
