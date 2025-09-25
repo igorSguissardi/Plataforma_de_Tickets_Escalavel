@@ -185,17 +185,17 @@ build_ami() {
 
     # Validate Packer configuration
     if [[ "$VERBOSE" == "true" ]]; then
-        packer validate k8s-ami.json
+        packer validate k8s-ami.pkr.hcl
     else
-        packer validate k8s-ami.json > /dev/null
+        packer validate k8s-ami.pkr.hcl > /dev/null
     fi
 
     # Build AMI
     log "Starting Packer build (this may take 10-15 minutes)..."
     if [[ "$VERBOSE" == "true" ]]; then
-        packer build -var "aws_region=$REGION" k8s-ami.json
+        packer build -var "aws_region=$REGION" k8s-ami.pkr.hcl
     else
-        packer build -var "aws_region=$REGION" k8s-ami.json | tee /tmp/packer-build.log
+        packer build -var "aws_region=$REGION" k8s-ami.pkr.hcl | tee /tmp/packer-build.log
     fi
 
     # Extract AMI ID from output

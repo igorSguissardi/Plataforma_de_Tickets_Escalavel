@@ -1,0 +1,62 @@
+# Multi-stage build for Booking Service (Go)
+# Optimized for production deployment in Kubernetes
+
+# Build stage
+FROM golang:1.25.0-alpine AS builder
+
+# Install necessary packages for compilation
+RUN apk add --no-cache git ca-certificates tzdata
+
+# Set working directory
+WORKDIR /app
+
+# Copy go mod files first for better caching
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Copy source code
+COPY . .
+
+# Verify dependencies
+RUN go mod tidy
+
+# Build the application
+# CGO_ENABLED=0 creates a static binary
+# -ldflags="-w -s" reduces binary size by removing debug info
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    -ldflags="-w -s -X main.version=$(git describe --tags --always --dirty)" \
+    -o main ./cmd/main.go
+
+# Production stage
+FROM alpine:3.18
+
+# Install ca-certificates for HTTPS calls
+RUN apk --no-cache add ca-certificates
+
+# Create non-root user
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -u 1001 -S appuser -G appgroup
+
+# Set working directory
+WORKDIR /app
+
+# Copy binary from builder stage
+COPY --from=builder /app/main .
+
+# Change ownership to non-root user
+RUN chown -R appuser:appgroup /app
+
+# Switch to non-root user
+USER appuser
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8002/health || exit 1
+
+# Expose port
+EXPOSE 8002
+
+# Run the binary
+CMD ["./main"]
