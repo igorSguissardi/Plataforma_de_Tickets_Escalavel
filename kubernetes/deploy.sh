@@ -97,10 +97,12 @@ sudo chown \$(id -u):\$(id -g) \$HOME/.kube/config
 echo "🌐 Installing Flannel CNI..."
 kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
 
-# Generate and store join command
-echo "💾 Storing join command in SSM..."
+# Generate join command (SSM disabled - using local script instead)
+echo "💾 Generating join command..."
 JOIN_CMD=\$(sudo kubeadm token create --print-join-command)
-aws ssm put-parameter --region us-east-1 --name "/k8s/join-command" --value "\$JOIN_CMD" --type "String" --overwrite
+echo "🔗 Join command: \$JOIN_CMD"
+# Note: SSM storage disabled due to IAM restrictions in voclabs environment
+# Workers will use local auto-rejoin script instead
 
 echo "✅ Control plane initialized!"
 EOF

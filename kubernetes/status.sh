@@ -53,3 +53,21 @@ if [ -f "terraform/terraform.tfstate" ]; then
 fi
 
 echo "✅ Status check completed!"
+
+# Auto-fix worker issues if detected
+if command -v kubectl >/dev/null 2>&1; then
+  NOT_READY_COUNT=$(kubectl get nodes 2>/dev/null | grep "NotReady" | wc -l || echo "0")
+  READY_WORKERS=$(kubectl get nodes 2>/dev/null | grep -v "control-plane" | grep "Ready" | wc -l || echo "0")
+
+  if [ "$NOT_READY_COUNT" -gt 0 ] || [ "$READY_WORKERS" -lt 2 ]; then
+    echo ""
+    echo "⚠️  Detected worker issues: $READY_WORKERS Ready workers, $NOT_READY_COUNT NotReady nodes"
+    echo "🔧 Auto-fixing worker issues..."
+    echo ""
+    if [ -f "./fix-workers.sh" ]; then
+      ./fix-workers.sh || echo "⚠️ Fix-workers script completed with warnings"
+    else
+      echo "💡 Run './fix-workers.sh' to automatically fix worker issues"
+    fi
+  fi
+fi

@@ -1,6 +1,3 @@
-# =================================================================
-# Kubernetes Infrastructure - Simplified Configuration
-# =================================================================
 
 terraform {
   required_providers {
@@ -16,9 +13,7 @@ provider "aws" {
   region = var.aws_region
 }
 
-# =================================================================
 # Variables
-# =================================================================
 
 variable "aws_region" {
   type    = string
@@ -66,9 +61,7 @@ variable "kube_join_ssm_parameter" {
   description = "SSM parameter name that will contain the kubeadm join command."
 }
 
-# =================================================================
 # Data Sources
-# =================================================================
 
 data "aws_availability_zones" "available" {
   state = "available"
@@ -84,64 +77,120 @@ exec > >(tee /var/log/user-data.log|logger -t user-data -s 2>/dev/console) 2>&1
 
 echo "Starting Kubernetes worker node setup..."
 
-# Ensure kubelet is enabled and started
-systemctl enable kubelet
-systemctl start kubelet
+# Function to create auto-rejoin script
+create_auto_rejoin_script() {
+  echo "Creating auto-rejoin script..."
 
-# Wait for AWS CLI and SSM agent to be available
-for i in $(seq 1 30); do
-  if command -v aws >/dev/null 2>&1; then
-    echo "AWS CLI is available"
-    break
+  cat > /opt/k8s-rejoin.sh << 'REJOIN_SCRIPT'
+#!/bin/bash
+set -euo pipefail
+
+echo "Kubernetes Worker Auto-Rejoin Script"
+
+# Try to get join command from control plane
+get_join_command() {
+  # Find control plane IP
+  CONTROL_IP=$(aws ec2 describe-instances \
+    --region $(curl -s http://169.254.169.254/latest/meta-data/placement/region) \
+    --filters "Name=tag:Name,Values=k8s-control-plane" "Name=instance-state-name,Values=running" \
+    --query 'Reservations[0].Instances[0].PublicIpAddress' \
+    --output text 2>/dev/null || echo "")
+
+  if [[ -n "$CONTROL_IP" && "$CONTROL_IP" != "None" ]]; then
+    # Try to get join command
+    ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i /home/ubuntu/.ssh/id_rsa ubuntu@$CONTROL_IP \
+      "sudo kubeadm token create --print-join-command" 2>/dev/null || echo ""
   fi
-  echo "Waiting for AWS CLI... attempt $i"
-  sleep 2
-done
+}
 
-# Wait for SSM agent to be ready
-sleep 30
+# Check if kubelet config exists
+if [ ! -f /var/lib/kubelet/config.yaml ]; then
+  echo "Kubelet config missing, attempting to rejoin cluster..."
 
-# Fetch join command from SSM Parameter Store
-JOIN_CMD=""
-echo "Fetching join command from SSM parameter: ${var.kube_join_ssm_parameter}"
+  # Stop kubelet
+  systemctl stop kubelet || true
 
-for i in $(seq 1 20); do
-  JOIN_CMD=$(aws ssm get-parameter --region $(curl -s http://169.254.169.254/latest/meta-data/placement/region) --name "${var.kube_join_ssm_parameter}" --with-decryption --query "Parameter.Value" --output text 2>/dev/null || true)
+  # Clean up kubernetes files
+  rm -rf /var/lib/kubelet/pki
+  rm -f /etc/kubernetes/kubelet.conf
+  rm -f /etc/kubernetes/pki/ca.crt
+  rm -rf /etc/kubernetes/pki
 
-  if [[ -n "$JOIN_CMD" && "$JOIN_CMD" != "None" ]]; then
-    echo "Found join command in SSM"
-    break
-  fi
+  # Create kubernetes directory
+  mkdir -p /etc/kubernetes
 
-  echo "No join command found in SSM, retrying in 10 seconds... attempt $i"
-  sleep 10
-done
+  # Try to get fresh join command
+  JOIN_CMD=$(get_join_command)
 
-if [[ -n "$JOIN_CMD" && "$JOIN_CMD" != "None" ]]; then
-  echo "Executing kubeadm join command..."
-  eval "$JOIN_CMD"
-
-  if [ $? -eq 0 ]; then
-    echo "Successfully joined Kubernetes cluster"
+  if [[ -n "$JOIN_CMD" ]]; then
+    echo "Executing join command: $JOIN_CMD"
+    $JOIN_CMD
+    echo "Successfully rejoined cluster"
   else
-    echo "Failed to join Kubernetes cluster"
+    echo "Could not get join command from control plane"
   fi
 else
-  echo "No join command found in SSM parameter ${var.kube_join_ssm_parameter}"
-  echo "Worker node will remain unjoined to cluster"
+  echo "Kubelet config exists, no action needed"
 fi
+REJOIN_SCRIPT
+
+  chmod +x /opt/k8s-rejoin.sh
+
+  # Create systemd service
+  cat > /etc/systemd/system/k8s-rejoin.service << 'SERVICE'
+[Unit]
+Description=Kubernetes Worker Auto-Rejoin
+After=network-online.target containerd.service
+Wants=network-online.target
+Before=kubelet.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/k8s-rejoin.sh
+RemainAfterExit=true
+User=root
+
+[Install]
+WantedBy=multi-user.target
+SERVICE
+
+  systemctl enable k8s-rejoin.service
+  systemctl daemon-reload
+}
+
+# Initial setup
+echo "Setting up worker node..."
+
+# Ensure kubelet is enabled
+systemctl enable kubelet
+
+# Wait for network
+sleep 10
+
+# Create auto-rejoin script for future use
+create_auto_rejoin_script
+
+# Try immediate join
+echo "Attempting initial cluster join..."
+
+# Wait a bit for control plane to be ready
+sleep 30
+
+# Run the rejoin script
+/opt/k8s-rejoin.sh || {
+  echo "Initial join failed, will retry automatically on reboot"
+  echo "Worker node will use auto-rejoin script for future attempts"
+}
 
 echo "Worker node setup completed"
 EOF
 
   vars = {
-    kube_join_ssm_parameter = var.kube_join_ssm_parameter
+    # Remove SSM dependency
   }
 }
 
-# =================================================================
 # VPC and Networking
-# =================================================================
 
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
@@ -192,9 +241,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# =================================================================
 # Security Groups
-# =================================================================
 
 resource "aws_security_group" "k8s_controlplane" {
   name        = "k8s-controlplane-sg"
@@ -286,9 +333,7 @@ resource "aws_security_group" "k8s_nodes" {
   }
 }
 
-# =================================================================
 # Launch Template and Auto Scaling
-# =================================================================
 
 resource "aws_launch_template" "k8s_worker_lt" {
   name_prefix   = "k8s-worker-lt-"
@@ -350,9 +395,7 @@ resource "aws_autoscaling_group" "k8s_workers_asg" {
   }
 }
 
-# =================================================================
 # Outputs
-# =================================================================
 
 output "vpc_id" {
   description = "ID da VPC criada"
