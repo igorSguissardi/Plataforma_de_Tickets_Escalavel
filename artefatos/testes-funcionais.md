@@ -185,6 +185,18 @@ A execução bem-sucedida do comando acima deve produzir a seguinte saída no te
 PASS
 ok      events/tests    0.250s
 ```
+#### RESULTADO REAL
+
+O resultado real dos testes saiu exatamente como planejado, segue o print da comprovação:
+
+<br>
+<div align="center">
+    <sub>Figura X - prints testes unitários Visualizar eventos</sub>
+    <br>
+    <img src="assets\testes_backend\printTestsUnitarListAllEvents.jpg" width="100%" alt="prints testes unitários Visualizar eventos">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
 
 ### Teste unitário 2: Comprar ingressos (RF2)
 
@@ -208,131 +220,104 @@ ok      events/tests    0.250s
 
 ### Teste unitário 7: Enviar ingresso por e-mail (RF9)
 
-Descrição do Caso de Teste:
+#### Documentação de Caso de Teste: Função Lambda de Envio de E-mail de Confirmação
 
+**RF9 - Enviar ingresso por e-mail:** Após a compra, o sistema envia o ingresso para o e-mail cadastrado pelo usuário.
 
-Este caso de teste valida uma função Lambda AWS responsável pelo envio automático de emails de confirmação de compra de ingressos. A função é acionada por uma fila SQS que recebe dados do microsserviço "buy tickets" contendo informações da transação (ID do cliente, valor, moeda e email). A Lambda processa esses dados, estrutura um email de confirmação e o envia através da API do Sendgrid para o destinatário final.
+Os testes a seguir garantem que a função processe corretamente as mensagens recebidas da fila SQS, formate os dados e lide com cenários de sucesso e de falha, isolando a lógica da função de serviços externos como o SendGrid através do uso de mocks.
 
+-----
 
-Caso de Teste: Envio de Email de Confirmação de Compra via Lambda
+#### PREPARAÇÃO
 
+Antes de executar os testes, o ambiente de desenvolvimento deve ser configurado da seguinte forma:
 
+1.  **Ambiente Python:** É necessário ter o Python 3.8 (ou superior) instalado.
+2.  **Instalação de Dependências:** O framework de testes `pytest` e a biblioteca `pytest-mock` devem ser instalados. Isso pode ser feito com o seguinte comando:
+    ```bash
+    pip install pytest pytest-mock
+    ```
+3.  **Estrutura de Arquivos:** O projeto deve seguir a estrutura de diretórios esperada, onde os testes estão localizados em `apps/terraform/lambda_terraform/tests/` e o código da função em `apps/terraform/lambda_terraform/src/`.
+4.  **Dados de Teste:** O arquivo `sqs.json`, contendo a carga de dados para simular uma mensagem da fila SQS, deve estar presente no diretório de testes (`apps/terraform/lambda_terraform/tests/`). O conteúdo do arquivo deve ser:
+    ```json
+    {
+      "customerId": 6969,
+      "amount": 30035,
+      "currency": "brl",
+      "receiptEmail": "igor.oliveira@sou.inteli.edu.br"
+    }
+    ```
 
-PREPARAÇÃO
-Setup necessário no sistema antes da execução do teste:
+#### CONFIGURAÇÃO INICIAL
 
+Para executar os testes, siga este procedimento:
 
-1.Configurar ambiente AWS:
-- Função email-sender deve estar implantada e ativa;
-- Fila SQS ticket-purchase-queue deve estar configurada como trigger da Lambda;
-- Permissões IAM configuradas para a Lambda acessar SQS e fazer chamadas HTTP externas;
+1.  Abra um terminal ou prompt de comando.
+2.  Navegue até o diretório raiz do projeto da função Lambda, utilizando o comando:
+    ```bash
+    cd apps/terraform/lambda_terraform
+    ```
+    Esta é a pasta que contém os diretórios `src` e `tests`.
 
+#### PASSOS PARA A EXECUÇÃO
 
-2.Configurar integração Sendgrid:
-- API Key válida do Sendgrid configurada nas variáveis de ambiente da Lambda;
-- Email remetente noreply@pulsestage.com verificado no Sendgrid;
+Com o terminal aberto no diretório `apps/terraform/lambda_terraform`, execute o seguinte comando para iniciar a suíte de testes unitários:
 
+```bash
+pytest -v tests/test_lambda_handler.py
+```
 
-3.Dados de teste:
+Este comando irá descobrir e executar automaticamente os testes definidos no arquivo `tests/test_lambda_handler.py`. Os seguintes cenários são validados durante a execução:
 
+1.  **Teste de Processamento Válido (`test_single_record_processing`):** Simula o recebimento de uma mensagem SQS válida do arquivo `sqs.json`. O serviço SendGrid é simulado (mock) para responder com sucesso, confirmando que a lógica de formatação e envio da função opera como esperado no cenário ideal.
+2.  **Teste de JSON Inválido (`test_invalid_json`):** Simula o recebimento de uma mensagem SQS cujo corpo não é um JSON bem formatado (contém a string `"invalid json data"`). Este teste verifica a capacidade da função de tratar dados corrompidos de forma segura.
+3.  **Teste com Moeda Diferente (`test_different_currency`):** Simula uma mensagem SQS válida, mas com a moeda definida como `"usd"` e o valor de `30035`. O objetivo é validar se a função formata corretamente o valor monetário para dólares (`$ 300.35`).
+4.  **Teste de Erro na API Externa (`test_sendgrid_error`):** Simula o recebimento de uma mensagem SQS válida, mas o serviço SendGrid é simulado para retornar um erro (`Exception("SendGrid API Error")`). Este caso de teste valida o tratamento de falhas em serviços externos dos quais a função depende.
 
--Cliente fictício cadastrado: ID CUST_789456123, email joao.silva@email.com;
--Microsserviço buy-tickets configurado para enviar mensagens para a fila SQS ticket-purchase-queue;
+#### RESULTADOS ESPERADOS
 
+Após a execução do comando `pytest`, a saída no terminal deve indicar que todos os 4 testes passaram com sucesso. A seguir, detalha-se o resultado esperado para cada caso de teste individual:
 
+1.  **Teste de Processamento Válido:** A função deve retornar um código de status `200` e um corpo de resposta JSON contendo a mensagem:
+    ```json
+    {"message": "Email sent successfully"}
+    ```
+2.  **Teste de JSON Inválido:** A função deve identificar o erro de formatação e retornar um código de status `400`, com um corpo de resposta indicando o erro:
+    ```json
+    {"error": "Invalid JSON format in SQS message"}
+    ```
+3.  **Teste com Moeda Diferente:** A função deve processar a mensagem e retornar um código de status `200`. O corpo da resposta deve conter o valor formatado para a moeda USD:
+    ```json
+    {"message": "Email sent successfully", "recipient": "test@example.com", "amount": "$ 300.35"}
+    ```
+4.  **Teste de Erro na API Externa:** A função deve capturar a exceção do serviço simulado e retornar um código de status `500`, com um corpo de resposta detalhando a falha:
+    ```json
+    {"error": "Failed to send email: SendGrid API Error"}
+    ```
 
-CONFIGURAÇÃO INICIAL
-Procedimentos na aplicação até o início do teste:
+A saída final no terminal deve ser semelhante a:
 
+```
+============================= test session starts ==============================
+...
+collected 4 items
 
+tests/test_lambda_handler.py ....                                        [100%]
 
-Acessar o console AWS e navegar até o serviço Lambda
+============================== 4 passed in ...s ===============================
+```
+#### RESULTADO REAL
 
-Localizar a função email-sender
+O resultado real dos testes saiu exatamente como planejado, segue o print da comprovação:
 
-Verificar se o trigger SQS ticket-purchase-queue está ativo
-
-Acessar o CloudWatch Logs para monitorar a execução da função
-
-Configurar um email de teste válido teste.qa@ingressosplatform.com para receber as confirmaçõe
-
-
-PASSOS PARA A EXECUÇÃO
-Sequência de passos para execução do teste:
-
-
-1.Simular compra de ingresso:
-- Acessar o console AWS SQS
-- Localizar a fila ticket-purchase-queue
-- Clicar em "Send and receive messages"
-
-
-
-2.Enviar mensagem de teste:
-
-
-- No campo "Message body", inserir exatamente:
-{
-  "customerId": "CUST_789456123",
-  "amount": 150,
-  "currency": "brl",
-  "receiptEmail": "teste.qa@ingressosplatform.com"
-}
-
-
-- Clicar em "Send message"
-
-
-3.Monitorar execução da Lambda:
-
-
-- Aguardar 30 segundos
-- Acessar CloudWatch Logs
-- Verificar se apareceu um novo log group da função email-sender
-- Abrir o log stream mais recente
-
-
-
-4.Verificar processamento:
-
-
-- Confirmar que a mensagem foi consumida da fila SQS
-- Verificar nos logs se não há erros de execução
-- Confirmar que a chamada para API do Sendgrid retornou status 200
-- Verificar o e-mail destinatário para ter certeza de que a mensagem chegou.
-
-
-RESULTADOS ESPERADOS
-Resultados que devem ser obtidos:
-
-
-1.Na fila SQS:
-- A mensagem enviada deve ser consumida e removida da fila
-- Contador "Messages Available" deve permanecer em 0
-
-
-2.Nos logs do CloudWatch:
-- Log deve mostrar: "Message processed successfully for customer: CUST_789456123"
-- Log deve mostrar: "Email sent via Sendgrid - Response status: 200"
-- Log deve mostrar: "Email content: Purchase confirmation for amount: R$ 150,00"
-- Não deve haver logs de erro ou exceção
-
-
-
-3.No email recebido:
-- Email deve chegar na caixa de entrada de teste.qa@ingressosplatform.com
-- Assunto: "Confirmação de Compra - Ingressos Platform"
-- Corpo do email deve conter:
-"Olá, seu pagamento foi realizado com sucesso!"
-"Valor pago: R$ 150,00"
-"Moeda: BRL"
-"ID do cliente: CUST_789456123"
-- Email deve ser recebido em até 2 minutos após o envio da mensagem SQS
-
-
-4.Métricas da Lambda:
-- Duração da execução deve ser inferior a 5 segundos
-- Não deve haver erros reportados
-- Invocação deve ser marcada como "Success"
+<br>
+<div align="center">
+    <sub>Figura X - prints testes unitários Lambda</sub>
+    <br>
+    <img src="assets\testes_backend\printTestsUntariosLambdaMaisAtualizados.jpg" width="100%" alt="prints testes unitários Lambda">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+<br>
 
 ## Testes de integração
