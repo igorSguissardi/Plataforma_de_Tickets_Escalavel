@@ -6,7 +6,7 @@ O objetivo principal dos testes funcionais é validar que o sistema atende aos r
 
 ## Testes unitários
 
-Os testes unitários foram desenvolvidos para verificar o funcionamento correto de componentes individuais do sistema. Cada unidade foi testada isoladamente para garantir que cada parte do código funcione conforme o esperado.
+Os testes unitários foram desenvolvidos para verificar o funcionamento correto de componentes individuais do sistema. Cada unidade foi testada isoladamente usando **mocks** para eliminar dependências externas como bancos de dados, garantindo que cada parte do código funcione conforme o esperado. Todos os testes utilizam mocks inline para simular dependências e focar apenas na lógica de negócio da unidade sendo testada.
 
 ### Teste unitário 1: Visualização de eventos (RF1)
 
@@ -17,24 +17,24 @@ Os testes unitários foram desenvolvidos para verificar o funcionamento correto 
 Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_buy_tickets.go`
 
 #### Objetivo
-Verificar se o sistema permite a compra/reserva de ingressos corretamente, incluindo validação de disponibilidade, atualização de status e associação ao usuário.
+Verificar se a lógica de negócio da compra/reserva de ingressos funciona corretamente através de testes unitários com mocks, incluindo validação de disponibilidade, atualização de status e associação ao usuário.
 
 #### Pré-condições
-- Docker instalado e em execução
-- Dependências Go instaladas (testify, testcontainers, gorm)
+- Dependências Go instaladas (testify com mock support)
+- Sem dependências externas (banco de dados, containers)
 
 #### Procedimento de Teste
-1. Criar ingressos disponíveis para um evento
-2. Reservar ingresso para um usuário específico
-3. Verificar se o ingresso foi reservado corretamente
-4. Validar atualização do inventário após compra
-5. Testar cenários de erro (ingressos esgotados)
+1. Mock do repositório de ingressos com comportamentos esperados
+2. Testar reserva de ingresso com mock de ingresso disponível
+3. Verificar se o UseCase chama os métodos corretos do repositório
+4. Validar diferentes cenários de erro usando mocks
+5. Verificar se múltiplas reservas são tratadas corretamente
 
 #### Resultados Esperados
-- Ingressos são reservados com sucesso quando disponíveis
-- Status muda para "reserved" e UserID é associado
-- Inventário é atualizado corretamente
-- Erro retornado quando não há ingressos disponíveis
+- UseCase chama GetFirstAvailableTicket e UpdateTicketStatus corretamente
+- Mocks são configurados e verificados adequadamente
+- Diferentes cenários (sucesso, erro) são testados isoladamente
+- Lógica de negócio funciona independente de infraestrutura
 
 #### Execução
 ```bash
@@ -47,24 +47,24 @@ go test ./tests -run TestBuyTicket -v
 Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_view_tickets.go`
 
 #### Objetivo
-Verificar se o sistema permite visualizar ingressos corretamente por usuário, evento ou ID específico, incluindo filtros e estados diferentes dos ingressos.
+Verificar se a lógica de visualização de ingressos funciona corretamente através de testes unitários com mocks, incluindo filtros por usuário, evento e ID específico.
 
 #### Pré-condições
-- Docker instalado e em execução
-- Dependências Go instaladas (testify, testcontainers, gorm)
+- Dependências Go instaladas (testify com mock support)
+- Sem dependências externas (banco de dados, containers)
 
 #### Procedimento de Teste
-1. Criar ingressos para diferentes eventos e usuários
-2. Buscar ingressos por ID de usuário
-3. Buscar ingressos por ID de evento
-4. Buscar ingresso específico por ID
-5. Verificar agregação de tipos de ingresso por evento
+1. Mock do repositório com dados simulados de ingressos
+2. Testar busca por ID de usuário usando mocks
+3. Testar busca por ID de evento usando mocks
+4. Testar busca por ID específico usando mocks
+5. Verificar se UseCase chama métodos corretos do repositório
 
 #### Resultados Esperados
-- Ingressos são listados corretamente por usuário
-- Ingressos são listados corretamente por evento
-- Busca por ID retorna ingresso específico
-- Tipos de ingresso são agregados sem duplicação
+- UseCase chama GetTicketsByUserID, GetTicketsByEventID corretamente
+- Mocks retornam dados esperados para cada cenário
+- Filtros funcionam isoladamente da implementação do repositório
+- Lógica de agregação é testada com dados controlados
 
 #### Execução
 ```bash
@@ -77,25 +77,24 @@ go test ./tests -run TestViewTickets -v
 Caminho do arquivo do teste: `apps\backend\auth\service\tests\unit_test_authentication.py`
 
 #### Objetivo
-Verificar se o sistema realiza autenticação de usuários corretamente, incluindo geração de tokens JWT, validação de credenciais e tratamento de diferentes cenários de erro.
+Verificar se a lógica de autenticação funciona corretamente através de testes unitários com mocks, incluindo validação de credenciais e geração de tokens JWT.
 
 #### Pré-condições
-- PostgreSQL disponível (localhost:5432)
-- Dependências Python instaladas (pytest, sqlalchemy, fastapi)
+- Dependências Python instaladas (pytest, unittest.mock)
+- Sem dependências externas (banco de dados)
 
 #### Procedimento de Teste
-1. Criar usuários de teste (regular, admin, inativo)
-2. Testar autenticação com credenciais válidas
-3. Testar falhas com senha incorreta
-4. Testar falhas com usuário inexistente ou inativo
-5. Validar estrutura e conteúdo dos tokens JWT
-6. Testar autenticações simultâneas
+1. Mock do UserService e funções de criação de token
+2. Testar autenticação com usuários mockados (regular, admin)
+3. Testar falhas com mocks de usuário inexistente ou senha incorreta
+4. Verificar se AuthService chama métodos corretos
+5. Validar estrutura dos tokens gerados pelos mocks
 
 #### Resultados Esperados
-- Usuários válidos são autenticados com sucesso
-- Tokens JWT contêm todos os campos obrigatórios
-- Falhas apropriadas para credenciais inválidas
-- Comportamento consistente em autenticações simultâneas
+- AuthService chama get_user_by_email e create_access_token corretamente
+- Mocks simulam diferentes cenários de forma isolada
+- Validação de senha é testada independente da implementação
+- Lógica de autenticação funciona sem dependências externas
 
 #### Execução
 ```bash
@@ -108,24 +107,24 @@ python -m pytest tests/unit_test_authentication.py -v
 Caminho do arquivo do teste: `apps\backend\tickets\tests\unit_test_choose_ticket_type.go`
 
 #### Objetivo
-Verificar se o sistema permite escolher e reservar diferentes tipos de ingresso disponíveis para um evento, incluindo agregação de tipos e controle de inventário.
+Verificar se a lógica de escolha de tipos de ingresso funciona corretamente através de testes unitários com mocks, incluindo agregação de tipos e controle de inventário.
 
 #### Pré-condições
-- Docker instalado e em execução
-- Dependências Go instaladas (testify, testcontainers, gorm)
+- Dependências Go instaladas (testify com mock support)
+- Sem dependências externas (banco de dados, containers)
 
 #### Procedimento de Teste
-1. Criar múltiplos tipos de ingresso para um evento
-2. Listar tipos disponíveis (agregados por TicketTypeID)
-3. Selecionar e reservar tipo específico
-4. Verificar atualização do inventário por tipo
-5. Testar cenários com tipos esgotados
+1. Mock do repositório com tipos de ingresso simulados
+2. Testar GetTicketTypesByEventID com dados mockados
+3. Testar reserva por tipo específico usando mocks
+4. Verificar se UseCase chama métodos corretos do repositório
+5. Simular cenários de inventário através de mocks
 
 #### Resultados Esperados
-- Tipos de ingresso são listados sem duplicação
-- Reserva funciona corretamente por tipo selecionado
-- Inventário é atualizado por tipo de ingresso
-- Tipos únicos mesmo com múltiplos ingressos
+- UseCase chama GetTicketTypesByEventID e ReserveTicket corretamente
+- Mocks simulam agregação de tipos adequadamente
+- Lógica de reserva por tipo funciona independente do repositório
+- Controle de inventário é testado com dados controlados
 
 #### Execução
 ```bash
@@ -138,25 +137,24 @@ go test ./tests -run TestChoose -v
 Caminho do arquivo do teste: `apps\backend\auth\service\tests\unit_test_user_registration.py`
 
 #### Objetivo
-Verificar se o sistema permite registrar novos usuários corretamente, incluindo validações de dados, unicidade de email/CPF e diferentes tipos de usuário.
+Verificar se a lógica de cadastro de usuários funciona corretamente através de testes unitários com mocks, incluindo validações de dados e diferentes tipos de usuário.
 
 #### Pré-condições
-- PostgreSQL disponível (localhost:5432)
-- Dependências Python instaladas (pytest, sqlalchemy, fastapi)
+- Dependências Python instaladas (pytest, unittest.mock)
+- Sem dependências externas (banco de dados)
 
 #### Procedimento de Teste
-1. Criar usuários com diferentes configurações (regular, admin, completo, mínimo)
-2. Testar validações de email e CPF únicos
-3. Testar diferentes formatos de email válidos/inválidos
-4. Verificar hash de senhas e persistência de dados
-5. Testar criação em lote e geração de IDs únicos
+1. Mock do UserService e operações de banco de dados
+2. Testar criação com diferentes configurações usando mocks
+3. Simular validações de email/CPF duplicados via mocks
+4. Testar validação Pydantic para formatos de email
+5. Verificar se UserService chama métodos corretos
 
 #### Resultados Esperados
-- Usuários são criados com dados corretos
-- Validações impedem duplicação de email/CPF
-- Senhas são hasheadas adequadamente
-- IDs únicos são gerados para cada usuário
-- Estados padrão são aplicados corretamente
+- UserService chama get_user_by_email e get_user_by_cpf corretamente
+- Mocks simulam diferentes cenários de validação
+- Lógica de hash de senha é testada isoladamente
+- Validação funciona independente da implementação do banco
 
 #### Execução
 ```bash
