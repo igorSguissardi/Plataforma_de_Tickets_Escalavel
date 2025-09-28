@@ -25,11 +25,18 @@ echo "🔐 Creating AWS credentials..."
 # Copy manifests and deploy
 echo "📂 Copying manifests to control plane..."
 scp -o StrictHostKeyChecking=no -i ~/.ssh/k8s-key.pem manifests/all-services.yaml ubuntu@$CONTROL_IP:~/
+scp -o StrictHostKeyChecking=no -i ~/.ssh/k8s-key.pem manifests/ingress.yaml ubuntu@$CONTROL_IP:~/
 
 echo "🚀 Applying all services..."
 ssh -o StrictHostKeyChecking=no -i ~/.ssh/k8s-key.pem ubuntu@$CONTROL_IP << 'EOF'
+# Ensure namespace exists before applying services
+kubectl create namespace backend --dry-run=client -o yaml | kubectl apply -f -
+
 # Apply services
 kubectl apply -f all-services.yaml
+
+# Apply ingress
+kubectl apply -f ingress.yaml
 
 echo ""
 echo "⏳ Waiting for pods to start..."

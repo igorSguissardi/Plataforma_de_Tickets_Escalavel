@@ -26,6 +26,9 @@ spec:
         image: apenaswill/events:latest
         ports:
         - containerPort: 8000
+        env:
+        - name: TICKETS_SERVICE_URL
+          value: "http://tickets-service.backend.svc.cluster.local:8001/createTickets"
         envFrom:
         - secretRef:
             name: aws-credentials
@@ -42,6 +45,5 @@ spec:
   ports:
   - port: 8000
     targetPort: 8000
-    nodePort: 30000
-  type: NodePort
+  type: ClusterIP
 

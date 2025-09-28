@@ -166,4 +166,4 @@ EOF
 echo "✅ Full Kubernetes deployment completed!"
 echo "📋 SSH to control plane: ssh -i ~/.ssh/$KEY_NAME.pem ubuntu@$CONTROL_IP"
 echo "🧪 Run './status.sh' to verify everything"
-echo "🚀 Run './deploy-real-apps.sh' to deploy applications"
+echo "🚀 Run './deploy-services.sh' to deploy applications"

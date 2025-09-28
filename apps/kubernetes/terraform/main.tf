@@ -321,6 +321,15 @@ resource "aws_security_group" "k8s_nodes" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Auto-referência para comunicação entre nós do mesmo security group
+  ingress {
+    description = "All traffic from same security group"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    self        = true
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
