@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-config
+  namespace: backend
+data:
+  # Database endpoints (these will be updated by deployment scripts)
+  DB_HOST: "ticketing-platform-minimal-postgres.co8wyyppbg1s.us-east-1.rds.amazonaws.com:5432"
+  DB_PORT: "5432"
+
+  # Service-specific database names
+  AUTH_DB_NAME: "auth_db"
+  EVENTS_DB_NAME: "events_db"
+  TICKETS_DB_NAME: "tickets_db"
+  BOOKING_DB_NAME: "booking_db"
+  PAYMENT_DB_NAME: "payment_db"
+
+  # Database user
+  DB_USER: "postgres"
+
+  # MemoryDB configuration (AWS managed Redis)
+  REDIS_HOST: "change-me.memorydb.us-east-1.amazonaws.com"
+  REDIS_PORT: "6379"
+
+  # Queue configurations
+  EVENTS_QUEUE_URL: "change-me"
+  NOTIFICATIONS_QUEUE_URL: "change-me"
+  PAYMENTS_QUEUE_URL: "change-me"
+
+  # Service URLs (internal communication)
+  AUTH_SERVICE_URL: "http://auth-service:8084"
+  EVENTS_SERVICE_URL: "http://events-service:8000"
+  TICKETS_SERVICE_URL: "http://tickets-service:8001"
+  BOOKING_SERVICE_URL: "http://booking-service:8002"
+  PAYMENT_SERVICE_URL: "http://payment-service:3001"
+
+  # Environment
+  NODE_ENV: "production"
+  GO_ENV: "production"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: database-secrets
+  namespace: backend
+type: Opaque
+data:
+  # These will be populated by deployment scripts using Secrets Manager
+  # Base64 encoded values
+  DB_PASSWORD: Y2hhbmdlLW1l  # "change-me" in base64 - will be updated
+
+  # Stripe keys for payment service (example - replace with real values)
+  STRIPE_PUBLISHABLE_KEY: cGtfdGVzdF9jaGFuZ2VtZQ==  # replace with real key
+  STRIPE_SECRET_KEY: c2tfdGVzdF9jaGFuZ2VtZQ==      # replace with real key
