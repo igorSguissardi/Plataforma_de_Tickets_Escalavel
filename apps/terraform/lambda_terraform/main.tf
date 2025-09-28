@@ -27,14 +27,6 @@ data "archive_file" "lambda_layer" {
   output_path = "lambda_layer.zip"
 }
 
-resource "aws_lambda_layer_version" "sendgrid_layer" {
-  layer_name          = "SendGridLibLayer"
-  description         = "Layer containing SendGrid library"
-  filename            = data.archive_file.lambda_layer.output_path
-  source_code_hash    = data.archive_file.lambda_layer.output_base64sha256
-  compatible_runtimes = ["python3.13"]
-}
-
 # Reference the existing LabRole
 data "aws_iam_role" "lab_role" {
   name = "LabRole"
@@ -46,6 +38,12 @@ data "archive_file" "lambda" {
   output_path = "lambda_function.zip"
 }
 
+module "sendgrid_layer" {
+  source = "./sendgrid-layer"
+}
+
+
+
 resource "aws_lambda_function" "lambda" {
   filename          = data.archive_file.lambda.output_path
   function_name     = "python_terraform_lambda"
@@ -55,6 +53,8 @@ resource "aws_lambda_function" "lambda" {
 
   runtime = "python3.13"  # Using a supported Python version
   handler = "lambda.lambda_handler"
+
+  layers = [module.sendgrid_layer.sendgrid_layer_arn]
 
   environment {
     variables = {
