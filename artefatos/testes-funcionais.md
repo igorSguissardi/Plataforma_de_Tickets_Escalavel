@@ -197,6 +197,17 @@ Dentro dessa modalidade, dois tipos de testes são ideiais para garantir a quali
    python .\tests\run_auth_integration_tests.py
    ```
 
+#### Testes em React (Pesquisa e Filtro de eventos)
+1. Certifique-se de que o **backend esteja rodando** localmente ou em ambiente acessível, já que os testes fazem chamadas reais.
+2. Instale as dependências do frontend:
+   ```bash
+   npm install
+   ```
+3. Execute os testes de integração:
+   ```bash
+   npm test
+   ```
+
 ### Teste de integração 1: Reserva para compra de ingressos (RF2)
 
 Caminho do arquivo do teste: `apps\backend\tickets\tests\integration_test.go`
@@ -344,17 +355,251 @@ PASSED✅ Cleanup do banco realizado
 
 ### Teste de integração 3: Pesquisa de eventos (RF5)
 
-<!-- Descrição do teste de integração 3 -->
+Caminho do arquivo do teste: `apps\frontend\src\pages\event\EventsPage.integration.test.tsx`
+
+#### Objetivo
+Verificar se a funcionalidade de **pesquisa de eventos** está corretamente integrada ao backend, permitindo buscar eventos por nome e exibi-los na interface.
+
+#### Pré-condições
+- Backend em execução e acessível.
+- Banco de dados com eventos cadastrados.
+- Frontend configurado com acesso ao backend.
+
+#### Procedimento de Teste
+1. Acessar a tela de listagem de eventos.
+2. Digitar o termo **"Show"** no campo de busca.
+3. Acionar o botão de busca.
+4. Verificar se os resultados são retornados do backend e exibidos na tela.
+
+#### Resultados Esperados
+- O campo de busca dispara uma requisição ao backend.
+- Os eventos correspondentes ao termo buscado são exibidos na interface.
+- Apenas eventos relacionados ao termo aparecem.
+
+**Saída esperada no terminal (exemplo):**
+```bash
+PASS  src/pages/EventsPage.test.js
+  Integração real: Pesquisa de eventos (RF5)
+    ✓ deve buscar e exibir eventos do backend real (124ms)
+```
+
+#### Resultado
+O teste funcionou corretamente, confirmando que a pesquisa de eventos retorna dados reais do backend.
+
+**Saída obtida no terminal:**
+```bash
+Integração real: Pesquisa de eventos (RF5)
+  ✓ deve buscar e exibir eventos do backend real (138ms)
+```
+
+---
 
 ### Teste de integração 4: Filtrar por tipo de evento (RF6)
 
-<!-- Descrição do teste de integração 4 -->
+Caminho do arquivo do teste: `apps\frontend\src\pages\event\EventsPage.integration.test.tsx`
+
+#### Objetivo
+Verificar se a funcionalidade de **filtro por tipo de evento** está corretamente integrada ao backend, exibindo apenas os eventos do tipo selecionado.
+
+#### Pré-condições
+- Backend em execução e acessível.
+- Banco de dados com eventos cadastrados de diferentes tipos (ex.: Teatro, Show, Esporte).
+- Frontend configurado com acesso ao backend.
+
+#### Procedimento de Teste
+1. Acessar a tela de listagem de eventos.
+2. Selecionar no filtro de tipos a opção **"Teatro"**.
+3. Aguardar a atualização dos resultados.
+4. Verificar que apenas eventos do tipo "Teatro" aparecem listados.
+
+#### Resultados Esperados
+- O filtro dispara uma requisição ao backend.
+- Apenas eventos do tipo selecionado são retornados e exibidos.
+- Eventos de outros tipos não devem aparecer.
+
+**Saída esperada no terminal (exemplo):**
+```bash
+PASS  src/pages/EventsPage.test.js
+  Integração real: Filtrar por tipo de evento (RF6)
+    ✓ deve filtrar eventos por tipo usando o backend real (101ms)
+```
+
+#### Resultado
+O teste foi executado com sucesso, validando a integração da funcionalidade de filtro por tipo de evento.
+
+**Saída obtida no terminal:**
+```bash
+Integração real: Filtrar por tipo de evento (RF6)
+  ✓ deve filtrar eventos por tipo usando o backend real (115ms)
+```
+
 
 ## Testes de microserviços
 
-Os testes de microserviços foram realizados para garantir que o deploy dos microserviços funcione corretamente. Esses testes incluem a verificação de endpoints e a verificação de saúde dos serviços.
+Os testes de microserviços foram realizados para garantir que os serviços funcionem corretamente em ambiente local. Esses testes incluem a verificação de endpoints e a verificação de saúde dos serviços.
 
-Para realizar esses testes, é necessário que os microserviços estejam devidamente deployados na AWS, utilizando serviços como EC2, RDS e S3, conforme descrito no [documento de arquitetura](arquitetura-final.md).
+Para realizar esses testes, é necessário que os microserviços estejam devidamente rodando na sua máquina local, utilizando as portas definidas para cada serviço.
+
+---
+
+
+### Instruções para Execução
+
+1. Conecte-se via SSH na instância EC2:
+   ```bash
+   ssh -i sua-chave.pem ubuntu@<EC2_PUBLIC_IP>
+   ```
+2. Crie um arquivo chamado `test_microservices.sh` dentro da EC2 com o conteúdo abaixo.
+3. Torne o script executável e rode os testes:
+   ```bash
+   chmod +x test_microservices.sh
+   ./test_microservices.sh
+   ```
+
+### Script de Teste (`test_microservices.sh`)
+
+```bash
+#!/bin/bash
+
+# Lista de serviços e portas
+declare -A services=(
+  ["Auth"]=8084
+  ["Booking"]=8002
+  ["Events"]=8000
+  ["Payment"]=9000
+  ["Tickets"]=8001
+)
+
+echo "=== Testes de Microserviços (localhost) ==="
+for service in "${!services[@]}"; do
+  port=${services[$service]}
+  echo -e "\n🔎 Testando $service (porta $port)..."
+
+  response=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:$port/health || echo "000")
+
+  if [ "$response" == "200" ]; then
+    echo "✅ $service está rodando e respondeu com HTTP 200"
+  else
+    echo "❌ Falha ao conectar no $service (porta $port). Código HTTP: $response"
+  fi
+done
+```
+
+---
+
+## Teste de microserviços 1: Auth (porta 8084)
+
+### Objetivo
+Verificar se o microserviço **Auth** está ativo e responde no endpoint de saúde.
+
+### Pré-condições
+- Microserviço Auth rodando na EC2.
+- Porta **8084** liberada.
+
+### Procedimento de Teste
+1. Enviar requisição HTTP para `http://localhost:8084/health`.
+2. Verificar se o retorno é **200 OK**.
+
+### Resultados Esperados
+- O microserviço responde com **HTTP 200** indicando que está ativo.
+
+---
+
+## Teste de microserviços 2: Booking (porta 8002)
+
+### Objetivo
+Verificar se o microserviço **Booking** está ativo e responde no endpoint de saúde.
+
+### Pré-condições
+- Microserviço Booking rodando na EC2.
+- Porta **8002** liberada.
+
+### Procedimento de Teste
+1. Enviar requisição HTTP para `http://localhost:8002/health`.
+2. Verificar se o retorno é **200 OK**.
+
+### Resultados Esperados
+- O microserviço responde com **HTTP 200** indicando que está ativo.
+
+---
+
+## Teste de microserviços 3: Events (porta 8000)
+
+### Objetivo
+Verificar se o microserviço **Events** está ativo e responde no endpoint de saúde.
+
+### Pré-condições
+- Microserviço Events rodando na EC2.
+- Porta **8000** liberada.
+
+### Procedimento de Teste
+1. Enviar requisição HTTP para `http://localhost:8000/health`.
+2. Verificar se o retorno é **200 OK**.
+
+### Resultados Esperados
+- O microserviço responde com **HTTP 200** indicando que está ativo.
+
+---
+
+## Teste de microserviços 4: Payment (porta 9000)
+
+### Objetivo
+Verificar se o microserviço **Payment** está ativo e responde no endpoint de saúde.
+
+### Pré-condições
+- Microserviço Payment rodando na EC2.
+- Porta **9000** liberada.
+
+### Procedimento de Teste
+1. Enviar requisição HTTP para `http://localhost:9000/health`.
+2. Verificar se o retorno é **200 OK**.
+
+### Resultados Esperados
+- O microserviço responde com **HTTP 200** indicando que está ativo.
+
+---
+
+## Teste de microserviços 5: Tickets (porta 8001)
+
+### Objetivo
+Verificar se o microserviço **Tickets** está ativo e responde no endpoint de saúde.
+
+### Pré-condições
+- Microserviço Tickets rodando na EC2.
+- Porta **8001** liberada.
+
+### Procedimento de Teste
+1. Enviar requisição HTTP para `http://localhost:8001/health`.
+2. Verificar se o retorno é **200 OK**.
+
+### Resultados Esperados
+- O microserviço responde com **HTTP 200** indicando que está ativo.
+
+---
+
+## Resultado Consolidado
+
+Ao rodar o script, a saída esperada no terminal será algo semelhante:
+
+```bash
+=== Testes de Microserviços (localhost) ===
+
+🔎 Testando Auth (porta 8084)...
+✅ Auth está rodando e respondeu com HTTP 200
+
+🔎 Testando Booking (porta 8002)...
+✅ Booking está rodando e respondeu com HTTP 200
+
+🔎 Testando Events (porta 8000)...
+✅ Events está rodando e respondeu com HTTP 200
+
+🔎 Testando Payment (porta 9000)...
+✅ Payment está rodando e respondeu com HTTP 200
+
+🔎 Testando Tickets (porta 8001)...
+✅ Tickets está rodando e respondeu com HTTP 200
+```
+
 
 
 
