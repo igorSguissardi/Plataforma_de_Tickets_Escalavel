@@ -399,11 +399,10 @@ Ao final da execução, os seguintes resultados devem ser observados para confir
 
 #### RESULTADOS REAIS
 
-<br>
 <div align="center">
-    <sub>Figura X - prints testes unitários Visualizar eventos</sub>
+    <sub>Figura X - Resultado do teste de Integração</sub>
     <br>
-    <img src="assets\testes_backend\printTestsUnitarListAllEvents.jpg" width="100%" alt="prints testes unitários Visualizar eventos">
+    <img src="assets\testes_backend/printTestIntegracaoLambda.jpg" width="100%" alt="Resultado do teste de Integração">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
