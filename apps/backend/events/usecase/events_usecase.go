@@ -25,9 +25,17 @@ type EventUsecase struct {
 	EventRepository repository.EventRepository
 }
 
+type IEventUsecase interface {
+	CreateEvent(event dto.EventCreationDTO) (dto.EventResponseDTO, error)
+	GetEventById(id string) (dto.EventResponseDTO, error)
+	GetAllEvent() ([]dto.EventResponseDTO, error)
+	DeleteEvent(id string) error
+	UploadUsecase(filename string, file io.Reader) (string, error)
+}
+
 // NewEventUsecase cria uma nova instância de EventUsecase.
-func NewEventUsecase(EventRepository repository.EventRepository) EventUsecase {
-	return EventUsecase{
+func NewEventUsecase(EventRepository repository.EventRepository) IEventUsecase {
+	return &EventUsecase{
 		EventRepository: EventRepository,
 	}
 }
