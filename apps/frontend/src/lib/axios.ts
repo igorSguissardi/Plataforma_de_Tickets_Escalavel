@@ -33,3 +33,15 @@ export const apiPayment = axios.create({
   baseURL: import.meta.env.VITE_API_PAYMENT_URL,
   withCredentials: false,
 });
+
+// Add queue token interceptor for booking requests
+apiBooking.interceptors.request.use((config) => {
+  try {
+    const token = sessionStorage.getItem('queue_token_tmp')
+    const url = config.url || ''
+    if (token && /\/booking(\/|$)/.test(url)) {
+      config.headers = { ...(config.headers || {}), 'X-Queue-Token': token }
+    }
+  } catch {}
+  return config
+})
