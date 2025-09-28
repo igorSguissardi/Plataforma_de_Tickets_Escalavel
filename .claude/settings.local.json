@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/inteli/repo/2025-2A-T11-CC07-G02/artefatos/**)",
+      "Read(//c/inteli/repo/2025-2A-T11-CC07-G02/apps/backend/tickets/repository/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,142 +1,138 @@
 package main
 
 import (
-	"context"
-	"fmt"
+	"errors"
 	"testing"
 
-	"tickets/dto"
 	"tickets/models"
-	"tickets/repository"
 	"tickets/usecase"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/testcontainers/testcontainers-go"
-	"github.com/testcontainers/testcontainers-go/wait"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
+	"github.com/stretchr/testify/mock"
 )
 
-func setupTestDB(t *testing.T) (*gorm.DB, func()) {
-	ctx := context.Background()
+type MockTicketRepository struct {
+	mock.Mock
+}
 
-	req := testcontainers.ContainerRequest{
-		Image:        "postgres:15",
-		ExposedPorts: []string{"5432/tcp"},
-		Env: map[string]string{
-			"POSTGRES_USER":     "test",
-			"POSTGRES_PASSWORD": "test",
-			"POSTGRES_DB":       "testdb",
-		},
-		WaitingFor: wait.ForListeningPort("5432/tcp"),
-	}
+func (m *MockTicketRepository) CreateTickets(tickets []models.Ticket) ([]models.Ticket, error) {
+	args := m.Called(tickets)
+	return args.Get(0).([]models.Ticket), args.Error(1)
+}
 
-	postgresC, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-		ContainerRequest: req,
-		Started:          true,
-	})
-	if err != nil {
-		t.Fatalf("failed to start postgres container: %v", err)
-	}
+func (m *MockTicketRepository) FindAvailableTicket(ticketTypeID, status string) (models.Ticket, error) {
+	args := m.Called(ticketTypeID, status)
+	return args.Get(0).(models.Ticket), args.Error(1)
+}
 
-	host, _ := postgresC.Host(ctx)
-	port, _ := postgresC.MappedPort(ctx, "5432")
+func (m *MockTicketRepository) ReserveTicket(ticket models.Ticket, userID string) (uint, error) {
+	args := m.Called(ticket, userID)
+	return args.Get(0).(uint), args.Error(1)
+}
 
-	dsn := fmt.Sprintf("host=%s port=%s user=test password=test dbname=testdb sslmode=disable",
-		host, port.Port())
+func (m *MockTicketRepository) GetTicketByID(ticketID uint) (models.Ticket, error) {
+	args := m.Called(ticketID)
+	return args.Get(0).(models.Ticket), args.Error(1)
+}
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
-	if err != nil {
-		t.Fatalf("failed to connect to postgres: %v", err)
-	}
+func (m *MockTicketRepository) GetTicketsByUserID(userID string) ([]models.Ticket, error) {
+	args := m.Called(userID)
+	return args.Get(0).([]models.Ticket), args.Error(1)
+}
 
-	if err := db.AutoMigrate(&models.Ticket{}); err != nil {
-		t.Fatalf("failed to migrate model: %v", err)
-	}
+func (m *MockTicketRepository) GetTicketsByEventID(eventID string) ([]models.Ticket, error) {
+	args := m.Called(eventID)
+	return args.Get(0).([]models.Ticket), args.Error(1)
+}
 
-	cleanup := func() {
-		postgresC.Terminate(ctx)
-	}
+func (m *MockTicketRepository) GetTicketsByTicketTypeId(ticketTypeID, status string) ([]models.Ticket, error) {
+	args := m.Called(ticketTypeID, status)
+	return args.Get(0).([]models.Ticket), args.Error(1)
+}
 
-	return db, cleanup
+func (m *MockTicketRepository) ReleaseTicket(ticketID uint) error {
+	args := m.Called(ticketID)
+	return args.Error(0)
 }
 
 func TestBuyTicketSuccess(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
-
-	// Create tickets
-	ticketsDTO := []dto.TicketCreateDTO{
-		{
-			Sector:   "VIP",
-			Type:     "Inteira",
-			Price:    150.0,
-			EventID:  "event123",
-			Quantity: 5,
-		},
-	}
-
-	created, err := ticketUC.CreateTickets(ticketsDTO)
-	assert.NoError(t, err)
-	assert.Equal(t, 5, len(created))
-
-	ticketTypeID := created[0].TicketTypeID
+	ticketTypeID := "type123"
 	userID := "user-123"
 
-	// Reserve ticket (buy)
-	ticketID, err := ticketUC.ReserveTicket(ticketTypeID, userID)
-	assert.NoError(t, err)
-	assert.Greater(t, ticketID, uint(0))
+	// Mock available ticket
+	availableTicket := models.Ticket{
+		ID:           1,
+		TicketTypeID: ticketTypeID,
+		Status:       "available",
+		UserID:       "",
+		Sector:       "VIP",
+		Type:         "Inteira",
+		Price:        150.0,
+		EventID:      "event123",
+	}
 
-	// Verify ticket is reserved
-	ticket, err := ticketUC.GetTicketByID(ticketID)
+	// Mock expectations
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(availableTicket, nil)
+	mockRepo.On("ReserveTicket", availableTicket, userID).Return(uint(1), nil)
+
+	// Test reserve ticket
+	ticketID, err := ticketUC.ReserveTicket(ticketTypeID, userID)
+
+	// Assertions
 	assert.NoError(t, err)
-	assert.Equal(t, "reserved", ticket.Status)
-	assert.Equal(t, userID, ticket.UserID)
+	assert.Equal(t, uint(1), ticketID)
+	mockRepo.AssertExpectations(t)
 }
 
 func TestBuyTicketNoAvailable(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
+	ticketTypeID := "non-existent"
+	userID := "user-123"
 
-	// Try to reserve non-existent ticket type
-	_, err := ticketUC.ReserveTicket("non-existent", "user-123")
+	// Mock no available tickets
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(models.Ticket{}, errors.New("no available ticket"))
+
+	// Test reserve ticket
+	_, err := ticketUC.ReserveTicket(ticketTypeID, userID)
+
+	// Assertions
 	assert.Error(t, err)
 	assert.Equal(t, "no available ticket", err.Error())
+	mockRepo.AssertExpectations(t)
 }
 
 func TestBuyMultipleTickets(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
+	ticketTypeID := "pista123"
+	users := []string{"user1", "user2", "user3"}
 
-	// Create tickets
-	ticketsDTO := []dto.TicketCreateDTO{
-		{
-			Sector:   "Pista",
-			Type:     "Meia",
-			Price:    75.0,
-			EventID:  "event456",
-			Quantity: 3,
-		},
+	// Mock successful reservations for first 3 users
+	for i, userID := range users {
+		ticket := models.Ticket{
+			ID:           uint(i + 1),
+			TicketTypeID: ticketTypeID,
+			Status:       "available",
+			UserID:       "",
+			Sector:       "Pista",
+			Type:         "Meia",
+			Price:        75.0,
+			EventID:      "event456",
+		}
+		mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(ticket, nil).Once()
+		mockRepo.On("ReserveTicket", ticket, userID).Return(uint(i+1), nil).Once()
 	}
 
-	created, err := ticketUC.CreateTickets(ticketsDTO)
-	assert.NoError(t, err)
-	assert.Equal(t, 3, len(created))
+	// Mock no tickets available for 4th user
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(models.Ticket{}, errors.New("no available ticket")).Once()
 
-	ticketTypeID := created[0].TicketTypeID
-
-	// Buy all 3 tickets
-	users := []string{"user1", "user2", "user3"}
+	// Test reserve tickets for first 3 users
 	for _, userID := range users {
 		ticketID, err := ticketUC.ReserveTicket(ticketTypeID, userID)
 		assert.NoError(t, err)
@@ -144,94 +140,97 @@ func TestBuyMultipleTickets(t *testing.T) {
 	}
 
 	// Try to buy 4th ticket - should fail
-	_, err = ticketUC.ReserveTicket(ticketTypeID, "user4")
+	_, err := ticketUC.ReserveTicket(ticketTypeID, "user4")
 	assert.Error(t, err)
 	assert.Equal(t, "no available ticket", err.Error())
+
+	mockRepo.AssertExpectations(t)
 }
 
 func TestBuyDifferentTicketTypes(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
+	vipTypeID := "vip789"
+	pistaTypeID := "pista789"
 
-	// Create different ticket types
-	ticketsDTO := []dto.TicketCreateDTO{
-		{
-			Sector:   "VIP",
-			Type:     "Inteira",
-			Price:    200.0,
-			EventID:  "event789",
-			Quantity: 2,
-		},
-		{
-			Sector:   "Pista",
-			Type:     "Meia",
-			Price:    50.0,
-			EventID:  "event789",
-			Quantity: 3,
-		},
+	// Mock VIP ticket
+	vipTicket := models.Ticket{
+		ID:           1,
+		TicketTypeID: vipTypeID,
+		Status:       "available",
+		UserID:       "",
+		Sector:       "VIP",
+		Type:         "Inteira",
+		Price:        200.0,
+		EventID:      "event789",
 	}
 
-	created, err := ticketUC.CreateTickets(ticketsDTO)
-	assert.NoError(t, err)
-	assert.Equal(t, 5, len(created))
-
-	// Get different ticket type IDs
-	vipTypeID := ""
-	pistaTypeID := ""
-
-	for _, ticket := range created {
-		if ticket.Sector == "VIP" {
-			vipTypeID = ticket.TicketTypeID
-		} else if ticket.Sector == "Pista" {
-			pistaTypeID = ticket.TicketTypeID
-		}
+	// Mock Pista ticket
+	pistaTicket := models.Ticket{
+		ID:           2,
+		TicketTypeID: pistaTypeID,
+		Status:       "available",
+		UserID:       "",
+		Sector:       "Pista",
+		Type:         "Meia",
+		Price:        50.0,
+		EventID:      "event789",
 	}
 
-	// Buy VIP ticket
+	// Mock expectations for VIP ticket
+	mockRepo.On("FindAvailableTicket", vipTypeID, "available").Return(vipTicket, nil)
+	mockRepo.On("ReserveTicket", vipTicket, "vip-user").Return(uint(1), nil)
+
+	// Mock expectations for Pista ticket
+	mockRepo.On("FindAvailableTicket", pistaTypeID, "available").Return(pistaTicket, nil)
+	mockRepo.On("ReserveTicket", pistaTicket, "pista-user").Return(uint(2), nil)
+
+	// Test buy VIP ticket
 	vipTicketID, err := ticketUC.ReserveTicket(vipTypeID, "vip-user")
 	assert.NoError(t, err)
+	assert.Equal(t, uint(1), vipTicketID)
 
-	vipTicket, err := ticketUC.GetTicketByID(vipTicketID)
-	assert.NoError(t, err)
-	assert.Equal(t, "VIP", vipTicket.Sector)
-	assert.Equal(t, 200.0, vipTicket.Price)
-
-	// Buy Pista ticket
+	// Test buy Pista ticket
 	pistaTicketID, err := ticketUC.ReserveTicket(pistaTypeID, "pista-user")
 	assert.NoError(t, err)
+	assert.Equal(t, uint(2), pistaTicketID)
 
-	pistaTicket, err := ticketUC.GetTicketByID(pistaTicketID)
-	assert.NoError(t, err)
-	assert.Equal(t, "Pista", pistaTicket.Sector)
-	assert.Equal(t, 50.0, pistaTicket.Price)
+	mockRepo.AssertExpectations(t)
 }
 
 func TestInventoryUpdateAfterBuy(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
+	ticketTypeID := "camarote999"
 
-	// Create tickets
-	ticketsDTO := []dto.TicketCreateDTO{
-		{
-			Sector:   "Camarote",
-			Type:     "Inteira",
-			Price:    300.0,
-			EventID:  "event999",
-			Quantity: 4,
-		},
+	// Mock initial tickets
+	initialTickets := []models.Ticket{
+		{ID: 1, TicketTypeID: ticketTypeID, Status: "available"},
+		{ID: 2, TicketTypeID: ticketTypeID, Status: "available"},
+		{ID: 3, TicketTypeID: ticketTypeID, Status: "available"},
+		{ID: 4, TicketTypeID: ticketTypeID, Status: "available"},
 	}
+	mockRepo.On("GetTicketsByTicketTypeId", ticketTypeID, "available").Return(initialTickets, nil).Once()
 
-	created, err := ticketUC.CreateTickets(ticketsDTO)
-	assert.NoError(t, err)
-	ticketTypeID := created[0].TicketTypeID
+	// Mock tickets for reservation
+	ticket1 := models.Ticket{ID: 1, TicketTypeID: ticketTypeID, Status: "available"}
+	ticket2 := models.Ticket{ID: 2, TicketTypeID: ticketTypeID, Status: "available"}
 
-	// Initial count
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(ticket1, nil).Once()
+	mockRepo.On("ReserveTicket", ticket1, "user1").Return(uint(1), nil).Once()
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(ticket2, nil).Once()
+	mockRepo.On("ReserveTicket", ticket2, "user2").Return(uint(2), nil).Once()
+
+	// Mock updated tickets after purchases
+	updatedTickets := []models.Ticket{
+		{ID: 3, TicketTypeID: ticketTypeID, Status: "available"},
+		{ID: 4, TicketTypeID: ticketTypeID, Status: "available"},
+	}
+	mockRepo.On("GetTicketsByTicketTypeId", ticketTypeID, "available").Return(updatedTickets, nil).Once()
+
+	// Test initial count
 	availableCount, err := ticketUC.GetTicketsByTicketTypeId(ticketTypeID)
 	assert.NoError(t, err)
 	assert.Equal(t, 4, availableCount)
@@ -246,35 +245,50 @@ func TestInventoryUpdateAfterBuy(t *testing.T) {
 	availableCount, err = ticketUC.GetTicketsByTicketTypeId(ticketTypeID)
 	assert.NoError(t, err)
 	assert.Equal(t, 2, availableCount)
+
+	mockRepo.AssertExpectations(t)
 }
 
 func TestBuyTicketUserAssignment(t *testing.T) {
-	db, cleanup := setupTestDB(t)
-	defer cleanup()
+	mockRepo := new(MockTicketRepository)
+	ticketUC := usecase.NewTicketUseCase(mockRepo)
 
-	ticketRepo := repository.NewTicketRepository(db)
-	ticketUC := usecase.NewTicketUseCase(ticketRepo)
-
-	// Create tickets
-	ticketsDTO := []dto.TicketCreateDTO{
-		{
-			Sector:   "Arquibancada",
-			Type:     "Estudante",
-			Price:    25.0,
-			EventID:  "event111",
-			Quantity: 1,
-		},
-	}
-
-	created, err := ticketUC.CreateTickets(ticketsDTO)
-	assert.NoError(t, err)
-	ticketTypeID := created[0].TicketTypeID
-
+	ticketTypeID := "student111"
 	userID := "student-123"
 
-	// Buy ticket
+	// Mock available ticket
+	availableTicket := models.Ticket{
+		ID:           1,
+		TicketTypeID: ticketTypeID,
+		Status:       "available",
+		UserID:       "",
+		Sector:       "Arquibancada",
+		Type:         "Estudante",
+		Price:        25.0,
+		EventID:      "event111",
+	}
+
+	// Mock reserved ticket after update
+	reservedTicket := models.Ticket{
+		ID:           1,
+		TicketTypeID: ticketTypeID,
+		Status:       "reserved",
+		UserID:       userID,
+		Sector:       "Arquibancada",
+		Type:         "Estudante",
+		Price:        25.0,
+		EventID:      "event111",
+	}
+
+	// Mock expectations
+	mockRepo.On("FindAvailableTicket", ticketTypeID, "available").Return(availableTicket, nil)
+	mockRepo.On("ReserveTicket", availableTicket, userID).Return(uint(1), nil)
+	mockRepo.On("GetTicketByID", uint(1)).Return(reservedTicket, nil)
+
+	// Test buy ticket
 	ticketID, err := ticketUC.ReserveTicket(ticketTypeID, userID)
 	assert.NoError(t, err)
+	assert.Equal(t, uint(1), ticketID)
 
 	// Verify user assignment
 	ticket, err := ticketUC.GetTicketByID(ticketID)
@@ -284,4 +298,6 @@ func TestBuyTicketUserAssignment(t *testing.T) {
 	assert.Equal(t, "Arquibancada", ticket.Sector)
 	assert.Equal(t, "Estudante", ticket.Type)
 	assert.Equal(t, 25.0, ticket.Price)
+
+	mockRepo.AssertExpectations(t)
 }
