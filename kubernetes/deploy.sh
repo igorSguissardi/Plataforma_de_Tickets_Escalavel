@@ -107,12 +107,63 @@ echo "🔗 Join command: \$JOIN_CMD"
 echo "✅ Control plane initialized!"
 EOF
 
-echo "⏳ Waiting for workers to join (60 seconds)..."
-sleep 60
+echo "🔗 Step 4: Ensuring workers join the cluster..."
 
-echo "🏁 Checking cluster status..."
-ssh -o StrictHostKeyChecking=no -i ~/.ssh/$KEY_NAME.pem ubuntu@$CONTROL_IP 'kubectl get nodes'
+# Wait for workers to be created by ASG
+echo "⏳ Waiting for ASG to create workers..."
+sleep 120
+
+# Get worker IPs
+echo "🔍 Finding worker instances..."
+WORKER_IPS=($(aws ec2 describe-instances \
+  --filters "Name=tag:Name,Values=k8s-worker" "Name=instance-state-name,Values=running" \
+  --query 'Reservations[].Instances[].PublicIpAddress' \
+  --output text))
+
+if [ ${#WORKER_IPS[@]} -eq 0 ]; then
+  echo "⚠️ No workers found, checking ASG..."
+  aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names k8s-workers-asg
+  echo "💡 Workers may take longer to initialize. Continue manually with './status.sh'"
+else
+  echo "👥 Found ${#WORKER_IPS[@]} workers: ${WORKER_IPS[*]}"
+
+  # Generate join command
+  echo "🔗 Getting join command..."
+  JOIN_CMD=$(ssh -o StrictHostKeyChecking=no -i ~/.ssh/$KEY_NAME.pem ubuntu@$CONTROL_IP 'sudo kubeadm token create --print-join-command')
+
+  # Join each worker
+  for WORKER_IP in "${WORKER_IPS[@]}"; do
+    echo "🚀 Joining worker: $WORKER_IP"
+    ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -i ~/.ssh/$KEY_NAME.pem ubuntu@$WORKER_IP "sudo $JOIN_CMD" || {
+      echo "⚠️ Failed to join $WORKER_IP, it may auto-join later"
+    }
+  done
+
+  # Wait for workers to be ready
+  echo "⏳ Waiting for workers to be ready..."
+  sleep 60
+fi
+
+echo "🏁 Final cluster status..."
+ssh -o StrictHostKeyChecking=no -i ~/.ssh/$KEY_NAME.pem ubuntu@$CONTROL_IP << 'EOF'
+echo "Nodes:"
+kubectl get nodes -o wide
+
+echo -e "\nCluster info:"
+kubectl cluster-info
+
+echo -e "\nSystem pods:"
+kubectl get pods -n kube-system | head -10
+
+# Ensure control plane has proper taint
+kubectl taint nodes --all node-role.kubernetes.io/control-plane:NoSchedule- 2>/dev/null || true
+kubectl taint nodes $(hostname) node-role.kubernetes.io/control-plane:NoSchedule 2>/dev/null || true
+
+echo -e "\nTaints:"
+kubectl describe nodes | grep -A 2 "Taints"
+EOF
 
 echo "✅ Full Kubernetes deployment completed!"
 echo "📋 SSH to control plane: ssh -i ~/.ssh/$KEY_NAME.pem ubuntu@$CONTROL_IP"
-echo "🧪 Run './test.sh' to verify everything"
+echo "🧪 Run './status.sh' to verify everything"
+echo "🚀 Run './deploy-real-apps.sh' to deploy applications"
