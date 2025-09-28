@@ -3,10 +3,8 @@ package main
 import (
 	"booking-microservice/connection"
 	"booking-microservice/controller"
-	"booking-microservice/dto"
 	"booking-microservice/repository"
 	"booking-microservice/usecase"
-	"fmt"
 
 	"github.com/gin-gonic/gin"
 	// Add Prometheus HTTP handler
@@ -96,11 +94,7 @@ func main() {
 	repository := repository.NewBookingRepository(memoryDB)
 	usecase := usecase.NewBookingUsecase(repository)
 	controller := controller.NewBookingController(usecase)
-	order := dto.Order{
-		Ticket_Type_Id: "teste1",
-		User_Id:        "user1",
-	}
-	fmt.Println(usecase.FindTicket(order))
+	
 	server.POST("/session", controller.CreateSession)
 	server.POST("/remove-from-cart", controller.RemoveFromCart)
 	server.POST("/checkout/:sessionID", controller.Checkout)
