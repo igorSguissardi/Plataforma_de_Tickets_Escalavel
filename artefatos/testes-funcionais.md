@@ -389,9 +389,21 @@ Ao final da execução, os seguintes resultados devem ser observados para confir
     ============================= test session starts ==============================
     ...
     tests/sending_test.py .                                                   [100%]
-    Email sent to: igor.oliveira@sou.inteli.edu.br
+    Email sent to: xxxxxxxx@sou.inteli.edu.br
     ============================== 1 passed in ...s ===============================
     ```
 2.  **Recebimento do E-mail:** O destinatário, `igor.oliveira@sou.inteli.edu.br`, deve receber um e-mail de confirmação da compra.
 3.  **Conteúdo do E-mail:** O corpo do e-mail recebido deve conter os detalhes da transação, incluindo o valor da compra formatado corretamente, que neste caso é `R$ 300,35`.
 4.  **Resposta da Função:** A execução da função Lambda no teste deve retornar um código de status `200` e um corpo de resposta JSON contendo a mensagem: `{"message": "Email sent successfully", ...}`.
+5.  
+
+#### RESULTADOS REAIS
+
+<br>
+<div align="center">
+    <sub>Figura X - prints testes unitários Visualizar eventos</sub>
+    <br>
+    <img src="assets\testes_backend\printTestsUnitarListAllEvents.jpg" width="100%" alt="prints testes unitários Visualizar eventos">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
