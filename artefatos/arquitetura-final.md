@@ -62,6 +62,61 @@ Nesta seção está descrito o papel que cada componente tem na aplicação fina
 
 ## 2. Arquivos Kubernetes e Docker
 
+### 2.1 Estrutura organizacional dos manifests
+
+A aplicação possui uma estrutura hierárquica de manifests Kubernetes distribuída de forma a facilitar manutenção e deployment. Os arquivos estão organizados principalmente em `apps/kubernetes/manifests/` com subdivisões lógicas para configurações, infraestrutura e definições de serviços. Esta organização permite gerenciamento independente de diferentes aspectos da aplicação, desde configurações de ambiente até definições de ingress.
+
+### 2.2 Definição de namespaces
+
+O arquivo `namespaces/namespaces.yaml` estabelece três namespaces fundamentais que segmentam logicamente os recursos do cluster. O namespace **backend** concentra todos os microserviços da aplicação (auth, events, tickets, booking, payment), garantindo isolamento de recursos e facilitando aplicação de políticas de rede e RBAC. O namespace **monitoring** é dedicado exclusivamente aos componentes de observabilidade como Prometheus e Grafana, permitindo que estes serviços operem de forma independente dos serviços de negócio. O namespace **ingress-system** abriga os componentes responsáveis pelo roteamento de tráfego externo, incluindo o ingress controller e recursos relacionados ao ALB da AWS.
+
+### 2.3 Configurações centralizadas
+
+O arquivo `configs/database-config.yaml` centraliza todas as configurações críticas da aplicação através de ConfigMaps e Secrets. O ConfigMap **database-config** contém endpoints do RDS PostgreSQL, configurações do Redis MemoryDB, URLs das filas SQS e URLs internas para comunicação entre serviços. Esta centralização permite atualização de configurações sem rebuild de imagens e facilita a gestão de diferentes ambientes. O Secret **database-secrets** armazena credenciais sensíveis como senhas de banco de dados e chaves da API Stripe, utilizando encoding base64 para proteção básica dos dados em repouso.
+
+### 2.4 Deployments e services dos microserviços
+
+O arquivo `all-services.yaml` define todos os deployments e services dos microserviços da aplicação. Cada serviço é configurado com múltiplas réplicas para alta disponibilidade, com o serviço de events tendo 2 réplicas por padrão. Os deployments utilizam imagens hospedadas no Docker Hub sob o namespace `apenaswill`, facilitando versionamento e distribuição. Os services correspondentes expõem os deployments internamente no cluster usando type ClusterIP, garantindo que os serviços não sejam acessíveis diretamente do exterior, mas apenas através do ingress configurado.
+
+
+### 2.5 Roteamento de tráfego externo
+
+O arquivo `infrastructure/ingress/ingress.yaml` configura o AWS Application Load Balancer Controller para gerenciar tráfego externo. As annotations específicas da AWS definem o ALB como internet-facing com target-type IP, integrando-se nativamente com os pods Kubernetes. O ingress implementa roteamento baseado em path, direcionando requisições para diferentes serviços baseado em prefixos como `/auth`, `/events`, `/tickets`, `/booking` e `/payment`.
+
+A configuração de health checks aponta para o endpoint `/health` e utiliza o auth-service como serviço padrão para verificações de integridade, garantindo que o ALB possa determinar a saúde dos targets antes de rotear tráfego. As configurações de idle timeout e tags permitem melhor gerenciamento e monitoramento do load balancer.
+
+### 2.6 Dockerfiles dos microserviços
+
+#### 2.6.1 Serviços implementados em Go
+
+Os serviços **events**, **tickets** e **booking** utilizam Dockerfiles similares otimizados para aplicações Go. Estes Dockerfiles seguem a prática de build estático com `CGO_ENABLED=0` para garantir portabilidade máxima e eliminar dependências de bibliotecas C externas. O processo de build inclui download de dependências via `go mod download`, cópia do código fonte e compilação para um binário Linux estático.
+
+A estrutura single-stage destes Dockerfiles é adequada para Go devido ao tamanho relativamente pequeno do toolchain e à natureza estática dos binários resultantes. Cada serviço expõe uma porta específica (events:8000, tickets:8001, booking:8002) permitindo identificação clara e roteamento correto no cluster.
+
+#### 2.6.2 Serviço implementado em Node.js
+
+O serviço **payment** utiliza uma abordagem multi-stage no Dockerfile para otimizar o tamanho da imagem final e tempo de build. O primeiro estágio utiliza `node:20-alpine` para build, instalando todas as dependências e compilando o código TypeScript. O segundo estágio utiliza `node:20-slim` para produção, copiando apenas os artefatos necessários e instalando apenas dependências de produção.
+
+Esta estratégia reduz significativamente o tamanho da imagem final removendo ferramentas de desenvolvimento e dependências desnecessárias em produção. A exposição da porta 3001 diferencia este serviço dos demais, refletindo sua natureza como serviço de pagamento independente.
+
+### 2.7 Configuração de observabilidade
+
+O arquivo `prometheus.yml` define a configuração de scraping de métricas para todos os microserviços da aplicação. Cada serviço é configurado como um job separado com targets específicos e paths de métricas customizados. O auth-service utiliza o path `/api/auth/metrics` enquanto os demais serviços utilizam `/metrics`, refletindo diferentes implementações de instrumentação.
+
+A configuração de intervalo de scraping de 15 segundos proporciona granularidade adequada para monitoramento em tempo real sem sobrecarregar os serviços. Os targets são definidos usando nomes de serviço DNS internos, garantindo que o Prometheus possa descobrir automaticamente os endpoints corretos mesmo durante redeploys ou mudanças de IP dos pods.
+
+### 2.8 Relacionamento com componentes da arquitetura
+
+O **ALB (Application Load Balancer)** se materializa através das annotations no ingress.yaml, que instrui o AWS Load Balancer Controller a provisionar um ALB real na infraestrutura AWS. Este ALB então roteia tráfego para os pods nos **workers do cluster Kubernetes**, que são definidos pelos deployments em all-services.yaml.
+
+Os **serviços de aplicação** (Auth, Events, Tickets, Booking, Payment) existem como deployments no cluster, com suas imagens sendo construídas a partir dos Dockerfiles correspondentes. O **RDS PostgreSQL** e **MemoryDB Redis** são referenciados através de configurações no database-config.yaml, estabelecendo conectividade entre os pods e os serviços gerenciados da AWS.
+
+O **Prometheus** coleta métricas dos pods através da configuração em prometheus.yml, alimentando o sistema de observabilidade que monitora a saúde e performance de toda a aplicação. Esta integração permite detecção proativa de problemas e scaling baseado em métricas reais de utilização.
+
+### 2.9 Padrões arquiteturais identificados
+
+A **externalização de configurações** através de ConfigMaps e Secrets segue as melhores práticas de twelve-factor app, permitindo que a mesma imagem seja utilizada em diferentes ambientes apenas alterando configurações. O **service discovery** via DNS interno do Kubernetes elimina necessidade de hardcoding de IPs e permite elasticidade na infraestrutura.
+
 
 ## 3. Plano de recuperação de falhas (DR/Resiliência)
 
