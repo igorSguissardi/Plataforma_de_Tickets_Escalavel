@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: images-config
+  namespace: backend
+data:
+  # Docker Hub Configuration
+  DOCKER_REGISTRY: "docker.io"
+  DOCKER_USERNAME: "apenaswill"
+
+  # Service Images
+  AUTH_IMAGE: "apenaswill/auth:latest"
+  PAYMENT_IMAGE: "apenaswill/payment:latest"
+  EVENTS_IMAGE: "apenaswill/events:latest"
+  BOOKING_IMAGE: "apenaswill/booking:latest"
+  TICKETS_IMAGE: "apenaswill/tickets:latest"
+
+  # Image Pull Policy
+  IMAGE_PULL_POLICY: "Always"
