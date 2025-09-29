@@ -17,8 +17,8 @@ type TicketUseCase struct {
 }
 
 // NewTicketUseCase cria uma nova instância de TicketUseCase com o repositório injetado.
-func NewTicketUseCase(ticketRepo repository.TicketRepository) TicketUseCase {
-	return TicketUseCase{ticketRepository: ticketRepo}
+func NewTicketUseCase(ticketRepo interface{}) TicketUseCase {
+	return TicketUseCase{ticketRepository: ticketRepo.(repository.TicketRepository)}
 }
 
 // CreateTickets cria múltiplos tickets a partir de uma lista de TicketCreateDTO.

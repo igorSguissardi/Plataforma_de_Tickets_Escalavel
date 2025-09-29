@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: events-ingress
+  namespace: backend
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      # Rota para listar eventos (GET)
+      - path: /events
+        pathType: Prefix
+        backend:
+          service:
+            name: events-service
+            port:
+              number: 8000
+      # Rota para criar evento (POST)
+      - path: /event
+        pathType: Prefix
+        backend:
+          service:
+            name: events-service
+            port:
+              number: 8000
+      # Rota para upload de arquivos
+      - path: /upload
+        pathType: Prefix
+        backend:
+          service:
+            name: events-service
+            port:
+              number: 8000

@@ -28,7 +28,7 @@ func (bu *BookingUsecase) CreateSession(session models.BookingSession) error {
 }
 
 func (bu *BookingUsecase) AddToCart(order dto.Order, session_id string) error {
-	id, err := bu.FindTicket(order)
+	id, err := bu.ReserveTicketInTicketsService(order)
 	if err != nil {
 		return err
 	}
@@ -38,9 +38,13 @@ func (bu *BookingUsecase) AddToCart(order dto.Order, session_id string) error {
 		return err
 	}
 
+	if booking_session == nil {
+		return fmt.Errorf("session with id '%s' not found", session_id)
+	}
+
 	booking_session.Tickets = append(booking_session.Tickets, models.TicketsInfo{
 		Ticket_Type_Id: order.Ticket_Type_Id,
-		Ticket_Id:      id,
+		Ticket_Id:      fmt.Sprintf("%d", id),
 	})
 	err = bu.BookingRepository.UpdateSession(session_id, *booking_session)
 	if err != nil {
@@ -74,48 +78,48 @@ func (bu *BookingUsecase) RemoveFromCart(ticket_id string, session_id string) er
 	return nil
 }
 
-func (bu *BookingUsecase) FindTicket(order dto.Order) (string, error) {
+func (bu *BookingUsecase) ReserveTicketInTicketsService(order dto.Order) (uint, error) {
 	jsonData, err := json.Marshal(order)
 	if err != nil {
-		return "", err
+		return 0, err
 	}
 
 	envURL := os.Getenv("TICKETS_SERVICE_URL")
 	if envURL == "" {
-		envURL = "http://tickets_service:8000/buyTicket"
+		envURL = "http://tickets_service:8001/reserveTicket"
 	}
 
 	req, err := http.NewRequest("POST", envURL, bytes.NewBuffer(jsonData))
 	if err != nil {
-		return "", err
+		return 0, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", err
+		return 0, err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		body, _ := io.ReadAll(resp.Body)
-		return "", fmt.Errorf("tickets service error: status %d: %s", resp.StatusCode, string(body))
+		return 0, fmt.Errorf("tickets service error: status %d: %s", resp.StatusCode, string(body))
 	}
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return "", err
+		return 0, err
 	}
 
 	var result struct {
-		ID string `json:"id"`
+		TicketID uint `json:"ticket_id"`
 	}
 	if err := json.Unmarshal(body, &result); err != nil {
-		return "", err
+		return 0, err
 	}
 
-	return result.ID, nil
+	return result.TicketID, nil
 }
 
 // ReleaseTicket calls tickets service to return a reserved ticket to available.
@@ -195,4 +199,50 @@ func (bu *BookingUsecase) Checkout(sessionID string) (string, error) {
 	}
 
 	return string(body), nil
+}
+
+func (bu *BookingUsecase) ValidateQueueToken(token string) (bool, error) {
+	queueURL := os.Getenv("QUEUE_SERVICE_URL")
+	if queueURL == "" {
+		queueURL = "http://queue_service:3005/queue/validate-token"
+	}
+
+	payload := map[string]string{"token": token}
+	jsonData, err := json.Marshal(payload)
+	if err != nil {
+		return false, err
+	}
+
+	req, err := http.NewRequest("POST", queueURL, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return false, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		fmt.Printf("[DEBUG] Erro ao conectar com queue-service: %v\n", err)
+		return false, err
+	}
+	defer resp.Body.Close()
+
+    // LOG ADICIONADO AQUI
+    bodyBytes, _ := io.ReadAll(resp.Body)
+    fmt.Printf("[DEBUG] Resposta do queue-service: StatusCode=%d, Body=%s\n", resp.StatusCode, string(bodyBytes))
+
+	if resp.StatusCode != http.StatusCreated && resp.StatusCode != http.StatusOK {
+		return false, nil 
+	}
+
+	var result struct {
+		Valid bool `json:"valid"`
+	}
+    // Precisamos "rebobinar" o corpo da resposta, pois io.ReadAll o consome
+	if err := json.Unmarshal(bodyBytes, &result); err != nil {
+        fmt.Printf("[DEBUG] Erro ao decodificar JSON do queue-service: %v\n", err)
+		return false, err
+	}
+
+	return result.Valid, nil
 }

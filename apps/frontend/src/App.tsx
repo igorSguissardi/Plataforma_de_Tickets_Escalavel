@@ -80,6 +80,7 @@ function App() {
             </MainLayout>
           } />
           <Route path="/events/:eventId/queue" element={<QueuePage />} />
+          <Route path="/buy/queue" element={<QueuePage />} />
           <Route path="/events/:eventId/tickets" element={
             <MainLayout>
               <TicketsPage />

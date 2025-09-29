@@ -1,0 +1,73 @@
+{
+  "variables": {
+    "aws_region": "us-east-1",
+    "ami_name": "k8s-gold-ami-{{timestamp}}",
+    "instance_type": "t3.micro",
+    "source_ami": "ami-0ac80df6eff0e70b5"
+  },
+  "builders": [
+    {
+      "type": "amazon-ebs",
+      "region": "{{user `aws_region`}}",
+      "instance_type": "{{user `instance_type`}}",
+      "source_ami": "{{user `source_ami`}}",
+      "ssh_username": "ubuntu",
+      "ami_name": "{{user `ami_name`}}",
+      "associate_public_ip_address": true
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "shell",
+      "inline": [
+  "set -eux",
+  "export DEBIAN_FRONTEND=noninteractive",
+  "# Wait for cloud-init to complete",
+  "echo 'Waiting for cloud-init to complete...',",
+  "while [ ! -f /var/lib/cloud/instance/boot-finished ]; do sleep 2; done",
+  "# Wait for apt lock to be released",
+  "echo 'Waiting for apt lock to be released...',",
+  "while sudo fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do sleep 2; done",
+  "while sudo fuser /var/lib/apt/lists/lock >/dev/null 2>&1; do sleep 2; done",
+  "sudo apt-get update -y",
+  "sudo apt-get upgrade -y",
+  "sudo apt-get install -y ca-certificates curl gnupg lsb-release apt-transport-https",
+
+  "# Install containerd",
+  "sudo mkdir -p /etc/apt/keyrings",
+  "curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg",
+  "echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable\" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null",
+  "sudo apt-get update -y",
+  "sudo apt-get install -y containerd.io",
+  "sudo mkdir -p /etc/containerd",
+  "containerd config default | sudo tee /etc/containerd/config.toml",
+  "sudo systemctl restart containerd",
+
+  "# Disable swap",
+  "sudo swapoff -a",
+  "sudo sed -i '/ swap / s/^/#/' /etc/fstab",
+
+  "# sysctl params required by k8s",
+  "sudo tee /etc/sysctl.d/k8s.conf > /dev/null <<'EOF'\nnet.bridge.bridge-nf-call-ip6tables = 1\nnet.bridge.bridge-nf-call-iptables = 1\nnet.ipv4.ip_forward = 1\nEOF",
+  "sudo sysctl --system",
+
+  "# Install kubernetes apt repo (use pkgs.k8s.io for specific v1.28 packages)",
+  "curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.28/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg",
+  "echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.28/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list",
+  "sudo apt-get update -y",
+  "sudo apt-get install -y kubelet kubeadm kubectl",
+  "sudo apt-mark hold kubelet kubeadm kubectl",
+
+  "# Install AWS CLI and SSM agent",
+  "sudo apt-get install -y awscli",
+  "sudo snap install amazon-ssm-agent --classic || true",
+  "sudo systemctl enable snap.amazon-ssm-agent.amazon-ssm-agent.service || true",
+
+  "# Clean up",
+  "sudo apt-get autoremove -y",
+  "sudo apt-get clean",
+  "sudo rm -rf /var/lib/apt/lists/*"
+      ]
+    }
+  ]
+}

@@ -12,11 +12,11 @@ import (
 
 // EventController é responsável por lidar com as requisições HTTP para eventos.
 type EventController struct {
-	EventUsecase usecase.EventUsecase
+	EventUsecase usecase.IEventUsecase
 }
 
 // NewEventController cria uma nova instância de EventController.
-func NewEventController(eventUsecase usecase.EventUsecase) EventController {
+func NewEventController(eventUsecase usecase.IEventUsecase) EventController {
 	return EventController{
 		EventUsecase: eventUsecase,
 	}
