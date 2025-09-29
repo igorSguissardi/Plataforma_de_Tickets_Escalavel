@@ -1,0 +1,46 @@
+services:
+  postgres_auth:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_password123
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5433:5432"  # Porta externa 5433 para evitar conflito com outras instâncias PostgreSQL
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - auth_network
+
+  auth:
+    build:
+      context: ./service
+      dockerfile: auth-dev.dockerfile
+    ports:
+      - "8084:8084"
+    env_file:
+      - ./service/.env
+    volumes:
+      - ./service:/app
+      - /service/venv
+    restart: unless-stopped
+    depends_on:
+      postgres_auth:
+        condition: service_healthy
+    networks:
+      - auth_network
+
+volumes:
+  postgres_auth_data:
+
+networks:
+  auth_network:
+    driver: bridge
