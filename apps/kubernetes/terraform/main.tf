@@ -280,6 +280,40 @@ resource "aws_security_group" "k8s_controlplane" {
     cidr_blocks = [var.vpc_cidr]
   }
 
+  ingress {
+    description = "kube-scheduler"
+    from_port   = 10259
+    to_port     = 10259
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  ingress {
+    description = "kube-controller-manager"
+    from_port   = 10257
+    to_port     = 10257
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  # Allow all traffic from VPC (includes workers)
+  ingress {
+    description = "All traffic from VPC"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  # ICMP for connectivity checks
+  ingress {
+    description = "ICMP"
+    from_port   = -1
+    to_port     = -1
+    protocol    = "icmp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -306,10 +340,43 @@ resource "aws_security_group" "k8s_nodes" {
   }
 
   ingress {
-    description = "All traffic from VPC"
+    description = "Kubelet API"
+    from_port   = 10250
+    to_port     = 10250
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  ingress {
+    description = "kube-proxy"
+    from_port   = 10256
+    to_port     = 10256
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  ingress {
+    description = "Flannel VXLAN"
+    from_port   = 8472
+    to_port     = 8472
+    protocol    = "udp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  ingress {
+    description = "Pod to Pod communication"
     from_port   = 0
     to_port     = 65535
     protocol    = "tcp"
+    cidr_blocks = ["10.244.0.0/16"] # Pod CIDR
+  }
+
+  # Allow all traffic from VPC (includes control plane)
+  ingress {
+    description = "All traffic from VPC"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = [var.vpc_cidr]
   }
 
@@ -321,13 +388,31 @@ resource "aws_security_group" "k8s_nodes" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # Auto-referência para comunicação entre nós do mesmo security group
+  # Worker to worker communication (for CNI and services)
   ingress {
     description = "All traffic from same security group"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
     self        = true
+  }
+
+  # UDP traffic for CNI
+  ingress {
+    description = "UDP traffic from VPC (CNI)"
+    from_port   = 0
+    to_port     = 65535
+    protocol    = "udp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  # ICMP for connectivity checks
+  ingress {
+    description = "ICMP"
+    from_port   = -1
+    to_port     = -1
+    protocol    = "icmp"
+    cidr_blocks = [var.vpc_cidr]
   }
 
   egress {

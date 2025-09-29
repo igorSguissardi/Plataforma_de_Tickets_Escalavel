@@ -51,9 +51,8 @@ source "amazon-ebs" "k8s" {
   ssh_username               = "ubuntu"
   associate_public_ip_address = true
 
-  # Specify VPC and subnet to avoid selection issues
-  vpc_id    = "vpc-0bd0d9327c0a3de4e"
-  subnet_id = "subnet-0a6e0dfac6238fcb4"
+  # Let Packer automatically select VPC and subnet
+  # vpc_id and subnet_id omitted - Packer will use default VPC
 
   # Add security group for SSH access
   temporary_security_group_source_cidrs = ["0.0.0.0/0"]
