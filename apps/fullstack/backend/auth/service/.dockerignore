@@ -1,0 +1,65 @@
+# Arquivos e diretórios a ignorar durante o build do Docker
+
+# Virtual environment
+venv/
+env/
+.env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Logs
+*.log
+logs/
+
+# Documentação desnecessária para build
+docs/
+*.md
+!README.md
+
+# Testes (para produção)
+tests/
+test_*.py
+
+# Backup files
+*.bak
+*.tmp
+
+# Database
+*.db
+*.sqlite3
+
+# Node.js (se houver)
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build artifacts
+dist/
+build/
+*.apk
+*.ipa
