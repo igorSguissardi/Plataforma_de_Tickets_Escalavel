@@ -1,0 +1,50 @@
+# Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backend
+
+---
+# Events Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: events-service
+  namespace: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: events-service
+  template:
+    metadata:
+      labels:
+        app: events-service
+    spec:
+      containers:
+      - name: events
+        image: apenaswill/events:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: TICKETS_SERVICE_URL
+          value: "http://tickets-service.backend.svc.cluster.local:8001/createTickets"
+        envFrom:
+        - secretRef:
+            name: aws-credentials
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: events-service
+  namespace: backend
+spec:
+  selector:
+    app: events-service
+  ports:
+  - port: 8000
+    targetPort: 8000
+    nodePort: 30000
+  type: NodePort
+

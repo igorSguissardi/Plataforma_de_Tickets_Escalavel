@@ -1,0 +1,3 @@
+# Ignore AWS credentials
+aws-secret.yaml
+*.env
