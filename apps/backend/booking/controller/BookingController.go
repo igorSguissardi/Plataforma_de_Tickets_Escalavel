@@ -35,6 +35,20 @@ func (bc *BookingController) CreateSession(ctx *gin.Context) {
 }
 
 func (bc *BookingController) AddToCart(ctx *gin.Context) {
+    // 1. EXTRAIR E VALIDAR O TOKEN DA FILA
+	queueToken := ctx.GetHeader("X-Queue-Token")
+	if queueToken == "" {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "X-Queue-Token header is required"})
+		return
+	}
+
+	isValid, err := bc.BookingUsecase.ValidateQueueToken(queueToken)
+	if err != nil || !isValid {
+		ctx.JSON(http.StatusForbidden, gin.H{"error": "invalid or expired queue token"})
+		return
+	}
+
+    // 2. SE FOR VÁLIDO, CONTINUA O PROCESSO
 	type payload struct {
 		Ticket_Type_Id string `json:"ticket_type_id"`
 		User_Id        string `json:"user_id"`
@@ -42,7 +56,7 @@ func (bc *BookingController) AddToCart(ctx *gin.Context) {
 	}
 
 	var cartPayload payload
-	err := ctx.ShouldBindJSON(&cartPayload)
+	err = ctx.ShouldBindJSON(&cartPayload)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

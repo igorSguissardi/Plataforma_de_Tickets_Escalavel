@@ -22,6 +22,8 @@ services:
     container_name: events_service
     ports:
       - "8000:8000"
+    env_file:
+      - ./backend/events/.env  
     restart: unless-stopped
     networks:
       - project-network
@@ -67,6 +69,22 @@ services:
     restart: unless-stopped
     networks:
       - project-network
+
+  queue_service:
+    build:
+      context: ./backend/queue-service
+      dockerfile: Dockerfile
+    image: queue_service
+    container_name: queue_service
+    ports:
+      - "3005:3005"
+    env_file:
+      - ./backend/payment/.env
+    restart: unless-stopped
+    networks:
+      - project-network
+    depends_on:
+      - redis
 
   redis:
     image: redis
@@ -135,23 +153,24 @@ services:
       - prometheus
 
 
-  # Para teste estou rodando o Localstack para rodar a aws de forma local
-  localstack:
-    image: localstack/localstack:latest
-    container_name: localstack
+  postgres_tickets:
+    image: postgres:15
+    container_name: postgres_tickets
+    restart: unless-stopped
     ports:
-      - "4566:4566"
+      - "5432:5432"
     environment:
-      - SERVICES=s3,dynamodb,rds,lambda,cloudwatch,secretsmanager
-      - DEBUG=1
-      - DATA_DIR=/tmp/localstack/data
-      - PERSISTENCE=1
+      - POSTGRES_DB=tickets_db
+      - POSTGRES_USER=tickets_app
+      - POSTGRES_PASSWORD=ticketspassword
     volumes:
-    - "./localstack:/var/lib/localstack"
-    - "/var/run/docker.sock:/var/run/docker.sock"
+      - postgres-tickets-data:/var/lib/postgresql/data
+    networks:
+      - project-network
 
 volumes:
   grafana-data:
+  postgres-tickets-data:
 
 networks:
   project-network:
