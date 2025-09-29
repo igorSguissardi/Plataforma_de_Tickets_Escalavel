@@ -18,11 +18,3 @@
 .idea/
 *.swp
 .DS_Store
-
-# Lambda Layer build artifacts
-sendgrid-layer/build/
-sendgrid-layer/sendgrid-layer.zip
-sendgrid-layer/__pycache__/
-
-# Keep the existing library files ignored (we'll remove them next)
-sendgrid-layer/python/
