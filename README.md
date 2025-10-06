@@ -4,7 +4,6 @@
     <a href="https://www.inteli.edu.br/">
         <img src="assets/readme/inteli.png" alt="Inteli - Instituto de Tecnologia e Liderança" height="80">
     </a>
-    <img src="assets/readme/logo_bcgx.png" alt="BCG X" height="80">
 </div>
 
 # Plataforma de Alta Escalabilidade e Desempenho para Vendas de Ingressos
@@ -40,7 +39,7 @@
 
 ## 📝 Descrição do projeto
 
-&ensp; A PulseStage, empresa cliente do BCG X, enfrenta instabilidades no sistema de suas aplicações durante picos de acesso na abertura de vendas de ingressos, resultando em quedas de sistema e lentidão, o que causa perdas de receita. O projeto tem como objetivo, juntamente ao BCG X, entregar uma nova arquitetura baseada em microsserviços, containers (Docker), orquestrada com Kubernetes e hospedado em nuvem, garantindo escalabilidade, segurança e uma experiência de compra estável e confiável para os usuários finais.
+&ensp; A PulseStage enfrenta instabilidades no sistema de suas aplicações durante picos de acesso na abertura de vendas de ingressos, resultando em quedas de sistema e lentidão, o que causa perdas de receita. O projeto tem como objetivo entregar uma nova arquitetura baseada em microsserviços, containers (Docker), orquestrada com Kubernetes e hospedado em nuvem, garantindo escalabilidade, segurança e uma experiência de compra estável e confiável para os usuários finais.
 
 ## 📁 Estrutura de pastas
 
