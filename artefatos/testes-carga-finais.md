@@ -109,53 +109,112 @@ Abaixo, está descrito os resultados obtidos após a execução dos testes:
 * Queue depth > threshold: aumentar consumers/processing workers; desacoplar writes.
 
 ## Ferramentas de Observabilidade
+Durante os testes de carga e monitoramento do sistema, foi implementada uma stack de observabilidade composta por **Prometheus** e **Grafana**, permitindo a coleta, armazenamento e visualização de métricas em tempo real.
 
-**Stack adotada**
+Todo o código fonte pode ser encontrado no caminho: `apps/observability`.
 
-* **Prometheus**: coleta métricas de `/metrics` (apps) e node_exporter. Scrape interval recomendado: 15s (ou 5s para janelas curtas).
-* **Grafana**: dashboards para overview, infra, ALB, DB, filas e métricas de resiliência; dashboards provisionados via JSON/YAML.
-* **node_exporter / exporters**: métricas de host; ALB/CloudWatch exporter para métricas do load balancer; DB exporters se aplicáveis.
-* **k6 → Prometheus exporter**: exporta métricas de load test (latência, reqs, failures) para correlacionar com infra.
-* **Logs**: ELK ou CloudWatch Logs para centralização e correlação com trace_id.
-* **Tracing (opcional)**: Jaeger/Zipkin para rastreio end-to-end de requests críticos (compra → pagamento → persistência).
+### Prometheus
 
-**Dashboards e queries úteis (exemplos PromQL)**
+O **Prometheus** foi configurado como a principal ferramenta de monitoramento e coleta de métricas.  
 
-* **Throughput (req/s)**:
+Ele realiza o *scraping* periódico dos *targets* definidos (serviços e componentes da aplicação), armazenando os dados em um banco de séries temporais.
 
-```promql
-sum(rate(http_reqs_total[1m]))
+As métricas extraídas incluem:
+
+- **Disponibilidade dos serviços** (`up`);
+- **Tempo de resposta e latência** (`http_request_duration_seconds`);
+- **Taxa de requisições / throughput** (`http_requests_total`);
+- **Erros de banco de dados e requisições** (`db_errors_total`);
+- **Uso de CPU e memória** (`process_cpu_seconds_total`, `process_resident_memory_bytes`).
+
+Essas informações permitem identificar gargalos de desempenho e acompanhar o comportamento da aplicação sob diferentes níveis de carga.
+
+#### Exemplo de configuração do *datasource*:
+
+```yaml
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
 ```
 
-* **Erro/s (5xx)**:
+---
 
-```promql
-sum(rate(http_reqs_total{status=~"5.."}[1m]))
+### Grafana
+
+O **Grafana** foi utilizado para visualização e análise das métricas coletadas pelo Prometheus.  
+O ambiente foi provisionado automaticamente por meio de arquivos YAML, garantindo reprodutibilidade e padronização dos painéis.
+
+#### Configuração de provisionamento:
+
+```yaml
+apiVersion: 1
+providers:
+  - name: 'Default'
+    orgId: 1
+    folder: ''
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
 ```
 
-* **p95 latency** (se histogram buckets existirem):
+---
 
-```promql
-histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+### Dashboard — PulseStage
+
+O painel principal de observabilidade foi intitulado **“PulseStage — Monitoramento de Serviços”**, oferecendo uma visão consolidada da saúde e desempenho da aplicação.
+
+#### Principais métricas monitoradas
+
+- **Targets UP/DOWN:** quantidade de serviços ativos ou inativos;
+- **Status por Job:** acompanhamento individual de cada serviço;
+- **Duração de Scrape:** tempo máximo de coleta de métricas;
+- **Total de Requisições e Throughput:** volume e taxa de requisições por segundo;
+- **Latência (p95 e p99):** tempo de resposta em percentis elevados;
+- **Erros de Banco e HTTP:** identificação de falhas críticas;
+- **Top Endpoints e Distribuição de Duração:** análise de rotas mais acessadas e suas latências.
+
+#### Monitoramento de Uso de CPU
+
+Para avaliar a utilização de recursos do sistema durante os testes, foi adicionada uma métrica de uso de CPU baseada na expressão:
+
+```
+rate(process_cpu_seconds_total[1m]) * 100
 ```
 
-**Painéis recomendados**
+Essa métrica é apresentada em um painel do tipo **gauge**, exibindo a porcentagem média de uso de CPU pelos serviços monitorados, permitindo identificar sobrecarga e gargalos de processamento.
 
-1. **Overview Teste**: req/s total, success%, error%, p95 latency, tickets emitidos cumulativos.
-2. **Infra**: CPU%, memória, conexões DB, queue depth por instância.
-3. **ALB**: RequestCount, HTTPCode_Target_5XX_Count, TargetResponseTime.
-4. **DB**: consumed RCUs/WCUs, throttles, latency.
-5. **App**: retries, circuit-breaker events, idempotency conflicts.
+---
 
-**Alertas sugeridos**
+### Visualização
 
-* p95 > 1.5s por 1 min → alerta de performance.
-* Error rate (5xx) > 2% por 1 min → alerta crítico.
-* DB throttles > 0 por 2 min → alerta de capacidade.
-* Queue depth > threshold por 5 min → alerta de backlog.
+A seguir, é possível observar a apresentação visual do dashboard no Grafana, destacando os principais indicadores de desempenho monitorados durante os testes de carga.
 
-**Provisionamento e configuração**
+<br>
+<div align="center">
+    <sub>Figura x - Visualização no grafana</sub>
+    <br>
+    <img src="" width="75%" alt="Visualização no grafana">
+    <br>
+    <sup>Fonte: Material produzido pelos autores (2025)</sup>
+</div>
+<br>
 
-* `prometheus.yml` configurado com jobs para cada serviço (auth, events, tickets, booking, payment) e node_exporter.
-* Grafana provisionado via arquivos de provisioning (datasources e dashboards) para import automático.
-* k6 configurado para exportar métricas para Prometheus (ou salvar JSON para análise) e logs com trace_id para correlação.
+### Resumo
+
+| Ferramenta | Função | Configuração | Visualização |
+|-------------|---------|--------------|---------------|
+| **Prometheus** | Coleta e armazena métricas do sistema | `datasources.yml` | Dados brutos e séries temporais |
+| **Grafana** | Visualiza e analisa as métricas coletadas | `dashboards.yml` | Painel “PulseStage — Monitoramento de Serviços” |
+| **Métricas Principais** | Latência, throughput, erros/segundo, uso de CPU | `000-starter.json` | Indicadores consolidados e atualizados em tempo real |
+
+**Conclusão:**  
+A integração entre Prometheus e Grafana atendeu plenamente aos requisitos de visualização de indicadores de observabilidade.
+
+Durante os testes de carga, foi possível acompanhar em tempo real as métricas de **latência**, **throughput**, **erros por segundo** e **uso de CPU**, garantindo visibilidade completa sobre o comportamento e desempenho do sistema.
