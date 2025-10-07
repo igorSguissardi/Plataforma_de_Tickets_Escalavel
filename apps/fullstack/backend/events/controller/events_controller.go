@@ -1,5 +1,14 @@
 package controller
 
+/*
+Package controller contém os controladores (handlers) responsáveis por
+receber e processar as requisições HTTP relacionadas a eventos.
+
+Este arquivo, events_controller.go, implementa o EventController
+para gerenciar operações de CRUD (Criação, Leitura, Atualização e
+Exclusão) e upload de arquivos para eventos.
+*/
+
 import (
 	"events/dto"
 	"events/usecase"
@@ -22,8 +31,16 @@ func NewEventController(eventUsecase usecase.IEventUsecase) EventController {
 	}
 }
 
-// CreateEvent lida com a criação de um novo evento.
-// Ele espera um JSON no corpo da requisição com os dados do evento.
+// UploadFile lida com o upload de um arquivo (imagem/mídia) para um evento.
+// Espera um arquivo no campo 'file' de um formulário multipart.
+//
+// Parâmetros:
+//   ctx (*gin.Context): O contexto da requisição HTTP.
+//
+// Retorna:
+//   JSON (http.StatusOK): Retorna a URL do arquivo carregado.
+//   JSON (http.StatusBadRequest/http.StatusInternalServerError): Retorna um erro em caso de falha no upload ou na abertura do arquivo.
+
 func (ec *EventController) CreateEvent(ctx *gin.Context) {
 	var validate = validator.New()
 	var eventDTO dto.EventCreationDTO
