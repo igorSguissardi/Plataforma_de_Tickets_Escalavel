@@ -1,6 +1,18 @@
+/**
+ * @fileoverview Controlador HTTP responsável por iniciar o processo de checkout de reservas.
+ * Expõe o endpoint 'checkout' para receber os dados da compra e acionar o caso de uso.
+ */
+
+
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ProcessBookingCheckoutUseCase } from 'src/aplication/use-cases/process-booking-checkout.use-case';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+
+/**
+ * @class CheckoutDto
+ * @description Data Transfer Object (DTO) para a requisição de checkout.
+ * Define a estrutura de dados esperada no corpo da requisição POST.
+ */
 
 class CheckoutDto {
     session_id: string;
@@ -11,6 +23,11 @@ class CheckoutDto {
         Ticket_Id: string;
     }>;
 }
+
+/**
+ * @class CheckoutController
+ * @description Controlador para endpoints relacionados ao checkout e pagamento de reservas.
+ */
 
 @Controller()
 export class CheckoutController {

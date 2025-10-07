@@ -1,7 +1,16 @@
+/**
+ * @fileoverview Controlador HTTP para funcionalidades de assinatura/pagamento inicial.
+ * Expõe o endpoint para criar uma intenção de pagamento.
+ */
+
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { CreatePaymentIntentUseCase } from 'src/aplication/use-cases/create-payment-intent.use-cases';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 
+/**
+ * @class CreatePaymentIntentDto
+ * @description Data Transfer Object (DTO) para a requisição de criação de intenção de pagamento.
+ */
 
 class CreatePaymentIntentDto {
     amount: number;

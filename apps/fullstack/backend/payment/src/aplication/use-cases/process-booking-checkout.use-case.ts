@@ -1,6 +1,18 @@
+/**
+ * @fileoverview Classe de caso de uso para processar o checkout de uma reserva (booking).
+ * Calcula o valor total com base nos tickets e inicia uma intenção de pagamento no gateway.
+ */
+
+
 import { Inject, Injectable } from '@nestjs/common';
 import { PaymentGateway } from '../ports/payment.gateway';
 import { Payment } from 'src/domain/payment.entity';
+
+/**
+ * @interface BookingCheckoutData
+ * @description Estrutura de dados de entrada para o processamento do checkout da reserva.
+ * Contém informações necessárias para calcular o valor e identificar a transação.
+ */
 
 interface BookingCheckoutData {
     session_id: string;
@@ -12,12 +24,24 @@ interface BookingCheckoutData {
     }>;
 }
 
+/**
+ * @interface BookingCheckoutResult
+ * @description Estrutura de dados de retorno após o processamento do checkout.
+ * Contém o segredo do cliente para a conclusão do pagamento e detalhes da transação.
+ */
+
 interface BookingCheckoutResult {
     clientSecret: string;
     amount: number;
     session_id: string;
     tickets_count: number;
 }
+
+/**
+ * @class ProcessBookingCheckoutUseCase
+ * @description Caso de uso principal para gerenciar o fluxo de checkout de uma reserva.
+ * Calcula o valor da compra e cria uma intenção de pagamento no gateway.
+ */
 
 @Injectable()
 export class ProcessBookingCheckoutUseCase {
