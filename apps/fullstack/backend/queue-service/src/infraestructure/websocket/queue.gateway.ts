@@ -9,9 +9,25 @@ import { Server, Socket } from 'ws';
 import { Injectable } from '@nestjs/common';
 import { INotificationService } from 'src/aplication/services/notification.service';
 
+/**
+ * @fileoverview Gateway WebSocket responsável pela comunicação em tempo real com os clientes da fila.
+ * Gerencia conexões, desconexões, o registro de clientes e o envio de notificações (acesso concedido, atualização de posição).
+ * @module QueueGateway
+ */
+
+/**
+ * Implementação do WebSocket Gateway para o serviço de fila.
+ * Atua como o servidor de notificações em tempo real, implementando a interface INotificationService
+ * para notificar os clientes sobre seu status na fila e a concessão de acesso.
+ */
+
 @Injectable()
 @WebSocketGateway({ path: '/queue/ws' })
 export class QueueGateway implements INotificationService, OnGatewayConnection, OnGatewayDisconnect {
+  
+    /**
+   * Instância do servidor WebSocket.
+   */
   @WebSocketServer()
   server: Server;
 

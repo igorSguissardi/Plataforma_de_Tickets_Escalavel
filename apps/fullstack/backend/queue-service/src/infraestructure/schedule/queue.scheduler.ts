@@ -4,6 +4,17 @@ import { ProcessQueueUseCase } from 'src/aplication/use-cases/process-queue.use-
 import { CheckQueueStatusUseCase } from 'src/aplication/use-cases/check-queue-status.use-case';
 import { QueueGateway } from '../websocket/queue.gateway';
 
+/**
+ * @fileoverview Scheduler (Agendador) responsável por processar a fila de espera periodicamente
+ * e enviar atualizações de status para os clientes conectados via WebSocket.
+ * @module QueueScheduler
+ */
+
+/**
+ * Classe responsável por executar tarefas agendadas relacionadas à fila.
+ * Utiliza cron jobs para processar a fila em intervalos regulares.
+ */
+
 @Injectable()
 export class QueueScheduler {
 
