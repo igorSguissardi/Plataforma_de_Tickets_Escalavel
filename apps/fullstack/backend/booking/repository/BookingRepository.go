@@ -1,5 +1,11 @@
 package repository
 
+// Package repository implementa a camada de persistência do microsserviço de reservas.
+//
+// O BookingRepository fornece métodos para criar, atualizar e recuperar sessões de reserva
+// armazenadas no Redis. Ele atua como intermediário entre a camada de casos de uso e o banco de dados.
+
+
 import (
 	"booking-microservice/models"
 	"context"
@@ -10,9 +16,21 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+// BookingRepository é responsável por gerenciar a persistência de dados das sessões de reserva.
+//
+// Ele mantém uma conexão ativa com o Redis e disponibiliza operações básicas de CRUD
+// (Create, Read e Update) para objetos do tipo BookingSession.
+
+
 type BookingRepository struct {
 	connection *redis.Client
 }
+
+// NewBookingRepository cria e retorna uma nova instância de BookingRepository.
+//
+// @param conn *redis.Client - Conexão ativa com o banco Redis.
+// @returns BookingRepository - Instância configurada para manipular sessões no Redis.
+
 
 func NewBookingRepository(conn *redis.Client) BookingRepository {
 	return BookingRepository{

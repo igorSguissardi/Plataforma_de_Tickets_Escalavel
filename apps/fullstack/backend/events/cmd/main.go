@@ -1,5 +1,15 @@
 package main
 
+// Métricas Prometheus usadas para monitorar o microsserviço de eventos.
+//
+// As métricas coletadas incluem:
+//   - http_requests_total: contador de requisições HTTP por endpoint e método.
+//   - http_request_duration_seconds: histograma com a duração das requisições HTTP.
+//   - db_errors_total: contador de erros de banco de dados.
+//
+// Essas métricas são expostas no endpoint /metrics e podem ser coletadas por um servidor Prometheus.
+
+
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
@@ -40,8 +50,17 @@ var (
         },
     )
 )
+// MetricsMiddleware é um middleware do Gin responsável por medir o tempo de execução
+// e contabilizar as requisições HTTP recebidas.
+//
+// Ele registra métricas Prometheus para cada endpoint, incluindo:
+//   - Quantidade de requisições por caminho e método.
+//   - Duração média das requisições.
+//
+// Retorno:
+//   - gin.HandlerFunc: função middleware a ser usada nas rotas do servidor.
 
-// Middleware para medir tempo e contar requests
+
 func MetricsMiddleware() gin.HandlerFunc {
     return func(c *gin.Context) {
         start := time.Now()
