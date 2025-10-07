@@ -1,3 +1,16 @@
+"""
+Testes unitários para o serviço de autenticação de usuários.
+
+Este módulo contém testes abrangentes para validar o funcionamento correto do AuthService,
+incluindo:
+- Autenticação de usuários com credenciais válidas
+- Tratamento de credenciais inválidas (email/senha incorretos)
+- Validação de senhas com caracteres especiais
+- Geração e validação de tokens de acesso
+- Tratamento de erros e exceções de autenticação
+
+"""
+
 import pytest
 import sys
 from datetime import datetime, timezone
@@ -21,6 +34,15 @@ from services.user_service import UserService
 from models.User_model import User
 
 class TestAuthentication:
+    """
+    Classe de testes para funcionalidades de autenticação de usuários.
+    
+    Testa cenários de sucesso e falha na autenticação, incluindo:
+    - Login com credenciais válidas
+    - Rejeição de credenciais inválidas
+    - Geração de tokens de acesso
+    - Validação de senhas com caracteres especiais
+    """
 
     def create_mock_user(self, email, password, first_name="Test", last_name="User", is_admin=False, is_active=True):
         """Helper to create a mock user for testing"""

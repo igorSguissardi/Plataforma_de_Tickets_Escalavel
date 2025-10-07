@@ -1,3 +1,14 @@
+"""
+Testes unitários para o serviço de registro de usuários.
+
+Este módulo contém testes para validar o funcionamento correto do UserService,
+especificamente para operações de criação e registro de usuários, incluindo:
+- Validação de dados de entrada
+- Hash de senhas
+- Verificação de duplicatas de email
+- Tratamento de erros e exceções
+
+"""
 import pytest
 import sys
 from datetime import date, datetime, timezone
@@ -21,6 +32,13 @@ from models.User_model import User
 from schemas.User_schema import UserCreate
 
 class TestUserRegistration:
+    """
+    Classe de testes para funcionalidades de registro de usuários.
+    
+    Testa cenários de sucesso e falha na criação de usuários,
+    incluindo validação de dados, hash de senhas e verificação
+    de emails duplicados.
+    """
 
     def create_mock_user(self, user_data):
         """Helper to create a mock user from UserCreate data"""
