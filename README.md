@@ -70,7 +70,7 @@ e crie o ambiente conforme ilustrado na imagem abaixo:
 
 Após clicar no botão, você será direcionado para o Codespaces do GitHub.
 
-Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas:
+Neste ambiente, crie o arquivo `.env` dentro das seguintes pastas (cole o arquivo exatamente como eles estão abaixo):
 
 - apps/fullstack/backend/tickets
 
