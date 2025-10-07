@@ -1,0 +1,33 @@
+# DEPLOY PARA SUPORTAR 150.000 REQUESTS
+# Execute os comandos na ordem:
+
+# 1. Aplicar configurações de cache
+kubectl apply -f manifests/cache/redis.yaml
+
+# 2. Aplicar PodDisruptionBudget
+kubectl apply -f manifests/pdb/events-pdb.yaml
+
+# 3. Atualizar deployment com novos recursos
+kubectl apply -f manifests/all-services.yaml
+
+# 4. Aplicar HPA
+kubectl apply -f manifests/hpa/events-hpa.yaml
+
+# 5. Atualizar Ingress com configurações de performance
+kubectl apply -f manifests/ingress.yaml
+
+# 6. Verificar status
+kubectl get pods -n backend
+kubectl get hpa -n backend
+kubectl describe hpa events-service-hpa -n backend
+
+# OBSERVAÇÕES IMPORTANTES:
+# - Certifique-se que o metrics-server está instalado no cluster
+# - Configure monitoramento (Prometheus/Grafana) para acompanhar métricas
+# - Teste com load testing antes de ir para produção
+# - Configure alertas para CPU/Memória > 80%
+
+# COMANDOS DE MONITORAMENTO:
+# kubectl top pods -n backend
+# kubectl top nodes
+# kubectl get hpa -n backend --watch

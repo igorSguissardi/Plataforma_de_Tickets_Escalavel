@@ -1,0 +1,68 @@
+# EXEMPLO BASEADO NO SEU EVENTS-SERVICE COM RESILIÊNCIA COMPLETA
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: events-service-resiliente
+  namespace: backend
+spec:
+  # ✅ 1. MÚLTIPLAS RÉPLICAS (Alta Disponibilidade)
+  replicas: 3
+
+  # ✅ 2. ESTRATÉGIA DE DEPLOY SEM DOWNTIME
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1    # Durante update, máximo 1 pod pode estar down
+      maxSurge: 1         # Durante update, máximo 1 pod extra pode ser criado
+
+  selector:
+    matchLabels:
+      app: events-service
+
+  template:
+    metadata:
+      labels:
+        app: events-service
+    spec:
+      # ✅ 3. REINÍCIO AUTOMÁTICO
+      restartPolicy: Always
+
+      containers:
+      - name: events
+        image: apenaswill/events:latest
+        ports:
+        - containerPort: 8000
+
+        # ✅ 4. HEALTH CHECKS (Detecção Inteligente de Falhas)
+        livenessProbe:        # Pergunta: "O container está vivo?"
+          httpGet:
+            path: /health     # Endpoint que sua aplicação deve ter
+            port: 8000
+          initialDelaySeconds: 30  # Espera 30s antes do primeiro check
+          periodSeconds: 10        # Verifica a cada 10 segundos
+          timeoutSeconds: 5        # Timeout de 5s para resposta
+          failureThreshold: 3      # 3 falhas consecutivas = MATA O POD
+
+        readinessProbe:       # Pergunta: "Está pronto para receber tráfego?"
+          httpGet:
+            path: /ready      # Endpoint para verificar se está pronto
+            port: 8000
+          initialDelaySeconds: 5   # Primeiro check em 5s
+          periodSeconds: 5         # Verifica a cada 5s
+          failureThreshold: 2      # 2 falhas = REMOVE DO SERVICE
+
+        # ✅ 5. LIMITES DE RECURSOS (Evita que um pod consuma tudo)
+        resources:
+          requests:           # Recursos GARANTIDOS pelo Kubernetes
+            memory: "128Mi"   # 128MB garantidos
+            cpu: "100m"       # 10% de 1 CPU core garantido
+          limits:             # Recursos MÁXIMOS permitidos
+            memory: "512Mi"   # Máximo 512MB (mata se exceder)
+            cpu: "500m"       # Máximo 50% de 1 CPU core
+
+        env:
+        - name: TICKETS_SERVICE_URL
+          value: "http://tickets-service.backend.svc.cluster.local:8001/createTickets"
+        envFrom:
+        - secretRef:
+            name: aws-credentials

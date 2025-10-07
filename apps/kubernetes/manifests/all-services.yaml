@@ -12,7 +12,12 @@ metadata:
   name: events-service
   namespace: backend
 spec:
-  replicas: 2
+  replicas: 5  # Aumentado para 5 (mínimo do HPA)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 2
   selector:
     matchLabels:
       app: events-service
@@ -26,9 +31,48 @@ spec:
         image: apenaswill/events:latest
         ports:
         - containerPort: 8000
+        # Health checks para melhor detecção de falhas
+        livenessProbe:
+          httpGet:
+            path: /events
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /events
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 2
+        # Recursos aumentados para suportar 150k requests
+        resources:
+          requests:
+            memory: "512Mi"    # 4x mais memória
+            cpu: "500m"        # 5x mais CPU
+          limits:
+            memory: "1Gi"      # Limite aumentado
+            cpu: "1000m"       # 1 CPU core completo
         env:
         - name: TICKETS_SERVICE_URL
           value: "http://tickets-service.backend.svc.cluster.local:8001/createTickets"
+        - name: REDIS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: cache-config
+              key: redis-url
+        - name: CACHE_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: cache-config
+              key: cache-ttl
+        - name: CACHE_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: cache-config
+              key: cache-enabled
         envFrom:
         - secretRef:
             name: aws-credentials

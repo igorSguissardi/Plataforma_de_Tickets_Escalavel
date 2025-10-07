@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # Redis Cache (simula o cluster Redis)
+  redis-cache:
+    image: redis:7-alpine
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.1'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - backend-net
+
+  # NGINX Load Balancer (simula o Ingress)
+  nginx-lb:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx-test.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - events-service-1
+      - events-service-2
+      - events-service-3
+    networks:
+      - backend-net
+
+  # Múltiplas instâncias do Events Service (simula pods)
+  events-service-1:
+    image: apenaswill/events:latest
+    environment:
+      - REDIS_URL=redis://redis-cache:6379
+      - CACHE_TTL=300
+      - CACHE_ENABLED=true
+      - INSTANCE_ID=1
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    depends_on:
+      - redis-cache
+    networks:
+      - backend-net
+
+  events-service-2:
+    image: apenaswill/events:latest
+    environment:
+      - REDIS_URL=redis://redis-cache:6379
+      - CACHE_TTL=300
+      - CACHE_ENABLED=true
+      - INSTANCE_ID=2
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    depends_on:
+      - redis-cache
+    networks:
+      - backend-net
+
+  events-service-3:
+    image: apenaswill/events:latest
+    environment:
+      - REDIS_URL=redis://redis-cache:6379
+      - CACHE_TTL=300
+      - CACHE_ENABLED=true
+      - INSTANCE_ID=3
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    depends_on:
+      - redis-cache
+    networks:
+      - backend-net
+
+  # Monitoring (simula observabilidade)
+  redis-insight:
+    image: redislabs/redisinsight:latest
+    ports:
+      - "8001:8001"
+    depends_on:
+      - redis-cache
+    networks:
+      - backend-net
+
+networks:
+  backend-net:
+    driver: bridge

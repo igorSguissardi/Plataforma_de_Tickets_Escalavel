@@ -1,0 +1,22 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: events-service-pdb
+  namespace: backend
+spec:
+  minAvailable: 3  # Sempre manter pelo menos 3 pods rodando
+  selector:
+    matchLabels:
+      app: events-service
+---
+# PDB para tolerância a falhas de nós
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: events-service-pdb-percentage
+  namespace: backend
+spec:
+  maxUnavailable: 20%  # No máximo 20% dos pods podem estar indisponíveis
+  selector:
+    matchLabels:
+      app: events-service
