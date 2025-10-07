@@ -1,3 +1,11 @@
+"""
+Módulo principal da API de Autenticação (Auth Service).
+
+Responsável pela inicialização do aplicativo FastAPI, configuração de
+middlewares (CORS), rotas de login/usuário, inicialização do banco
+de dados (criação de tabelas) e instrumentação para métricas Prometheus.
+"""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
@@ -12,7 +20,18 @@ from prometheus_fastapi_instrumentator import Instrumentator
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Validação das configurações na inicialização
+    """
+    Função de ciclo de vida do aplicativo (lifespan), executada durante a inicialização e o desligamento.
+
+    Verifica as configurações obrigatórias, inicializa o banco de dados e
+    configura a instrumentação Prometheus.
+
+    Parâmetros:
+        app (FastAPI): Instância do aplicativo FastAPI.
+
+    Retorna:
+        AsyncContextManager: Gerenciador de contexto assíncrono.
+  """
     if not settings.validate_required_settings():
         print("❌ Configuração incompleta! Verifique o arquivo .env")
         raise RuntimeError("Configuração inválida")

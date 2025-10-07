@@ -1,7 +1,14 @@
 """
-Configurações de ambiente para o sistema de autenticação
-"""
+    Repositório centralizado para todas as configurações da aplicação.
 
+    As configurações são carregadas a partir de variáveis de ambiente (via arquivo .env)
+    ou utilizam valores padrão seguros. Esta classe fornece acesso estruturado a:
+    - Strings de conexão com o banco de dados.
+    - Configurações de segurança JWT (chaves secretas, algoritmo, expiração de tokens).
+    - Credenciais de serviço de email (SMTP).
+    - Políticas de reset de senha e complexidade.
+    - Metadados da aplicação, configurações de CORS e Rate Limiting.
+    """
 import os
 from typing import Optional
 from dotenv import load_dotenv
@@ -66,7 +73,17 @@ class Settings:
     
     @classmethod
     def validate_required_settings(cls) -> bool:
-        """Valida se as configurações obrigatórias estão definidas"""
+        """
+        Verifica se as variáveis de ambiente críticas (DATABASE_URL e SECRET_KEY)
+        foram definidas e não estão usando valores padrão inseguros.
+
+        Se variáveis ausentes ou inseguras forem detectadas, uma mensagem de aviso
+        é impressa no console para alertar o desenvolvedor.
+
+        Returns:
+            bool: True se todas as variáveis obrigatórias estiverem configuradas
+                  corretamente, False caso contrário.
+        """
         required_vars = [
             "DATABASE_URL",
             "SECRET_KEY"
