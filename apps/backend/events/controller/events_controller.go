@@ -1,4 +1,18 @@
 package controller
+/*
+Package controller implementa a camada de controle HTTP do microsserviço de eventos.
+
+Este pacote contém os handlers HTTP que processam requisições relacionadas a eventos,
+fazendo a validação de entrada, delegando lógica de negócio ao usecase e formatando
+as respostas HTTP adequadas.
+
+Responsabilidades:
+  - Receber e validar requisições HTTP
+  - Converter JSON para DTOs
+  - Delegar operações para a camada de usecase
+  - Retornar respostas HTTP apropriadas com códigos de status corretos
+  - Tratar erros e validações de forma user-friendly
+*/
 
 import (
 	"events/dto"
@@ -9,8 +23,16 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
 )
-
-// EventController é responsável por lidar com as requisições HTTP para eventos.
+// EventController gerencia as requisições HTTP relacionadas a eventos.
+//
+// Atua como intermediário entre a API REST e a camada de casos de uso,
+// sendo responsável por:
+//   - Parsing e validação de requisições HTTP
+//   - Invocação dos casos de uso apropriados
+//   - Formatação de respostas HTTP com status codes adequados
+//
+// Campos:
+//   EventUsecase: Interface para executar operações de negócio sobre eventos
 type EventController struct {
 	EventUsecase usecase.IEventUsecase
 }

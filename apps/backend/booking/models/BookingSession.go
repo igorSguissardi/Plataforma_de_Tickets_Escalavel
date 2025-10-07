@@ -1,7 +1,18 @@
 package models
 
+// Package models define as estruturas de dados e tipos do domínio de reservas.
+// Este pacote contém os modelos que representam sessões de compra, status
+// e informações de ingressos associados a uma reserva.
+//
+// Os modelos são usados para:
+// - Representar o estado de uma sessão de reserva
+// - Gerenciar o ciclo de vida das reservas (ativa, expirada, completa)
+// - Armazenar informações temporárias de ingressos no carrinho
+
 import "time"
 
+// BookingSessionStatus representa o estado atual de uma sessão de reserva.
+// Este tipo enumera os possíveis status que uma sessão pode ter durante seu ciclo de vida.
 type BookingSessionStatus string
 
 const (
