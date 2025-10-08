@@ -195,7 +195,7 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
   - Executar teste de benchmark do próprio gerador
   - Monitorar CPU/memória/rede do gerador durante execução
 
-##### 5. Esgotamento do Pool de Conexões HTTP
+##### 3. Esgotamento do Pool de Conexões HTTP
 **Problema:** Timeouts intermitentes durante picos podem indicar pool de conexões HTTP insuficiente nos microsserviços.
 
 **Causa raiz:** Configurações default de bibliotecas HTTP (ex: Go net/http, Python requests) com pools pequenos.
