@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: events-service-resiliente
+  namespace: backend
+spec:
+  replicas: 3
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1    
+      maxSurge: 1         
+
+  selector:
+    matchLabels:
+      app: events-service
+
+  template:
+    metadata:
+      labels:
+        app: events-service
+    spec:
+      restartPolicy: Always
+
+      containers:
+      - name: events
+        image: apenaswill/events:latest
+        ports:
+        - containerPort: 8000
+
+        livenessProbe:
+          httpGet:
+            path: /health     
+            port: 8000
+          initialDelaySeconds: 30 
+          periodSeconds: 10       
+          timeoutSeconds: 5       
+          failureThreshold: 3     
+
+        readinessProbe:       
+          httpGet:
+            path: /ready      
+            port: 8000
+          initialDelaySeconds: 5  
+          periodSeconds: 5        
+          failureThreshold: 2     
+
+        resources:
+          requests:           
+            memory: "128Mi"   
+            cpu: "100m"       
+          limits:             
+            memory: "512Mi"   
+            cpu: "500m"       
+
+        env:
+        - name: TICKETS_SERVICE_URL
+          value: "http://tickets-service.backend.svc.cluster.local:8001/createTickets"
+        envFrom:
+        - secretRef:
+            name: aws-credentials

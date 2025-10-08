@@ -1,5 +1,14 @@
 package main
 
+// Package main inicializa e executa o microsserviço de reservas (Booking Microservice).
+//
+// Este serviço é responsável por gerenciar sessões de compra, adicionar ou remover ingressos do carrinho,
+// processar o checkout e expor métricas de desempenho e uso via Prometheus.
+//
+// O microsserviço utiliza o framework Gin para construção da API HTTP e integra com
+// módulos internos de conexão, repositório, casos de uso e controladores.
+
+
 import (
 	"booking-microservice/connection"
 	"booking-microservice/controller"
@@ -14,6 +23,16 @@ import (
 
     "time"
 )
+
+// Métricas Prometheus
+//
+// As variáveis abaixo definem contadores e histogramas utilizados para monitorar
+// o desempenho e a quantidade de requisições do serviço.
+//
+// - httpRequestsTotal: total de requisições HTTP recebidas, categorizadas por endpoint e método.
+// - httpRequestDuration: duração das requisições HTTP em segundos.
+// - dbErrors: total de erros de banco de dados ocorridos durante a execução do serviço.
+
 
 var (
     httpRequestsTotal = promauto.NewCounterVec(

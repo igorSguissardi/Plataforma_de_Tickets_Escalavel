@@ -1,5 +1,13 @@
 package usecase
 
+// BookingUsecase representa o caso de uso principal responsável por coordenar as operações
+// de criação de sessões de reserva, adição e remoção de ingressos do carrinho, 
+// integração com serviços externos (Tickets, Pagamentos e Fila), e persistência via repositório.
+//
+// Ela atua como uma camada intermediária entre o domínio e os repositórios, 
+// garantindo a orquestração das regras de negócio de reserva de ingressos.
+
+
 import (
 	"booking-microservice/dto"
 	"booking-microservice/models"
@@ -12,6 +20,15 @@ import (
 	"os"
 	"time"
 )
+
+// NewBookingUsecase cria e retorna uma nova instância de BookingUsecase.
+//
+// Parâmetros:
+//   - br: instância de BookingRepository responsável por persistir os dados da sessão.
+//
+// Retorno:
+//   - Uma nova instância de BookingUsecase pronta para uso.
+
 
 type BookingUsecase struct {
 	BookingRepository repository.BookingRepository

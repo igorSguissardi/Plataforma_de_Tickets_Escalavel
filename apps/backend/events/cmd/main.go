@@ -1,5 +1,21 @@
 package main
 
+/*
+Package main é o ponto de entrada do microsserviço de eventos.
+
+Este serviço é responsável por gerenciar eventos através de uma API REST,
+incluindo operações de criação, listagem, busca e exclusão de eventos.
+Utiliza DynamoDB como banco de dados e expõe métricas Prometheus para monitoramento.
+
+Arquitetura:
+  - Controller: Gerencia requisições HTTP
+  - UseCase: Contém lógica de negócio
+  - Repository: Abstração de acesso ao banco de dados
+  - Middleware: CORS e métricas Prometheus
+
+Porta padrão: 8000
+*/
+
 import (
 	"events/controller"
 	dbconnection "events/db_connection"
@@ -14,6 +30,14 @@ import (
 
     "time"
 )
+
+// Métricas Prometheus para monitoramento do serviço
+
+// httpRequestsTotal conta o número total de requisições HTTP recebidas,
+// segmentado por endpoint (path) e método HTTP (GET, POST, etc.)
+// httpRequestDuration mede a duração em segundos de cada requisição HTTP,
+// usando buckets padrão do Prometheus para criar histogramas de latência
+// dbErrors conta o número total de erros ocorridos em operações com o banco de dados
 
 var (
     httpRequestsTotal = promauto.NewCounterVec(

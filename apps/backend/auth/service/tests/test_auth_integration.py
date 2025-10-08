@@ -1,3 +1,22 @@
+"""
+Módulo de Testes de Integração - Serviço de Autenticação
+
+Este módulo contém testes de integração para validar o funcionamento completo
+do AuthService em cenários reais, incluindo operações de autenticação,
+autorização e gerenciamento de tokens JWT.
+
+Estrutura de Testes:
+- Testes de autenticação básica (login/logout)
+- Testes de autorização com diferentes roles
+- Testes de performance e concorrência
+- Validação de tokens JWT e refresh tokens
+
+Dependências:
+- pytest: Framework de testes
+- AuthService: Serviço principal de autenticação
+- UserModel: Modelo de dados do usuário
+"""
+
 import pytest
 import sys
 from datetime import datetime, timezone

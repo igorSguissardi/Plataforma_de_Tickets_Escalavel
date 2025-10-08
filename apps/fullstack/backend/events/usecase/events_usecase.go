@@ -1,4 +1,11 @@
 package usecase
+/*
+Package usecase contém a lógica de negócios da aplicação Eventos.
+
+Este arquivo, events_usecase.go, implementa a interface IEventUsecase,
+orquestrando operações de eventos, como validação, persistência e comunicação
+com outros microsserviços (e.g., serviço de Tickets) e serviços externos (e.g., S3).
+*/
 
 import (
 	"bytes"
@@ -33,7 +40,19 @@ type IEventUsecase interface {
 	UploadUsecase(filename string, file io.Reader) (string, error)
 }
 
-// NewEventUsecase cria uma nova instância de EventUsecase.
+// CreateEvent orquestra a criação de um novo evento.
+// 1. Verifica a existência de um evento com o mesmo nome e data.
+// 2. Gera um novo ID para o evento e anexa este ID aos tickets.
+// 3. Persiste o evento no repositório.
+// 4. Faz uma chamada HTTP para o serviço de Tickets para criar os ingressos associados.
+//
+// Parâmetros:
+//   event (dto.EventCreationDTO): O DTO contendo os dados do novo evento.
+//
+// Retorna:
+//   (dto.EventResponseDTO): O DTO de resposta do evento criado.
+//   (error): Retorna um erro se o evento já existir, falhar na persistência ou na comunicação com o serviço de Tickets.
+
 func NewEventUsecase(EventRepository repository.EventRepository) IEventUsecase {
 	return &EventUsecase{
 		EventRepository: EventRepository,

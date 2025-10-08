@@ -1,0 +1,113 @@
+# ConfigMaps para configurações não-sensíveis
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: backend
+data:
+  DATABASE_ECHO: "False"
+  ALGORITHM: "HS256"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+  REFRESH_TOKEN_EXPIRE_DAYS: "7"
+  EMAIL_FROM: "seuemail@dominio.com"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTPORT: "8084"
+  ALLOWED_ORIGINS: "*"
+  PASSWORD_MIN_LENGTH: "8"
+  PASSWORD_REQUIRE_UPPERCASE: "True"
+  PASSWORD_REQUIRE_LOWERCASE: "True"
+  PASSWORD_REQUIRE_NUMBERS: "True"
+  PASSWORD_REQUIRE_SPECIAL: "False"
+  RATE_LIMIT_PER_MINUTE: "60"
+  LOGIN_RATE_LIMIT_PER_MINUTE: "5"
+  LOG_LEVEL: "INFO"
+  LOG_FORMAT: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  USE_TLS: "True"
+  PASSWORD_RESET_TOKEN_EXPIRE_HOURS: "1"
+  FRONTEND_URL: "http://localhost:3000"
+  APP_NAME: "Sistema de Autenticação"
+  APP_VERSION: "2.0.0"
+  DEBUG: "False"
+  ENVIRONMENT: "development"
+  API_V1_PREFIX: "/api/auth"
+  HOST: "0.0.0.0"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tickets-config
+  namespace: backend
+data:
+  DB_HOST: "postgres_tickets"
+  DB_USER: "tickets_app"
+  DB_NAME: "tickets_db"
+  DB_PORT: "5432"
+  DB_SSLMODE: "disable"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-config
+  namespace: backend
+data:
+  SQS_PRODUCER_NAME: "ticketsProducer1"
+  SQS_QUEUE_URL: "https://sqs.us-east-1.amazonaws.com/910812706971/send-tickets"
+  SQS_REGION: "us-east-1"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: queue-config
+  namespace: backend
+data:
+  REDIS_HOST: "redis-cache-service"
+  REDIS_PORT: "6379"
+
+---
+# Secrets para informações sensíveis
+apiVersion: v1
+kind: Secret
+metadata:
+  name: auth-secrets
+  namespace: backend
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql://auth_app:authpassword@10.0.10.45:5432/auth_db"
+  SECRET_KEY: "troque-esta-chave-no-producao"
+  EMAIL_PASSWORD: "sua_senha_de_email"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tickets-secrets
+  namespace: backend
+type: Opaque
+stringData:
+  DB_PASSWORD: "ticketspassword"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: payment-secrets
+  namespace: backend
+type: Opaque
+stringData:
+  STRIPE_API_KEY: "sk_test_51S2z159UgOOU1W2sfrwzUZNhdVeMUMzqxGApstBPkLhShAFS5ZfPWW2tsnC4A8av0ZTMJKOWNmejSaU42qorRnCH00Ja6GTCMT"
+  STRIPE_WEBHOOK_SECRET: "whsec_5d644a89024a97c4cd1adfd4fdd94d7322d010d65e56858324bd7c186c438aa5"
+  JWT_SECRET: "senha-secreta-jwt"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: queue-secrets
+  namespace: backend
+type: Opaque
+stringData:
+  JWT_QUEUE_SECRET: "ESTA_EH_UMA_CHAVE_SECRETA_MUITO_LONGA_E_SEGURA_12345"

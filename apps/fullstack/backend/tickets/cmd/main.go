@@ -1,3 +1,8 @@
+// Arquivo: main.go
+// Caminho: apps/fullstack/backend/tickets/cmd/main.go
+// Descrição: Ponto de entrada principal da aplicação de gerenciamento de tickets.
+// Configura o servidor Gin, inicializa a conexão com o banco de dados,
+// configura middlewares (CORS e Métricas) e define as rotas da API.
 package main
 
 import (
@@ -43,8 +48,11 @@ var (
         },
     )
 )
+// MetricsMiddleware é um middleware Gin que rastreia o total de requisições HTTP
+// e a duração de cada requisição, exportando as métricas para o Prometheus.
+//
+// Retorno: gin.HandlerFunc. O handler do middleware.
 
-// Middleware para medir tempo e contar requests
 func MetricsMiddleware() gin.HandlerFunc {
     return func(c *gin.Context) {
         start := time.Now()
@@ -61,7 +69,10 @@ func MetricsMiddleware() gin.HandlerFunc {
     }
 }
 
-// CORSMiddleware configura CORS para permitir requisições do frontend
+// CORSMiddleware configura os cabeçalhos de Cross-Origin Resource Sharing (CORS)
+// para permitir requisições de diferentes origens (atualmente, qualquer origem "*").
+//
+// Retorno: gin.HandlerFunc. O handler do middleware.
 func CORSMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")

@@ -6,6 +6,17 @@ import { JoinQueueDto } from '../dtos/join-queue.dto';
 import { ValidateTokenUseCase } from 'src/aplication/use-cases/validate-token.use-case';
 import { ValidateTokenDto } from '../dtos/validate-token.dto';
 
+/**
+ * @fileoverview Controlador HTTP para a gestão da fila de espera.
+ * Lida com as requisições para entrar na fila, verificar o status e validar tokens de acesso.
+ * @module QueueController
+ */
+
+/**
+ * Controlador responsável por expor endpoints REST para as operações da fila.
+ * A rota base para todos os métodos é 'queue'.
+ */
+
 @Controller('queue')
 export class QueueController {
   constructor(
@@ -13,6 +24,12 @@ export class QueueController {
     private readonly checkQueueStatusUseCase: CheckQueueStatusUseCase,
     private readonly validateTokenUseCase: ValidateTokenUseCase,
   ) {}
+
+ /**
+   * Adiciona um usuário à fila de espera para um evento específico.
+   * @param {JoinQueueDto} body - Os dados do usuário e do evento.
+   * @returns {Promise<{message: string, position: number}>} Uma mensagem de sucesso e a posição inicial na fila.
+   */
 
   @Post('join')
   @UsePipes(new ValidationPipe())
@@ -23,6 +40,14 @@ export class QueueController {
       position: result.position 
     };
   }
+
+  /**
+   * Verifica o status e a posição atual de um usuário na fila.
+   * @param {string} eventId - O ID do evento.
+   * @param {string} userId - O ID do usuário.
+   * @returns {Promise<any>} O status atual do usuário na fila (posição, status de acesso, etc.).
+   * @throws {NotFoundException} Se o usuário ou o evento não forem encontrados na fila.
+   */
 
   @Get('status/:eventId/:userId')
   async getStatus(@Param('eventId') eventId: string, @Param('userId') userId: string) {

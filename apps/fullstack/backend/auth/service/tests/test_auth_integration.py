@@ -1,3 +1,12 @@
+"""
+    Conjunto de testes de integração para o AuthService.
+
+    Estes testes utilizam uma instância real de PostgreSQL (assumindo que
+    o serviço de teste do banco de dados está rodando, ex: via Docker)
+    para garantir que a lógica de autenticação e a persistência de dados
+    via SQLAlchemy funcionem corretamente de ponta a ponta.
+    """
+
 import pytest
 import sys
 from datetime import datetime, timezone

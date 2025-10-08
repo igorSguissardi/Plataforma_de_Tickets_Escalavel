@@ -1,4 +1,13 @@
 package repository
+// Package repository implementa a camada de persistência do microsserviço de reservas.
+// Esta camada é responsável por:
+// - Interagir diretamente com o banco de dados Redis
+// - Serializar/deserializar dados de sessões
+// - Gerenciar operações CRUD de sessões de reserva
+// - Implementar TTL (Time To Live) automático para sessões temporárias
+//
+// O Redis é utilizado como armazenamento em memória para sessões de reserva
+// devido à natureza temporária e alta performance requerida.
 
 import (
 	"booking-microservice/models"

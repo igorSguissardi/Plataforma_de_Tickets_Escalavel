@@ -1,5 +1,15 @@
 package controller
 
+// Package controller implementa a camada de controle do microsserviço de reservas.
+// Esta camada é responsável por:
+// - Receber e validar requisições HTTP
+// - Extrair dados do contexto (headers, body, params)
+// - Invocar a camada de casos de uso (UseCase)
+// - Retornar respostas HTTP apropriadas
+//
+// O BookingController gerencia endpoints relacionados a sessões de compra,
+// carrinho de compras e processo de checkout.
+
 import (
 	"booking-microservice/dto"
 	"booking-microservice/models"
@@ -9,6 +19,8 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// BookingController gerencia as requisições HTTP relacionadas a reservas de ingressos.
+// Atua como intermediário entre a camada HTTP (Gin) e a camada de negócios (UseCase).
 type BookingController struct {
 	BookingUsecase usecase.BookingUsecase
 }

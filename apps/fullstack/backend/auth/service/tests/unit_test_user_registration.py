@@ -1,3 +1,11 @@
+"""
+Módulo de testes unitários para a função de criação de usuários
+(registro) no serviço UserService.
+
+Cobre casos de sucesso com diferentes níveis de preenchimento de dados
+e casos de falha por dados duplicados (email/cpf) ou inválidos (formato de email).
+"""
+
 import pytest
 import sys
 from datetime import date, datetime, timezone
@@ -20,8 +28,11 @@ from services.user_service import UserService
 from models.User_model import User
 from schemas.User_schema import UserCreate
 
+"""
+    Suíte de testes para a função UserService.create_user, focando na
+    lógica de registro de novos usuários e validação de duplicidade.
+"""
 class TestUserRegistration:
-
     def create_mock_user(self, user_data):
         """Helper to create a mock user from UserCreate data"""
         user = Mock(spec=User)

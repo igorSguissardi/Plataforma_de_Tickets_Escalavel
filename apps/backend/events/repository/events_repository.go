@@ -1,5 +1,29 @@
 package repository
 
+/*
+Package repository implementa a camada de persistência de dados do microsserviço de eventos.
+
+Este pacote contém as operações de acesso ao banco de dados DynamoDB para a entidade Event,
+abstraindo a complexidade das interações com AWS SDK e fornecendo uma interface limpa
+para as camadas superiores da aplicação.
+
+Responsabilidades:
+  - CRUD completo de eventos no DynamoDB
+  - Marshalling/Unmarshalling de objetos Event para formato DynamoDB
+  - Queries utilizando índices secundários (GSI)
+  - Paginação de resultados em operações de scan
+  - Tratamento de erros de banco de dados
+
+Tabela DynamoDB:
+  Nome: "events"
+  Chave primária: Id (string)
+  Índice secundário global: Name-Event_Date-index
+
+Dependências:
+  - AWS SDK v2 para Go
+  - DynamoDB client configurado
+*/
+
 import (
 	"context"
 	"errors"
@@ -14,12 +38,30 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 )
 
-// EventRepository é responsável pelas operações de banco de dados para a entidade Event.
+// EventRepository gerencia operações de persistência para a entidade Event no DynamoDB.
+//
+// Encapsula toda a lógica de acesso a dados, incluindo:
+//   - Operações CRUD (Create, Read, Update, Delete)
+//   - Queries complexas usando índices secundários
+//   - Conversão entre model.Event e formato DynamoDB
+//
+// Campos:
+//   dynamoClient: Cliente AWS SDK configurado para interação com DynamoDB
 type EventRepository struct {
 	dynamoClient *dynamodb.Client
 }
 
-// NewEventRepository cria uma nova instância de EventRepository.
+// NewEventRepository cria e retorna uma nova instância de EventRepository.
+//
+// Parâmetros:
+//   dynamo: Cliente DynamoDB previamente configurado e autenticado
+//
+// Retorna:
+//   EventRepository: Instância pronta para realizar operações de banco de dados
+//
+// Exemplo:
+//   dynamoClient, _ := dbconnection.ConnectDynamoDB()
+//   repo := NewEventRepository(dynamoClient)
 func NewEventRepository(dynamo *dynamodb.Client) EventRepository {
 	return EventRepository{
 		dynamoClient: dynamo,

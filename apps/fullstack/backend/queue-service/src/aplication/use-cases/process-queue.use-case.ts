@@ -1,3 +1,14 @@
+// apps\fullstack\backend\queue-service\src\aplication\use-cases\process-queue.use-case.ts
+
+/**
+ * @file Arquivo que contém a classe de caso de uso (Use Case) para processar
+ * a fila de espera de um evento.
+ *
+ * @description
+ * Esta classe é responsável por buscar um lote de usuários no início da fila,
+ * gerar um token de acesso para cada um e notificá-los, para em seguida removê-los da fila.
+ */
+
 import { Injectable, Inject } from '@nestjs/common'
 import { IQueueRepository } from 'src/domain/repositories/queue.repository'
 import { ITokenService } from '../services/token.service'
@@ -13,6 +24,16 @@ export class ProcessQueueUseCase {
         @Inject(ITokenService) private readonly tokenService: ITokenService,
         @Inject(INotificationService) private readonly notificationService: INotificationService
     ){}
+
+     /**
+     * Executa o caso de uso: processa um lote de usuários no início da fila de um evento.
+     *
+     * A operação inclui: 1) Buscar os próximos usuários. 2) Gerar um token de acesso para cada.
+     * 3) Notificar o usuário com o token. 4) Remover os usuários processados da fila.
+     *
+     * @param {string} eventId - O ID único do evento cuja fila será processada.
+     * @returns {Promise<void>} Uma Promise que resolve quando o processamento do lote estiver completo.
+     */
 
     async execute(eventId: string){
         const usersToProcess = await this.queueRepo.findNextInQueue(

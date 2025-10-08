@@ -1,3 +1,9 @@
+// Arquivo: integration_test.go
+// Caminho: apps/fullstack/backend/tickets/tests/integration_test.go
+// Descrição: Contém testes de integração para as funcionalidades do módulo de tickets,
+// utilizando um container Docker PostgreSQL efêmero (testcontainers) para simular
+// um ambiente de banco de dados real.
+
 package main
 
 import (
@@ -16,6 +22,8 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
+
+v
 
 func setupPostgres(t *testing.T) (*gorm.DB, func()) {
 	ctx := context.Background()

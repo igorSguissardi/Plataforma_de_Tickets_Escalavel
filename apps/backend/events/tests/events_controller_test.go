@@ -1,5 +1,24 @@
 	// events/controller/controller_test.go
 
+	/*
+Package tests contém testes unitários para a camada de controle do microsserviço de eventos.
+
+Este pacote implementa testes para o EventController utilizando mocks da camada de usecase,
+garantindo isolamento e testabilidade das operações HTTP sem dependências externas.
+
+Estratégia de teste:
+  - Usa MockEventUseCase para simular comportamento da camada de negócio
+  - Testa respostas HTTP, status codes e serialização JSON
+  - Cobre cenários de sucesso, erro e edge cases
+  - Utiliza testify/assert para asserções claras
+
+Dependências de teste:
+  - gin-gonic/gin em modo teste
+  - httptest para simular requisições HTTP
+  - testify para asserções
+  - Mocks implementando interface IEventUsecase
+*/
+
 	package tests
 
 	import (
@@ -17,8 +36,24 @@
 		"github.com/stretchr/testify/assert"
 	)
 
-	// Garante que o MockEventUseCase satisfaz a interface IEventUsecase
+// Verificação em tempo de compilação de que MockEventUseCase implementa IEventUsecase.
+// Se a interface mudar e o mock não for atualizado, o código não compilará.
 	var _ usecase.IEventUsecase = (*MockEventUseCase)(nil)
+	
+// MockEventUseCase é um mock da interface IEventUsecase usado em testes unitários.
+//
+// Permite simular diferentes cenários de teste sem necessidade de banco de dados
+// ou outras dependências externas. Retorna dados pré-configurados ou erros simulados.
+//
+// Campos:
+//   events: Lista de eventos mock a serem retornados nas operações de leitura
+//   err: Erro simulado a ser retornado em operações que falharem
+//
+// Uso:
+//   - Configurar events com dados de teste desejados
+//   - Configurar err para simular falhas
+//   - Passar para EventController em testes
+type MockEventUseCase struct {
 
 	type MockEventUseCase struct {
 		events []dto.EventResponseDTO

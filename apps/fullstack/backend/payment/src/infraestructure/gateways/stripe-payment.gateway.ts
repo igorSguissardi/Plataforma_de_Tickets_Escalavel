@@ -1,8 +1,21 @@
+/**
+ * @fileoverview Implementação do gateway de pagamento utilizando o Stripe.
+ * Esta classe atua como um adaptador que se comunica com a API do Stripe para
+ * criar intenções de pagamento.
+ */
+
 import { Injectable } from "@nestjs/common"; 
 import { InjectStripeClient } from "@golevelup/nestjs-stripe";
 import Stripe from "stripe";
 import { PaymentGateway } from "src/aplication/ports/payment.gateway";
 import { Payment } from "src/domain/payment.entity";
+
+/**
+ * @class StripePaymentGateway
+ * @implements 
+ * @description Implementação concreta do PaymentGateway que utiliza a biblioteca oficial do Stripe
+ * para interagir com o serviço de pagamento.
+ */
 
 @Injectable()
 export class StripePaymentGateway implements PaymentGateway {

@@ -1,0 +1,22 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: events-service-pdb
+  namespace: backend
+spec:
+  minAvailable: 3  
+  selector:
+    matchLabels:
+      app: events-service
+---
+
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: events-service-pdb-percentage
+  namespace: backend
+spec:
+  maxUnavailable: 20%  
+  selector:
+    matchLabels:
+      app: events-service

@@ -1,3 +1,13 @@
+/**
+ * @file auth.module.ts
+ * @description Módulo de autenticação responsável por configurar o JWT, o Passport e a estratégia de autenticação.
+ * 
+ * Este módulo integra os serviços de autenticação baseados em JSON Web Tokens (JWT),
+ * carregando as variáveis de ambiente via `ConfigModule` e expondo os recursos necessários
+ * para uso em outros módulos do sistema de pagamentos.
+ */
+
+
 import { Module } from '@nestjs/common';
 import { JwtStrategy } from './jwt.strategy';
 import { PassportModule } from '@nestjs/passport';

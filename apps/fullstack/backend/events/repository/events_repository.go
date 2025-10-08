@@ -1,5 +1,13 @@
 package repository
 
+/*
+Package repository contém a lógica de acesso a dados (DAOs) para a aplicação Events,
+abstraindo a interação com o banco de dados DynamoDB.
+
+Este arquivo, events_repository.go, implementa o EventRepository,
+que fornece métodos para operações de CRUD em eventos.
+*/
+
 import (
 	"context"
 	"errors"
@@ -25,8 +33,15 @@ func NewEventRepository(dynamo *dynamodb.Client) EventRepository {
 		dynamoClient: dynamo,
 	}
 }
-
-// CreateDynamoEvent insere um novo evento no DynamoDB
+// CreateEvent insere um novo evento no DynamoDB.
+//
+// Parâmetros:
+//   event (model.Event): O objeto Event a ser persistido.
+//
+// Retorna:
+//   (model.Event): O objeto Event criado (o mesmo que foi passado).
+//   (string): O ID (partition key) do evento criado.
+//   (error): Um erro se a inserção no banco de dados falhar.
 func (ur *EventRepository) CreateEvent(event model.Event) (model.Event, string, error) {
 	tableName := "events"
 
