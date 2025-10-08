@@ -91,7 +91,7 @@ Abaixo, está descrito os resultados obtidos após a execução dos testes:
 | spike_1  | 2025-10-07 16:20 |      5040 |    97.1% |  2.9% | 285ms | 1.45s | 3.2s |       89% |            5 |
 | ramp_1   | 2025-10-07 17:00 |     10080 |    99.5% |  0.5% | 132ms | 890ms | 1.6s |       61% |            0 |
 
-### Análise de desempenho (o que observar e documentar)
+### Análise de desempenho
 
 #### Resultados Gerais
 Os testes demonstraram que o sistema atende aos requisitos não funcionais estabelecidos. As execuções `50k_1` e `50k_2` comprovaram a capacidade de processar 50.000 compras em 10 minutos com taxa de erro abaixo de 2% (0.8% e 1.1% respectivamente). As latências p95 ficaram abaixo do limite de 1.2s em cenários normais (985ms e 1.05s), indicando desempenho satisfatório.
