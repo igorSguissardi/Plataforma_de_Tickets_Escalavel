@@ -160,26 +160,6 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
   - Revisar modelo de dados e adicionar índices GSI/LSI otimizados
   - Implementar CQRS para separar leitura e escrita
 
-##### 3. Ausência de Backpressure e Circuit Breakers
-**Problema:** Em cenários de spike, o sistema continua aceitando requisições mesmo quando serviços downstream (DB, payment) estão saturados, degradando experiência do usuário.
-
-**Causa raiz:** Falta de mecanismos de proteção contra cascata de falhas entre microsserviços.
-
-**Ações corretivas:**
-* Implementar circuit breakers usando padrões como Hystrix ou bibliotecas nativas:
-  - Microsserviço booking → payment gateway
-  - Todos os microsserviços → banco de dados
-  - API Gateway → microsserviços backend
-* Configurar filas de mensagens (SQS) com Dead Letter Queues (DLQ) para:
-  - Processar compras de forma assíncrona após validação inicial
-  - Garantir processamento idempotente de pagamentos
-* Implementar rate limiting no API Gateway/ALB:
-  - Limitar requisições por usuário (ex: 10 req/s por IP)
-  - Configurar throttling global baseado na capacidade conhecida do sistema
-* Adicionar health checks avançados:
-  - Verificar não apenas disponibilidade, mas latência de dependências
-  - Marcar instâncias como unhealthy se latência > threshold
-
 ##### 3. Gerador de Carga Sub-dimensionado
 **Problema:** Em testes futuros com cargas maiores, uma única instância geradora pode não conseguir gerar taxa de requisições necessária.
 
