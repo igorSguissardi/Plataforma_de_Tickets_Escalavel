@@ -92,3 +92,278 @@ spec:
     nodePort: 30000
   type: NodePort
 
+---
+# Tickets Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tickets-service
+  namespace: backend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: tickets-service
+  template:
+    metadata:
+      labels:
+        app: tickets-service
+    spec:
+      containers:
+      - name: tickets
+        image: apenaswill/tickets:latest
+        ports:
+        - containerPort: 8001
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        envFrom:
+        - configMapRef:
+            name: tickets-config
+        - secretRef:
+            name: tickets-secrets
+        - secretRef:
+            name: aws-credentials
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tickets-service
+  namespace: backend
+spec:
+  selector:
+    app: tickets-service
+  ports:
+  - port: 8001
+    targetPort: 8001
+    nodePort: 30001
+  type: NodePort
+
+---
+# Booking Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  namespace: backend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: booking-service
+  template:
+    metadata:
+      labels:
+        app: booking-service
+    spec:
+      containers:
+      - name: booking
+        image: apenaswill/booking:latest
+        ports:
+        - containerPort: 8002
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8002
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8002
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: PAYMENT_SERVICE_URL
+          value: "http://payment-service.backend.svc.cluster.local:8003"
+        envFrom:
+        - secretRef:
+            name: aws-credentials
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+  namespace: backend
+spec:
+  selector:
+    app: booking-service
+  ports:
+  - port: 8002
+    targetPort: 8002
+    nodePort: 30002
+  type: NodePort
+
+---
+# Payment Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: backend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+      - name: payment
+        image: apenaswill/payment:latest
+        ports:
+        - containerPort: 8003
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        envFrom:
+        - configMapRef:
+            name: payment-config
+        - secretRef:
+            name: payment-secrets
+        - secretRef:
+            name: aws-credentials
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: backend
+spec:
+  selector:
+    app: payment-service
+  ports:
+  - port: 8003
+    targetPort: 8003
+    nodePort: 30003
+  type: NodePort
+
+---
+# Queue Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: queue-service
+  namespace: backend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: queue-service
+  template:
+    metadata:
+      labels:
+        app: queue-service
+    spec:
+      containers:
+      - name: queue
+        image: apenaswill/queue:latest
+        ports:
+        - containerPort: 8004
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8004
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8004
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        envFrom:
+        - configMapRef:
+            name: queue-config
+        - secretRef:
+            name: queue-secrets
+        - secretRef:
+            name: aws-credentials
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: queue-service
+  namespace: backend
+spec:
+  selector:
+    app: queue-service
+  ports:
+  - port: 8004
+    targetPort: 8004
+    nodePort: 30004
+  type: NodePort
+

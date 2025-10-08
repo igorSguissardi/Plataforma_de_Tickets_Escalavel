@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # Redis Cache (simula o cluster Redis)
   redis-cache:
     image: redis:7-alpine
     command: >
@@ -27,7 +26,6 @@ services:
     networks:
       - backend-net
 
-  # NGINX Load Balancer (simula o Ingress)
   nginx-lb:
     image: nginx:alpine
     ports:
@@ -41,7 +39,6 @@ services:
     networks:
       - backend-net
 
-  # Múltiplas instâncias do Events Service (simula pods)
   events-service-1:
     image: apenaswill/events:latest
     environment:
@@ -102,7 +99,6 @@ services:
     networks:
       - backend-net
 
-  # Monitoring (simula observabilidade)
   redis-insight:
     image: redislabs/redisinsight:latest
     ports:

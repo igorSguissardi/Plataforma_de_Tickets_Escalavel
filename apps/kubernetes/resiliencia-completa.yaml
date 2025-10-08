@@ -1,19 +1,16 @@
-# EXEMPLO BASEADO NO SEU EVENTS-SERVICE COM RESILIÊNCIA COMPLETA
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: events-service-resiliente
   namespace: backend
 spec:
-  # ✅ 1. MÚLTIPLAS RÉPLICAS (Alta Disponibilidade)
   replicas: 3
 
-  # ✅ 2. ESTRATÉGIA DE DEPLOY SEM DOWNTIME
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: 1    # Durante update, máximo 1 pod pode estar down
-      maxSurge: 1         # Durante update, máximo 1 pod extra pode ser criado
+      maxUnavailable: 1    
+      maxSurge: 1         
 
   selector:
     matchLabels:
@@ -24,7 +21,6 @@ spec:
       labels:
         app: events-service
     spec:
-      # ✅ 3. REINÍCIO AUTOMÁTICO
       restartPolicy: Always
 
       containers:
@@ -33,32 +29,30 @@ spec:
         ports:
         - containerPort: 8000
 
-        # ✅ 4. HEALTH CHECKS (Detecção Inteligente de Falhas)
-        livenessProbe:        # Pergunta: "O container está vivo?"
+        livenessProbe:
           httpGet:
-            path: /health     # Endpoint que sua aplicação deve ter
+            path: /health     
             port: 8000
-          initialDelaySeconds: 30  # Espera 30s antes do primeiro check
-          periodSeconds: 10        # Verifica a cada 10 segundos
-          timeoutSeconds: 5        # Timeout de 5s para resposta
-          failureThreshold: 3      # 3 falhas consecutivas = MATA O POD
+          initialDelaySeconds: 30 
+          periodSeconds: 10       
+          timeoutSeconds: 5       
+          failureThreshold: 3     
 
-        readinessProbe:       # Pergunta: "Está pronto para receber tráfego?"
+        readinessProbe:       
           httpGet:
-            path: /ready      # Endpoint para verificar se está pronto
+            path: /ready      
             port: 8000
-          initialDelaySeconds: 5   # Primeiro check em 5s
-          periodSeconds: 5         # Verifica a cada 5s
-          failureThreshold: 2      # 2 falhas = REMOVE DO SERVICE
+          initialDelaySeconds: 5  
+          periodSeconds: 5        
+          failureThreshold: 2     
 
-        # ✅ 5. LIMITES DE RECURSOS (Evita que um pod consuma tudo)
         resources:
-          requests:           # Recursos GARANTIDOS pelo Kubernetes
-            memory: "128Mi"   # 128MB garantidos
-            cpu: "100m"       # 10% de 1 CPU core garantido
-          limits:             # Recursos MÁXIMOS permitidos
-            memory: "512Mi"   # Máximo 512MB (mata se exceder)
-            cpu: "500m"       # Máximo 50% de 1 CPU core
+          requests:           
+            memory: "128Mi"   
+            cpu: "100m"       
+          limits:             
+            memory: "512Mi"   
+            cpu: "500m"       
 
         env:
         - name: TICKETS_SERVICE_URL
