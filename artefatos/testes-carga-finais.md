@@ -105,7 +105,7 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
 * Throttles DB detectados em 50k_2 sugerem necessidade de monitoramento contínuo da capacidade
 
 **Cenário de Spike (spike_1):**
-* p95 de 1.45s excede meta de 1.2s — comportamento esperado durante picos de 3× a carga nominal
+* p95 de 1.45s excede meta de 1.2s (comportamento esperado durante picos de 3× a carga nominal)
 * Taxa de erro de 2.9% dentro da tolerância de 5% documentada para stress controlado
 * CPU em 89% evidencia saturação temporária do sistema
 * DB Throttles de 5 eventos correlacionam-se com spike de carga e indicam gargalo no banco de dados
