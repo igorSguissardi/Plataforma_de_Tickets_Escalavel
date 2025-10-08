@@ -142,8 +142,6 @@ datasources:
     editable: true
 ```
 
----
-
 ### Grafana
 
 O **Grafana** foi utilizado para visualização e análise das métricas coletadas pelo Prometheus.  
@@ -163,8 +161,6 @@ providers:
     options:
       path: /etc/grafana/dashboards
 ```
-
----
 
 ### Dashboard — PulseStage
 
@@ -190,8 +186,6 @@ rate(process_cpu_seconds_total[1m]) * 100
 
 Essa métrica é apresentada em um painel do tipo **gauge**, exibindo a porcentagem média de uso de CPU pelos serviços monitorados, permitindo identificar sobrecarga e gargalos de processamento.
 
----
-
 ### Visualização
 
 A seguir, é possível observar a apresentação visual do dashboard no Grafana, destacando os principais indicadores de desempenho monitorados durante os testes de carga.
@@ -200,11 +194,34 @@ A seguir, é possível observar a apresentação visual do dashboard no Grafana,
 <div align="center">
     <sub>Figura x - Visualização no grafana</sub>
     <br>
-    <img src="" width="75%" alt="Visualização no grafana">
+    <img src="assets/testes-carga-finais/grafana.jpg" width="75%" alt="Visualização no grafana">
     <br>
     <sup>Fonte: Material produzido pelos autores (2025)</sup>
 </div>
 <br>
+
+Os indicadores na figura acima são:
+
+- **Targets UP / DOWN:** mostram quantos serviços estão ativos (UP) e quantos estão inativos (DOWN).  
+- **Status por Job:** apresenta o estado de cada serviço monitorado individualmente.  
+- **Duração Scrape (max por Job):** indica o tempo máximo que o Prometheus leva para coletar métricas de cada serviço.  
+- **Proporção de Métodos HTTP:** exibe a distribuição dos métodos HTTP (GET, POST, etc.) nas requisições.  
+- **Total de Requisições:** contabiliza o número total de requisições processadas pelo sistema.  
+- **Requisições por Segundo:** mostra a taxa média de requisições por segundo (throughput).  
+- **Top 10 Endpoints:** lista os endpoints mais acessados, úteis para identificar rotas críticas.  
+- **Latência p95 / p99:** apresenta o tempo de resposta em percentis 95 e 99, revelando a latência percebida pelos usuários.  
+- **Duração Média das Requisições:** exibe a média de tempo gasto para atender as requisições ao longo do tempo.  
+- **Distribuição de Duração:** mostra como o tempo de resposta varia entre diferentes endpoints.  
+- **Erros de Banco:** informa o total de erros detectados em operações de banco de dados.  
+- **Erros por Tipo:** exibe a quantidade de erros agrupada por caminho e método HTTP.
+
+A visualização desses indicadores em um painel único traz diversas vantagens para o time de desenvolvimento e operação:
+
+- **Monitoramento em tempo real:** permite detectar falhas e anomalias imediatamente.  
+- **Análise rápida de desempenho:** facilita a identificação de gargalos de latência, sobrecarga de serviços ou falhas recorrentes.  
+- **Correlação de métricas:** possibilita cruzar informações (como latência e erros) para entender o impacto de cada componente.  
+- **Tomada de decisão orientada por dados:** as métricas auxiliam na priorização de correções e otimizações com base em evidências concretas.  
+- **Melhoria contínua:** o histórico das métricas permite avaliar o impacto de novas implementações e comparar versões do sistema.
 
 ### Resumo
 
