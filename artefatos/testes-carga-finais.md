@@ -186,19 +186,6 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
 * Implementar connection pooling adequado para clientes de banco de dados
 * Monitorar métricas de pool: conexões ativas, idle, waiters, timeouts
 
-##### 6. Latência do Gateway de Pagamento Externo
-**Problema:** Testes com mock de pagamento lento (5-10s) podem causar timeout em toda a cadeia de requisição.
-
-**Causa raiz:** Dependência síncrona de serviço externo não confiável.
-
-**Ações corretivas:**
-* Tornar processamento de pagamento assíncrono:
-  - Retornar confirmação de pedido imediatamente ao usuário
-  - Processar pagamento em background via fila
-  - Notificar usuário via email/webhook quando pagamento completar
-* Implementar timeout agressivo para chamadas ao gateway de pagamento (ex: 3s)
-* Configurar fallback e retry com exponential backoff
-* Manter estado de transação (idempotency key) para garantir processamento único
 
 
 ## Ferramentas de Observabilidade
