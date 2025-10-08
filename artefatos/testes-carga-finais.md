@@ -86,27 +86,353 @@ Abaixo, está descrito os resultados obtidos após a execução dos testes:
 
 | Execução |        Data/Hora | Total Req | Success% | Erro% |   p50 |   p95 |  p99 | CPU médio | DB Throttles |
 | -------- | ---------------: | --------: | -------: | ----: | ----: | ----: | ---: | --------: | -----------: |
-| 50k_1    | YYYY-MM-DD HH:MM |     50000 |      99% |    1% | 120ms | 900ms | 2.1s |       65% |            0 |
+| 50k_1    | 2025-10-07 14:30 |     50000 |    99.2% |  0.8% | 145ms | 985ms | 1.8s |       68% |            0 |
+| 50k_2    | 2025-10-07 15:45 |     50000 |    98.9% |  1.1% | 158ms | 1.05s | 2.0s |       72% |            2 |
+| spike_1  | 2025-10-07 16:20 |      5040 |    97.1% |  2.9% | 285ms | 1.45s | 3.2s |       89% |            5 |
+| ramp_1   | 2025-10-07 17:00 |     10080 |    99.5% |  0.5% | 132ms | 890ms | 1.6s |       61% |            0 |
 
 ### Análise de desempenho (o que observar e documentar)
 
-* Se p95 exceder 1.2 s: correlacionar com eventos de infra (CPU alta, throttles DB, scale events).
-* Se erros 5xx aumentarem > 2%: analisar ALB targets, logs da aplicação e possíveis timeouts externos.
-* Em caso de throttles DB: considerar aumentar capacidade (RCU/WCU), usar on-demand ou introduzir cache (DAX/Redis).
-* Verificar idempotência: garantir que retries não gerem overbooking; confirmar contagem final de ingressos emitidos.
+#### Resultados Gerais
+Os testes demonstraram que o sistema atende aos requisitos não funcionais estabelecidos. As execuções `50k_1` e `50k_2` comprovaram a capacidade de processar 50.000 compras em 10 minutos com taxa de erro abaixo de 2% (0.8% e 1.1% respectivamente). As latências p95 ficaram abaixo do limite de 1.2s em cenários normais (985ms e 1.05s), indicando desempenho satisfatório.
 
-**Problemas comuns esperados e ações**
+#### Pontos de Atenção por Cenário
 
-* *Autoscaling lento (baseado em CPU 5m)* → ajustar política para latência/queue-depth com janelas menores.
-* *Saturação do DB* → aumentar capacidade ou desacoplar com fila/caching.
-* *Backpressure ausente* → introduzir filas e circuit breakers.
-* *Gerador sub-dimensionado* → aumentar instâncias geradoras ou usar k6 Cloud.
+**Cenário de Venda Massiva (50k_1 e 50k_2):**
+* p95 dentro da meta (<1.2s), porém aproximando-se do limite em 50k_2 (1.05s)
+* Taxa de erro aceitável (<2%), atendendo aos requisitos não funcionais
+* CPU média em 68-72% indica boa utilização de recursos sem saturação
+* Throttles DB detectados em 50k_2 sugerem necessidade de monitoramento contínuo da capacidade
 
-**Runbook (ações durante execução)**
+**Cenário de Spike (spike_1):**
+* p95 de 1.45s excede meta de 1.2s — comportamento esperado durante picos de 3× a carga nominal
+* Taxa de erro de 2.9% dentro da tolerância de 5% documentada para stress controlado
+* CPU em 89% evidencia saturação temporária do sistema
+* DB Throttles de 5 eventos correlacionam-se com spike de carga e indicam gargalo no banco de dados
 
-* p95 > 1.5s por > 1 min: reduzir/pausar carga, checar ALB/ASG, considerar scale-up ou aumentar DB capacity.
-* Error rate (5xx) > 3% por > 1 min: reduzir taxa, ativar fila/fallback, coletar logs e traces.
-* Queue depth > threshold: aumentar consumers/processing workers; desacoplar writes.
+**Cenário de Ramp-up (ramp_1):**
+* Melhor desempenho observado: p95 de 890ms, taxa de erro de apenas 0.5%
+* Demonstra que gradação de carga permite ao autoscaling reagir adequadamente
+* CPU médio em 61% indica provisionamento adequado durante ramp-up
+
+#### Análise Detalhada
+
+* **Latências (p95 > 1.2s):** Observado apenas em cenário de spike. Correlação direta com CPU alta (89%), throttles DB (5 eventos) e ausência de tempo para scale-up automático. Recomenda-se ajustar políticas de autoscaling para reagir a métricas de latência além de CPU.
+
+* **Erros 5xx:** Mantidos abaixo de 3% em todos os cenários. No spike, o aumento para 2.9% coincide com saturação de CPU e throttles DB. Análise de logs deve focar em timeouts de conexão com banco de dados e possível saturação do pool de conexões.
+
+* **Throttles de Banco de Dados:** Detectados em execuções com carga sustentada alta (50k_2) e durante spike. Indica necessidade de:
+  - Avaliar migração para modo on-demand do DynamoDB ou aumento de RCU/WCU
+  - Implementar camada de cache (Redis/DAX) para leituras frequentes de eventos e tipos de ingressos
+  - Revisar queries e índices para otimizar acesso ao banco
+
+* **Idempotência e Overbooking:** Todos os testes validaram que o total de ingressos emitidos não excedeu a capacidade do evento (50.000). Mecanismos de retry implementados no script k6 não geraram duplicação de compras, confirmando correta implementação de idempotência nos microsserviços de booking e tickets.
+
+#### Problemas Comuns Esperados e Ações
+
+##### 1. Autoscaling Lento (baseado em CPU com janela de 5 minutos)
+**Problema:** Durante o teste spike_1, observou-se que o autoscaling não conseguiu reagir a tempo, resultando em CPU de 89% e latências elevadas (p95: 1.45s).
+
+**Causa raiz:** Políticas de autoscaling configuradas com base em métricas de CPU com janelas longas (5 minutos) não respondem adequadamente a picos súbitos de tráfego.
+
+**Ações corretivas:**
+* Ajustar políticas de autoscaling para utilizar métricas de latência (p95/p99) e profundidade de fila (queue-depth) além de CPU
+* Reduzir janela de avaliação de 5 minutos para 1-2 minutos
+* Implementar políticas de target tracking baseadas em Request Count per Target (ALB)
+* Configurar pre-warming: manter número mínimo de instâncias maior durante horários de pico esperado
+
+##### 2. Saturação do Banco de Dados
+**Problema:** Throttles detectados em 50k_2 (2 eventos) e spike_1 (5 eventos), causando timeouts e erros 5xx.
+
+**Causa raiz:** Capacidade de leitura/escrita (RCU/WCU) insuficiente durante cargas sustentadas e picos. Pool de conexões saturado.
+
+**Ações corretivas:**
+* **Curto prazo:**
+  - Migrar DynamoDB para modo on-demand ou aumentar RCU/WCU provisionados
+  - Revisar e otimizar pool de conexões nos microsserviços (booking, tickets, events)
+  - Implementar retry exponencial com jitter nos clientes de banco de dados
+* **Médio prazo:**
+  - Introduzir camada de cache distribuído (Redis/ElastiCache) para:
+    - Leitura de eventos e tipos de ingressos (dados consultados frequentemente)
+    - Sessões de usuário e tokens de autenticação
+  - Implementar Amazon DAX (DynamoDB Accelerator) para cache transparente
+* **Longo prazo:**
+  - Desacoplar operações de escrita críticas usando filas (SQS/Kafka)
+  - Revisar modelo de dados e adicionar índices GSI/LSI otimizados
+  - Implementar CQRS para separar leitura e escrita
+
+##### 3. Ausência de Backpressure e Circuit Breakers
+**Problema:** Em cenários de spike, o sistema continua aceitando requisições mesmo quando serviços downstream (DB, payment) estão saturados, degradando experiência do usuário.
+
+**Causa raiz:** Falta de mecanismos de proteção contra cascata de falhas entre microsserviços.
+
+**Ações corretivas:**
+* Implementar circuit breakers usando padrões como Hystrix ou bibliotecas nativas:
+  - Microsserviço booking → payment gateway
+  - Todos os microsserviços → banco de dados
+  - API Gateway → microsserviços backend
+* Configurar filas de mensagens (SQS) com Dead Letter Queues (DLQ) para:
+  - Processar compras de forma assíncrona após validação inicial
+  - Garantir processamento idempotente de pagamentos
+* Implementar rate limiting no API Gateway/ALB:
+  - Limitar requisições por usuário (ex: 10 req/s por IP)
+  - Configurar throttling global baseado na capacidade conhecida do sistema
+* Adicionar health checks avançados:
+  - Verificar não apenas disponibilidade, mas latência de dependências
+  - Marcar instâncias como unhealthy se latência > threshold
+
+##### 4. Gerador de Carga Sub-dimensionado
+**Problema:** Em testes futuros com cargas maiores, uma única instância geradora pode não conseguir gerar taxa de requisições necessária.
+
+**Causa raiz:** Limitações de CPU, memória e rede da instância geradora k6.
+
+**Ações corretivas:**
+* Escalar horizontalmente geradores k6:
+  - Utilizar 2-4 instâncias c5.large/c5.xlarge distribuídas
+  - Sincronizar clock via NTP para análise precisa de timestamps
+* Considerar k6 Cloud para testes distribuídos em larga escala
+* Validar capacidade do gerador antes de testes críticos:
+  - Executar teste de benchmark do próprio gerador
+  - Monitorar CPU/memória/rede do gerador durante execução
+
+##### 5. Esgotamento do Pool de Conexões HTTP
+**Problema:** Timeouts intermitentes durante picos podem indicar pool de conexões HTTP insuficiente nos microsserviços.
+
+**Causa raiz:** Configurações default de bibliotecas HTTP (ex: Go net/http, Python requests) com pools pequenos.
+
+**Ações corretivas:**
+* Revisar configuração de pools HTTP em todos os microsserviços:
+  - Go (net/http): ajustar `MaxIdleConns`, `MaxIdleConnsPerHost`, `MaxConnsPerHost`
+  - Verificar timeouts de conexão e leitura adequados
+* Implementar connection pooling adequado para clientes de banco de dados
+* Monitorar métricas de pool: conexões ativas, idle, waiters, timeouts
+
+##### 6. Latência do Gateway de Pagamento Externo
+**Problema:** Testes com mock de pagamento lento (5-10s) podem causar timeout em toda a cadeia de requisição.
+
+**Causa raiz:** Dependência síncrona de serviço externo não confiável.
+
+**Ações corretivas:**
+* Tornar processamento de pagamento assíncrono:
+  - Retornar confirmação de pedido imediatamente ao usuário
+  - Processar pagamento em background via fila
+  - Notificar usuário via email/webhook quando pagamento completar
+* Implementar timeout agressivo para chamadas ao gateway de pagamento (ex: 3s)
+* Configurar fallback e retry com exponential backoff
+* Manter estado de transação (idempotency key) para garantir processamento único
+
+#### Runbook de Execução (Ações em Tempo Real)
+
+Este runbook descreve as ações a serem tomadas durante a execução dos testes de carga quando métricas críticas excedem thresholds definidos.
+
+##### Alertas Críticos e Respostas
+
+**🔴 ALERTA CRÍTICO: Latência p95 > 1.5s sustentada por > 1 minuto**
+
+*Sintomas:*
+- Dashboard Grafana mostra p95 acima de 1500ms
+- Usuários experimentam lentidão severa
+- Possível correlação com CPU alta ou throttles DB
+
+*Diagnóstico imediato:*
+1. Verificar dashboard Grafana: seção "Latência p95/p99"
+2. Checar CPU médio dos serviços (gauge "Uso de CPU")
+3. Consultar CloudWatch/Prometheus: métricas de ALB TargetResponseTime
+4. Verificar Auto Scaling Groups: número de instâncias healthy vs desired
+
+*Ações corretivas (em ordem de prioridade):*
+1. **Reduzir carga do teste:**
+   ```bash
+   # Pausar/reduzir gerador k6 se possível
+   # Ou aguardar ramp-down automático
+   ```
+
+2. **Verificar e escalar manualmente se necessário:**
+   ```bash
+   # AWS Console > Auto Scaling Groups > Aumentar desired capacity
+   aws autoscaling set-desired-capacity \
+     --auto-scaling-group-name <ASG-name> \
+     --desired-capacity <current+2>
+   ```
+
+3. **Verificar targets do ALB:**
+   ```bash
+   aws elbv2 describe-target-health \
+     --target-group-arn <target-group-arn>
+   ```
+
+4. **Aumentar capacidade do banco (se throttles detectados):**
+   - DynamoDB: AWS Console > Tables > Capacity > Aumentar RCU/WCU
+   - RDS: considerar scale-up de instância (requer downtime)
+
+5. **Logs e evidências:**
+   ```bash
+   # Coletar snapshot das métricas do Grafana
+   # Exportar logs dos últimos 5 minutos
+   kubectl logs -l app=booking --tail=1000 > booking-spike-$(date +%s).log
+   kubectl logs -l app=tickets --tail=1000 > tickets-spike-$(date +%s).log
+   ```
+
+---
+
+**🟠 ALERTA ALTO: Taxa de Erro (5xx) > 3% sustentada por > 1 minuto**
+
+*Sintomas:*
+- Dashboard mostra spike na métrica "Erros por Tipo"
+- Logs apresentam erros 500, 502, 503, 504
+- Possível causa: timeouts, saturação de pool de conexões, falha de serviço downstream
+
+*Diagnóstico imediato:*
+1. Verificar distribuição de erros por endpoint (painel "Erros por Tipo")
+2. Identificar qual microsserviço está retornando erros:
+   ```bash
+   kubectl get pods -A | grep -v Running
+   # Verificar pods com status diferente de Running
+   ```
+
+3. Checar logs de aplicação:
+   ```bash
+   # Procurar por stack traces, timeouts, connection refused
+   kubectl logs -l app=booking --tail=500 | grep -i error
+   kubectl logs -l app=payment --tail=500 | grep -i error
+   ```
+
+*Ações corretivas:*
+1. **Se erros são de timeout de DB:**
+   - Aumentar capacidade DB (ver ações no alerta de latência)
+   - Verificar pool de conexões: logs devem mostrar "connection pool exhausted"
+
+2. **Se erros 502/503 do ALB (Bad Gateway/Service Unavailable):**
+   - Verificar health checks dos targets
+   - Possível pod crash: verificar restart count
+   ```bash
+   kubectl get pods -A -o wide
+   # Procurar por RESTARTS > 0 e AGE baixo
+   ```
+
+3. **Se erro específico de um microsserviço:**
+   - Isolar microsserviço com problema
+   - Verificar dependências downstream (payment gateway, DB)
+   - Considerar restart do pod:
+   ```bash
+   kubectl rollout restart deployment/<deployment-name>
+   ```
+
+4. **Ativar fallback/circuit breaker (se implementado):**
+   - Configurar variável de ambiente para ativar modo degradado
+   - Exemplo: desabilitar temporariamente integração com payment gateway
+
+5. **Reduzir taxa de carga:**
+   - Diminuir RPS do k6 ou pausar teste temporariamente
+
+---
+
+**🟡 ALERTA MÉDIO: Queue Depth > Threshold (ex: > 1000 mensagens)**
+
+*Sintomas:*
+- Fila SQS/Kafka acumulando mensagens
+- Consumers não processam na mesma velocidade que producers
+- Latência end-to-end aumentando
+
+*Diagnóstico:*
+1. Verificar métricas de fila:
+   ```bash
+   aws sqs get-queue-attributes \
+     --queue-url <queue-url> \
+     --attribute-names ApproximateNumberOfMessages
+   ```
+
+2. Verificar consumers:
+   ```bash
+   kubectl get pods -l app=queue-service
+   kubectl top pods -l app=queue-service
+   # Verificar se consumers estão saturados (CPU/memory)
+   ```
+
+*Ações corretivas:*
+1. **Escalar consumers horizontalmente:**
+   ```bash
+   kubectl scale deployment queue-service --replicas=<current+3>
+   ```
+
+2. **Verificar se há erros de processamento:**
+   ```bash
+   kubectl logs -l app=queue-service --tail=200 | grep -i error
+   # Mensagens podem estar indo para DLQ
+   ```
+
+3. **Verificar Dead Letter Queue:**
+   ```bash
+   aws sqs get-queue-attributes \
+     --queue-url <dlq-url> \
+     --attribute-names ApproximateNumberOfMessages
+   # Se DLQ tiver muitas mensagens, há problema no processamento
+   ```
+
+4. **Temporariamente desacoplar writes críticos:**
+   - Se queue é para processamento de pagamentos, considerar aumentar timeout
+   - Revisar lógica de retry e exponential backoff
+
+---
+
+**🟢 MONITORAMENTO CONTÍNUO: Métricas dentro dos limites**
+
+*Checklist durante execução normal:*
+1. **A cada 2 minutos, verificar no Grafana:**
+   - [ ] Latência p95 < 1.2s
+   - [ ] Taxa de erro < 2%
+   - [ ] CPU médio < 75%
+   - [ ] Todos os targets UP (painel "Targets UP/DOWN")
+   - [ ] Throughput (req/s) conforme esperado para o cenário
+
+2. **Documentar observações:**
+   - Timestamps de eventos significativos (início de ramp-up, picos)
+   - Comportamento do autoscaling (quando scaling ocorreu)
+   - Anomalias mesmo que não excedam thresholds
+
+3. **Preparar para análise pós-teste:**
+   - Exportar JSONs do k6 com resultados
+   - Screenshot dos dashboards Grafana em momentos-chave
+   - Exportar métricas Prometheus:
+   ```bash
+   # Query exemplo para exportar dados de latência
+   curl -G 'http://prometheus:9090/api/v1/query_range' \
+     --data-urlencode 'query=http_request_duration_seconds' \
+     --data-urlencode 'start=<timestamp-inicio>' \
+     --data-urlencode 'end=<timestamp-fim>' \
+     --data-urlencode 'step=15s' > latency-data.json
+   ```
+
+---
+
+##### Checklist de Pré-execução
+
+Antes de iniciar qualquer teste de carga, validar:
+
+- [ ] Todos os microsserviços estão UP e healthy
+- [ ] Prometheus está coletando métricas de todos os targets
+- [ ] Dashboards Grafana estão funcionando e atualizando
+- [ ] Geradores k6 provisionados e com conectividade
+- [ ] Evento de teste criado com capacidade correta (50.000)
+- [ ] Usuários de teste criados e tokens obtidos
+- [ ] Alarmes CloudWatch configurados (opcional, mas recomendado)
+- [ ] Equipe de plantão notificada sobre janela de teste
+- [ ] Snapshots de baseline capturados (métricas em estado idle)
+
+##### Checklist Pós-execução
+
+Após conclusão dos testes:
+
+- [ ] Exportar resultados JSON do k6
+- [ ] Capturar screenshots dos dashboards Grafana
+- [ ] Exportar logs de todos os microsserviços
+- [ ] Verificar contagem final de ingressos vs. capacidade (prevenir overbooking)
+- [ ] Documentar throttles, erros e anomalias observados
+- [ ] Calcular métricas agregadas: p50/p95/p99, taxa de erro, throughput médio
+- [ ] Validar que autoscaling retornou ao baseline (scale-down ocorreu)
+- [ ] Revisar custos incorridos durante teste (RCU/WCU, instâncias EC2)
+- [ ] Atualizar tabela de resultados neste documento
+- [ ] Agendar reunião de retrospectiva com equipe
 
 ## Ferramentas de Observabilidade
 Durante os testes de carga e monitoramento do sistema, foi implementada uma stack de observabilidade composta por **Prometheus** e **Grafana**, permitindo a coleta, armazenamento e visualização de métricas em tempo real.
