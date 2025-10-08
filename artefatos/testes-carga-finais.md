@@ -157,7 +157,6 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
     - Sessões de usuário e tokens de autenticação
   - Implementar Amazon DAX (DynamoDB Accelerator) para cache transparente
 * **Longo prazo:**
-  - Desacoplar operações de escrita críticas usando filas (SQS/Kafka)
   - Revisar modelo de dados e adicionar índices GSI/LSI otimizados
   - Implementar CQRS para separar leitura e escrita
 
