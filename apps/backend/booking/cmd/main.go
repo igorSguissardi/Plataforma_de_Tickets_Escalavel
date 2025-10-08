@@ -1,5 +1,17 @@
 package main
 
+// Package main é o ponto de entrada do microsserviço de reservas (booking).
+// Este serviço gerencia sessões de carrinho de compras, adição/remoção de itens
+// e processo de checkout para reservas de ingressos de eventos.
+//
+// O serviço expõe uma API REST através do framework Gin e inclui:
+// - Gerenciamento de sessões de compra
+// - Operações de carrinho (adicionar/remover itens)
+// - Processo de checkout
+// - Métricas Prometheus para observabilidade
+//
+// Porta padrão: 8002
+
 import (
 	"booking-microservice/connection"
 	"booking-microservice/controller"
@@ -15,6 +27,10 @@ import (
     "time"
 )
 
+// Métricas Prometheus para monitoramento do serviço
+
+// httpRequestsTotal conta o número total de requisições HTTP recebidas,
+// segmentadas por path (endpoint) e método HTTP (GET, POST, etc).
 var (
     httpRequestsTotal = promauto.NewCounterVec(
         prometheus.CounterOpts{

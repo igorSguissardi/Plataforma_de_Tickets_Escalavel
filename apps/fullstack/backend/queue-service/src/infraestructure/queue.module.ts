@@ -21,7 +21,18 @@ import { QueueController } from './http/queue.controller';
 import { QueueScheduler } from './schedule/queue.scheduler';
 import { ValidateTokenUseCase } from 'src/aplication/use-cases/validate-token.use-case';
 
+/**
+ * @fileoverview Módulo principal da aplicação 'queue-service'.
+ * Agrega todas as dependências, controladores, provedores e casos de uso relacionados
+ * à gestão da fila de espera e notificação em tempo real.
+ * @module QueueModule
+ */
 
+/**
+ * Módulo raiz para o Serviço de Fila (Queue Service).
+ * Configura o acesso ao Redis, agendamento de tarefas e o serviço de JWT,
+ * além de fazer o binding (ligação) entre interfaces de domínio e implementações de infraestrutura.
+ */
 
 @Module({
   imports: [

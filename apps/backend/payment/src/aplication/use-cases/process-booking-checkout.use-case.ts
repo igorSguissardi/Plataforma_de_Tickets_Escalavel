@@ -1,6 +1,27 @@
+/**
+ * @file process-booking-checkout.use-case.ts
+ * @description Caso de uso responsável por processar o checkout de reservas (bookings).
+ * 
+ * Este módulo orquestra a criação de intents de pagamento utilizando o gateway definido,
+ * com base nos dados de sessão, usuário e ingressos selecionados. 
+ * 
+ * Faz parte da camada de aplicação do módulo de pagamentos.
+ */
+
 import { Inject, Injectable } from '@nestjs/common';
 import { PaymentGateway } from '../ports/payment.gateway';
 import { Payment } from 'src/domain/payment.entity';
+
+/**
+ * @interface BookingCheckoutData
+ * @description Estrutura de dados de entrada para o processo de checkout de uma reserva.
+ * 
+ * @property {string} session_id - Identificador único da sessão de checkout.
+ * @property {string} user_id - Identificador do usuário realizando a compra.
+ * @property {string} event_id - Identificador do evento associado à compra.
+ * @property {Array<{ Ticket_Type_Id: string; Ticket_Id: string }>} tickets - Lista de ingressos incluídos no checkout.
+ */
+
 
 interface BookingCheckoutData {
     session_id: string;

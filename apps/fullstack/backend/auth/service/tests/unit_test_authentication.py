@@ -1,3 +1,12 @@
+"""
+Módulo de testes unitários para a função de autenticação de usuários
+no serviço AuthService.
+
+Contém testes para casos de sucesso (usuário regular e admin), falha (
+senha incorreta, usuário não encontrado, conta inativa) e validação
+da estrutura do token retornado.
+"""
+
 import pytest
 import sys
 from datetime import datetime, timezone
@@ -21,6 +30,10 @@ from services.user_service import UserService
 from models.User_model import User
 
 class TestAuthentication:
+    """
+    Suíte de testes para a função AuthService.authenticate_user.
+    Utiliza mocks para simular o banco de dados e a geração de tokens.
+    """
 
     def create_mock_user(self, email, password, first_name="Test", last_name="User", is_admin=False, is_active=True):
         """Helper to create a mock user for testing"""

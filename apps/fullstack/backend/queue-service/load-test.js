@@ -2,6 +2,20 @@ import http from 'k6/http';
 import ws from 'k6/ws';
 import { check, sleep } from 'k6';
 
+/**
+ * @fileoverview Script de teste de carga (Load Test) para o Queue Service utilizando K6.
+ * Simula o cenário de usuários entrando na fila via HTTP e aguardando em tempo real (WebSocket)
+ * até receberem um token de acesso, que é posteriormente validado via HTTP.
+ * @module LoadTest
+ * @author [Seu Nome ou Time]
+ */
+
+/**
+ * Define as opções e o perfil de carga do teste.
+ * O teste simula uma rampa de subida, manutenção e descida de usuários virtuais (VUs).
+ * @constant {object}
+ */
+
 // Opções do teste: Define o comportamento da carga
 export const options = {
   stages: [
@@ -13,6 +27,13 @@ export const options = {
     { duration: '15s', target: 5000 },
   ],
 };
+
+/**
+ * A função principal que representa o fluxo de um único Usuário Virtual (VU).
+ * O fluxo inclui: conectar ao WebSocket, registrar-se, entrar na fila (HTTP),
+ * aguardar o token de acesso (WebSocket), validar o token (HTTP) e desconectar.
+ * @returns {void}
+ */
 
 // A função principal que cada Usuário Virtual (VU) irá executar
 export default function () {

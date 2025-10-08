@@ -1,3 +1,7 @@
+// Arquivo: requireAuth.go
+// Caminho: apps/fullstack/backend/tickets/middlewares/requireAuth.go
+// Descrição: Contém funções de middleware para autenticação e validação de tokens JWT.
+
 package middlewares
 
 import(
@@ -11,6 +15,16 @@ import(
 )
 
 var jwtSecret = os.Getenv("JWT_SECRET")
+
+// ValidateJWTToken analisa e valida um token JWT usando a chave secreta definida
+// na variável de ambiente JWT_SECRET.
+//
+// Parâmetros:
+//   tokenString: A string do token JWT a ser validada.
+//
+// Retorno:
+//   jwt.MapClaims: As claims (conteúdo) do token se ele for válido.
+//   error: Um erro se o token for inválido, expirado ou se houver falha na assinatura.
 
 func ValidateJWTToken(tokenString string) (jwt.MapClaims, error) {
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {

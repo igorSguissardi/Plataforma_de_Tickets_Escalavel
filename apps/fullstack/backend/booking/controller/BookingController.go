@@ -1,5 +1,11 @@
 package controller
 
+// Package controller define os controladores responsáveis por lidar com as requisições HTTP do microsserviço de reservas.
+//
+// O `BookingController` implementa os handlers da API relacionados à criação de sessões de reserva,
+// adição e remoção de ingressos do carrinho e checkout de compra.
+
+
 import (
 	"booking-microservice/dto"
 	"booking-microservice/models"
@@ -8,6 +14,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 )
+
+// BookingController coordena a comunicação entre as rotas HTTP e a camada de casos de uso (usecase).
+//
+// Ele contém os métodos responsáveis por receber as requisições do cliente,
+// validar os dados de entrada, delegar a lógica de negócio ao `BookingUsecase`,
+// e retornar as respostas apropriadas em formato JSON.
+
 
 type BookingController struct {
 	BookingUsecase usecase.BookingUsecase
