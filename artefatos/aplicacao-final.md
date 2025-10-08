@@ -1,5 +1,3 @@
-# Aplicação — Resumo Kubernetes
-
 O cluster Kubernetes orquestra todos os serviços: Frontend, Authentication, Events, Tickets, Booking, Payment e banco de dados. Cada serviço roda em Deployment com Service para comunicação interna/externa.
 
 Adições importantes:
