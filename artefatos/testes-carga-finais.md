@@ -181,7 +181,7 @@ Os testes demonstraram que o sistema atende aos requisitos não funcionais estab
   - Verificar não apenas disponibilidade, mas latência de dependências
   - Marcar instâncias como unhealthy se latência > threshold
 
-##### 4. Gerador de Carga Sub-dimensionado
+##### 3. Gerador de Carga Sub-dimensionado
 **Problema:** Em testes futuros com cargas maiores, uma única instância geradora pode não conseguir gerar taxa de requisições necessária.
 
 **Causa raiz:** Limitações de CPU, memória e rede da instância geradora k6.
